@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commande · France Vidéosurveillance</title>
+  <meta name="description" content="Finaliser votre commande.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/products.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="checkout">
+<header id="site-header"></header>
+<main>
+<div class="container" id="checkout">
+  <h1 class="page-title">Finaliser ma commande</h1>
+  <div class="checkout-layout">
+    <form id="checkout-form" class="form-card" novalidate>
+      <h2>1. Coordonnées</h2>
+      <div class="fields">
+        <label class="field">Prénom<input name="firstname" required autocomplete="given-name"></label>
+        <label class="field">Nom<input name="lastname" required autocomplete="family-name"></label>
+        <label class="field">E-mail<input type="email" name="email" required autocomplete="email"></label>
+        <label class="field">Téléphone<input type="tel" name="phone" required autocomplete="tel"></label>
+        <label class="field full">Société (facultatif)<input name="company" autocomplete="organization"></label>
+      </div>
+      <h2>2. Livraison</h2>
+      <div class="fields">
+        <label class="field full">Adresse<input name="address" required autocomplete="street-address"></label>
+        <label class="field">Code postal<input name="zip" required pattern="\d{5}" inputmode="numeric" autocomplete="postal-code"></label>
+        <label class="field">Ville<input name="city" required autocomplete="address-level2"></label>
+      </div>
+      <h2>3. Paiement</h2>
+      <div class="radio-cards">
+        <label><input type="radio" name="pay" value="cb" checked> Carte bancaire (paiement sécurisé)</label>
+        <label><input type="radio" name="pay" value="3x"> Paiement en 3× sans frais</label>
+        <label><input type="radio" name="pay" value="virement"> Virement bancaire</label>
+      </div>
+      <label class="field" style="margin-top:1rem;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" required style="width:auto"> J'accepte les conditions générales de vente</label>
+      <button class="btn btn-block" type="submit">Valider et payer</button>
+      <p class="secure">🔒 Démo : aucun paiement réel n'est effectué. Branchez un prestataire (Stripe, PayPal…) pour encaisser.</p>
+    </form>
+    <div id="order-summary"></div>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+</body>
+</html>

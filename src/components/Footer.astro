@@ -1,0 +1,74 @@
+---
+import { SHIPPING, CATEGORIES, CAMEPRO_URL, PHONE_DISPLAY, PHONE_TEL, EMAIL, SITE_NAME } from '../data/site';
+import { Image } from 'astro:assets';
+import camepro from '../assets/camepro-blanc.png';
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+const infos = [
+  { label: 'Livraison et retours', href: '/livraison-retours' },
+  { label: 'Conditions générales de vente', href: '/cgv' },
+  { label: 'Mentions légales', href: '/mentions-legales' },
+  { label: 'Confidentialité', href: '/confidentialite' },
+];
+---
+<section class="reassure" aria-label="Nos engagements">
+  <div class="container-wide grid">
+    <div><strong>Paiement sécurisé</strong><span>Carte bancaire via Stripe</span></div>
+    <div><strong>Livraison en France</strong><span>Offerte dès {SHIPPING.freeFrom} € d'achat</span></div>
+    <div><strong>Retour sous 14 jours</strong><span>Droit de rétractation</span></div>
+    <div><strong>Conseil d'installateur</strong><span><a href={PHONE_TEL} data-track="tel">{PHONE_DISPLAY}</a></span></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container-wide cols">
+    <div class="brand">
+      <Logo size={44} />
+      <p class="by">Une boutique</p>
+      <a href={CAMEPRO_URL} class="camepro" rel="noopener" aria-label="Camepro, installateur sécurité">
+        <Image src={camepro} alt="Camepro" height={30} densities={[1, 2]} />
+      </a>
+      <p>Matériel de sécurité choisi par un installateur professionnel. Besoin d'une pose en Île-de-France ? <a href={CAMEPRO_URL} rel="noopener">camepro.fr</a></p>
+    </div>
+    <nav aria-label="Catégories">
+      <h2>Boutique</h2>
+      {CATEGORIES.map((c) => <a href={`/categorie/${c.slug}`}>{c.name}</a>)}
+    </nav>
+    <nav aria-label="Informations">
+      <h2>Informations</h2>
+      {infos.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <a href={PHONE_TEL} data-track="tel">{PHONE_DISPLAY}</a>
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+    </div>
+  </div>
+  <div class="container-wide legal">© {year} {SITE_NAME} · Camepro · Prix TTC en euros</div>
+</footer>
+
+<style>
+  .reassure { background: var(--white); color: var(--ink); border-top: 1px solid var(--gray-light-2); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-top: 40px; padding-bottom: 40px; }
+  .grid div { display: flex; flex-direction: column; gap: 2px; }
+  .grid strong { font-size: 15px; font-weight: 600; }
+  .grid span { font-size: 14px; color: var(--text-2-light); }
+  .grid a { color: var(--blue-text); text-decoration: none; }
+
+  .site-footer { background: var(--black); color: var(--text-3-dark); font-size: 13px; border-top: 1px solid var(--line-dark); }
+  .cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; padding-top: 48px; padding-bottom: 32px; }
+  .cols h2 { color: var(--white); font-size: 13px; font-weight: 600; margin-bottom: 12px; letter-spacing: 0; }
+  .cols nav, .cols > div { display: flex; flex-direction: column; gap: 8px; }
+  .cols a { color: var(--nav-link); text-decoration: none; }
+  .cols a:hover { color: var(--white); }
+  .brand p { max-width: 36ch; line-height: 1.5; }
+  .brand .by { margin-top: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .brand .camepro :global(img) { height: 30px; width: auto; margin: 2px 0 8px; }
+  .brand p a { color: var(--blue); }
+  .legal { border-top: 1px solid var(--line-dark); padding-top: 18px; padding-bottom: 24px; font-size: 12px; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr 1fr; }
+    .brand { grid-column: 1 / -1; }
+  }
+</style>

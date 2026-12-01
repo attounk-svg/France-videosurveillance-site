@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import { SHIPPING } from '../data/site';
+---
+<Base title="Mon panier | France Vidéosurveillance" description="Votre panier." noindex>
+  <div class="bg-light">
+    <div class="container-wide page-head"><h1>Mon panier.</h1></div>
+    <div class="container-wide cart-wrap" data-cart data-free={SHIPPING.freeFrom} data-ship={SHIPPING.cost}>
+      <div class="empty" data-empty hidden>
+        <p>Votre panier est vide.</p>
+        <a class="btn btn-dark" href="/recherche">Découvrir le catalogue</a>
+      </div>
+      <div class="layout" data-full hidden>
+        <ul class="lines" data-lines></ul>
+        <aside class="summary">
+          <h2>Récapitulatif</h2>
+          <div class="row"><span>Sous-total</span><span data-sub></span></div>
+          <div class="row"><span>Livraison</span><span data-shipping></span></div>
+          <p class="hint" data-hint hidden></p>
+          <div class="row total"><span>Total TTC</span><span data-total></span></div>
+          <div class="row small"><span>dont TVA 20 %</span><span data-vat></span></div>
+          <button type="button" class="btn btn-primary btn-block" data-pay>Payer en toute sécurité</button>
+          <p class="error" data-error role="alert" hidden></p>
+          <p class="secure">Paiement par carte via Stripe. Adresse de livraison demandée à l'étape suivante.</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { lines, setQty, onChange, fmt } from '../lib/cart';
+  const root = document.querySelector<HTMLElement>('[data-cart]')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const free = +root.dataset.free!, shipCost = +root.dataset.ship!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  function draw() {
+    const l = lines();
+    $('[data-empty]').hidden = l.length > 0;
+    $('[data-full]').hidden = l.length === 0;
+    if (!l.length) return;
+    $('[data-lines]').innerHTML = l.map((x) => `
+      <li class="line">
+        <a class="thumb" href="${x.url}">${x.image ? `<img src="${esc(x.image)}" alt="">` : `<img class="ph" src="/symbole.png" alt="">`}</a>
+        <div class="name"><a href="${x.url}">${esc(x.name)}</a><span>${fmt(x.price)} l'unité · réf. ${esc(x.ref)}</span></div>
+        <input class="input qty" type="number" min="0" max="${x.max ?? 99}" value="${x.qty}" data-ref="${esc(x.ref)}" aria-label="Quantité de ${esc(x.name)}">
+        <strong>${fmt(x.price * x.qty)}</strong>
+        <button type="button" class="remove" data-remove="${esc(x.ref)}" aria-label="Retirer ${esc(x.name)}">✕</button>
+      </li>`).join('');
+    const sub = l.reduce((s, x) => s + x.price * x.qty, 0);
+    const ship = sub >= free ? 0 : shipCost;
+    const total = sub + ship;
+    $('[data-sub]').textContent = fmt(sub);
+    $('[data-shipping]').textContent = ship ? fmt(ship) : 'Offerte';
+    $('[data-total]').textContent = fmt(total);
+    $('[data-vat]').textContent = fmt(total - total / 1.2);
+    const hint = $('[data-hint]');
+    hint.hidden = sub >= free;
+    hint.textContent = `Plus que ${fmt(free - sub)} pour la livraison offerte.`;
+  }
+  root.addEventListener('change', (e) => {
+    const i = (e.target as HTMLElement).closest<HTMLInputElement>('[data-ref]');
+    if (i) setQty(i.dataset.ref!, parseInt(i.value, 10) || 0);
+  });
+  root.addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const rm = t.closest<HTMLElement>('[data-remove]');
+    if (rm) setQty(rm.dataset.remove!, 0);
+    if (t.closest('[data-pay]')) {
+      const btn = $<HTMLButtonElement>('[data-pay]'), err = $('[data-error]');
+      btn.disabled = true; btn.textContent = 'Redirection vers le paiement…'; err.hidden = true;
+      try {
+        const res = await fetch('/api/checkout', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: lines().map((x) => ({ ref: x.ref, qty: x.qty })) }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.url) { location.href = data.url; return; }
+        throw new Error(data.error || 'Le paiement est momentanément indisponible.');
+      } catch (ex) {
+        err.textContent = (ex as Error).message; err.hidden = false;
+        btn.disabled = false; btn.textContent = 'Payer en toute sécurité';
+      }
+    }
+  });
+  onChange(draw); draw();
+</script>
+
+<style>
+  .cart-wrap { padding-bottom: 100px; color: var(--ink); }
+  .layout { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
+  .layout[hidden] { display: none; }
+  .lines { list-style: none; margin: 0; padding: 0; background: var(--white); border-radius: var(--r-card); }
+  .lines :global(.line) { display: grid; grid-template-columns: 76px 1fr 76px 110px 36px; gap: 16px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--gray-light-2); }
+  .lines :global(.line:last-child) { border-bottom: 0; }
+  .lines :global(.thumb) { width: 76px; height: 76px; border-radius: 14px; background: var(--gray-light); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .lines :global(.thumb img) { width: 100%; height: 100%; object-fit: contain; }
+  .lines :global(.thumb .ph) { width: 40%; height: auto; opacity: .35; filter: grayscale(1); }
+  .lines :global(.name a) { color: var(--ink); font-weight: 600; text-decoration: none; display: block; }
+  .lines :global(.name span) { font-size: 13px; color: var(--text-2-light); }
+  .lines :global(strong) { text-align: right; }
+  .lines :global(.remove) { background: none; border: 0; color: var(--text-2-light); cursor: pointer; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; }
+  .lines :global(.remove:hover) { background: var(--gray-light); color: var(--ink); }
+  .summary { background: var(--white); border-radius: var(--r-card); padding: 26px; position: sticky; top: 80px; display: flex; flex-direction: column; gap: 8px; }
+  .summary h2 { font-size: 21px; margin-bottom: 6px; }
+  .row { display: flex; justify-content: space-between; font-size: 15px; }
+  .row.total { font-size: 19px; font-weight: 700; border-top: 1px solid var(--gray-light-2); padding-top: 12px; margin-top: 4px; }
+  .row.small { font-size: 13px; color: var(--text-2-light); }
+  .hint { font-size: 13px; color: var(--blue-text); background: #eaf5ff; padding: 8px 12px; border-radius: 10px; }
+  .summary .btn { margin-top: 12px; }
+  .error { font-size: 14px; color: #b42318; }
+  .secure { font-size: 13px; color: var(--text-2-light); }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary { position: static; }
+  }
+  @media (max-width: 600px) {
+    .lines :global(.line) { grid-template-columns: 64px 1fr 64px; padding: 16px; gap: 10px 12px; }
+    .lines :global(.thumb) { width: 64px; height: 64px; grid-row: span 2; }
+    .lines :global(strong) { grid-column: 2; text-align: left; }
+    .lines :global(.remove) { grid-column: 3; justify-self: end; }
+  }
+</style>

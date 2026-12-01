@@ -1,0 +1,21 @@
+{
+  "name": "france-videosurveillance-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "import-csv": "node scripts/import-csv.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/vercel": "^11.0.22",
+    "@fontsource/inter": "^5.3.0",
+    "astro": "^7.4.13"
+  }
+}

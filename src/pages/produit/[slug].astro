@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductMedia from '../../components/ProductMedia.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import InstallBanner from '../../components/InstallBanner.astro';
+import { PRODUCTS, productSlug, productUrl, byCategory, fmtPrice, discount, IS_DEMO } from '../../lib/catalog';
+import { categoryName, SHIPPING, SITE_URL, SITE_NAME } from '../../data/site';
+
+export function getStaticPaths() {
+  return PRODUCTS.map((p) => ({ params: { slug: productSlug(p) }, props: { p } }));
+}
+const { p } = Astro.props;
+const url = productUrl(p);
+const off = discount(p);
+const related = byCategory(p.category).filter((x) => x.ref !== p.ref).slice(0, 4);
+const stockLabel = p.stock === 0 ? 'Épuisé' : p.stock == null ? 'Sur commande' : p.stock <= 5 ? `Plus que ${p.stock} en stock` : 'En stock';
+const stockClass = p.stock === 0 ? 'out' : p.stock == null || p.stock <= 5 ? 'low' : 'ok';
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.ref,
+  ...(p.brand && { brand: { '@type': 'Brand', name: p.brand } }),
+  ...(p.description && { description: p.description }),
+  ...(p.image && { image: p.image }),
+  offers: {
+    '@type': 'Offer', priceCurrency: 'EUR', price: p.price.toFixed(2), url: new URL(url, SITE_URL).href,
+    availability: p.stock === 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+    seller: { '@type': 'Organization', name: SITE_NAME },
+  },
+};
+---
+<Base
+  title={`${p.name}${p.brand ? ` ${p.brand}` : ''} — ${fmtPrice(p.price)} | France Vidéosurveillance`}
+  description={(p.short || p.description || p.name).slice(0, 155)}
+  active={p.category}
+  whatsappMessage={`Bonjour, j'ai une question sur le produit ${p.name} (réf. ${p.ref}).`}
+>
+  {!IS_DEMO && <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />}
+  <div class="bg-light">
+    <div class="container-wide">
+      <nav class="crumbs top" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href={`/categorie/${p.category}`}>{categoryName(p.category)}</a> › {p.name}</nav>
+      <div class="product">
+        <div class="media">
+          {off > 0 && <span class="badge-promo">-{off} %</span>}
+          <ProductMedia product={p} eager />
+        </div>
+        <div class="info">
+          {p.brand && <p class="pcard-brand">{p.brand}</p>}
+          <h1>{p.name}</h1>
+          <p class="ref">Réf. {p.ref}</p>
+          {p.description && <p class="desc">{p.description}</p>}
+          <p class="big-price">{fmtPrice(p.price)}{off > 0 && <s>{fmtPrice(p.oldPrice!)}</s>} <small>TTC</small></p>
+          <p class={`stock ${stockClass}`}>● {stockLabel}{p.stock !== 0 && ` · ${SHIPPING.delay}`}</p>
+          <div class="buy">
+            <label class="sr-only" for="qty">Quantité</label>
+            <input class="input qty" id="qty" type="number" min="1" max={p.stock ?? 99} value="1" disabled={p.stock === 0} />
+            <button type="button" class="btn btn-primary" data-qty-input="#qty"
+              data-add={JSON.stringify({ ref: p.ref, name: p.name, price: p.price, url, image: p.image, max: p.stock ?? null })}
+              disabled={p.stock === 0}>Ajouter au panier</button>
+          </div>
+          <ul class="perks">
+            <li>Paiement sécurisé</li>
+            <li>Livraison offerte dès {SHIPPING.freeFrom} €</li>
+            <li>Rétractation 14 jours</li>
+            <li>Conseil d'installateur</li>
+          </ul>
+          {p.specs && Object.keys(p.specs).length > 0 && (
+            <>
+              <h2>Caractéristiques</h2>
+              <table class="specs">
+                {Object.entries(p.specs).map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+              </table>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div class="block"><InstallBanner /></div>
+
+      {related.length > 0 && (
+        <section class="block">
+          <h2 class="h2 small">Dans la même catégorie.</h2>
+          <div class="products">{related.map((x) => <ProductCard product={x} />)}</div>
+        </section>
+      )}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .top { padding-top: 28px; padding-bottom: 20px; }
+  .product { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .media { position: relative; background: var(--white); border-radius: var(--r-card-lg); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 8%; position: sticky; top: 80px; }
+  .media :global(.pimg) { width: 100%; height: 100%; object-fit: contain; }
+  .info { display: flex; flex-direction: column; gap: 12px; color: var(--ink); }
+  .info h1 { font-size: clamp(30px, 4vw, 40px); line-height: 1.1; font-weight: 700; }
+  .ref { font-size: 13px; color: var(--text-2-light); }
+  .desc { font-size: 17px; color: #424245; white-space: pre-line; }
+  .big-price { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; }
+  .big-price s { font-size: 20px; font-weight: 400; color: var(--text-2-light); margin-left: 10px; }
+  .big-price small { font-size: 14px; font-weight: 500; color: var(--text-2-light); }
+  .stock { font-size: 15px; font-weight: 500; }
+  .stock.ok { color: #1d7a3a; } .stock.low { color: #a15c00; } .stock.out { color: #b42318; }
+  .buy { display: flex; gap: 10px; margin: 6px 0; }
+  .qty { width: 84px; text-align: center; }
+  .perks { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--text-2-light); }
+  .perks li::before { content: "✓ "; color: var(--blue-text); font-weight: 700; }
+  .info h2 { font-size: 21px; margin-top: 20px; }
+  .specs { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 18px; overflow: hidden; font-size: 15px; }
+  .specs th, .specs td { text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--gray-light-2); vertical-align: top; }
+  .specs tr:last-child th, .specs tr:last-child td { border-bottom: 0; }
+  .specs th { width: 42%; color: var(--text-2-light); font-weight: 500; }
+  .block { padding-top: 72px; }
+  .block:last-child { padding-bottom: 100px; }
+  .h2.small { font-size: clamp(26px, 4vw, 34px); color: var(--ink); margin-bottom: 28px; }
+  @media (max-width: 860px) {
+    .product { grid-template-columns: 1fr; gap: 28px; }
+    .media { position: relative; top: 0; }
+  }
+</style>

@@ -1,33 +1,41 @@
-# France Vidéosurveillance — site e-commerce
+# France Vidéosurveillance — boutique en ligne
 
-Boutique en ligne de matériel de sécurité (caméras, enregistreurs, kits, alarmes, interphones, accessoires).
-Site 100 % statique : HTML / CSS / JavaScript, sans dépendance ni étape de build.
+Boutique de matériel de sécurité de **Camepro**, sur le domaine **francevideosurveillance.fr**.
+Même charte graphique que camepro.fr, mais uniquement de la vente.
 
 ## Lancer en local
-
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
-puis ouvrir http://localhost:8000
+puis ouvrir http://localhost:4321
 
 ## Pages
-| Fichier | Rôle |
+| URL | Rôle |
 |---|---|
-| `index.html` | Accueil : bannière, catégories, promotions |
-| `boutique.html` | Catalogue avec filtres (catégorie, prix, promo), tri et recherche (`?q=`, `?cat=`) |
-| `produit.html?id=…` | Fiche produit : description, caractéristiques, quantité, produits similaires |
-| `panier.html` | Panier (sauvegardé dans le navigateur), livraison offerte dès 150 € |
-| `commande.html` | Formulaire de commande et confirmation |
-| `contact.html` | Demande de devis / installation |
+| `/` | Accueil : catégories, sélection du moment, encart installation Camepro |
+| `/categorie/<slug>` | Catégorie avec filtres (marque, prix, promotions) et tri |
+| `/produit/<slug>` | Fiche produit (générée pour chaque produit du catalogue) |
+| `/recherche` | Recherche dans tout le catalogue |
+| `/panier` | Panier → paiement Stripe |
+| `/commande-confirmee` | Retour après paiement |
+| `/cgv`, `/livraison-retours`, `/mentions-legales`, `/confidentialite` | Pages légales (à compléter) |
 
-## Modifier le catalogue
-Tout est dans `js/products.js` : ajoutez un objet au tableau `PRODUCTS` (id, nom, catégorie, prix, stock, caractéristiques…).
+## Importer le catalogue fournisseur
+1. Déposer le CSV dans `data/fournisseur/catalogue.csv`.
+2. Dans `scripts/import-config.json`, indiquer les noms des colonnes du CSV, le coefficient de marge
+   et la correspondance familles fournisseur → catégories de la boutique.
+3. (Facultatif) Lister dans `data/selection.csv` les références à vendre, avec un prix imposé si besoin.
+   Vide = toutes les références des catégories reconnues.
+4. `npm run import-csv` → génère `src/data/catalog.json` (et retire le bandeau « démonstration »).
 
-## Avant la mise en production
-- **Paiement** : la commande est simulée. Brancher un prestataire (Stripe Checkout, PayPal, SumUp…).
-- **Formulaires** : brancher l'envoi (Formspree, backend, CRM…).
-- **Photos** : les visuels sont des illustrations SVG ; remplacer par de vraies photos produits.
-- **Mentions légales, CGV, RGPD** : pages à rédiger (liens présents dans le pied de page).
+## Paiement (Stripe)
+1. Créer un compte sur stripe.com (au nom de Camepro) et récupérer la **clé secrète**.
+2. Vercel → projet → Settings → Environment Variables : `STRIPE_SECRET_KEY` = la clé.
+   Commencer par la clé de test (`sk_test_…`) pour faire des essais avec la carte `4242 4242 4242 4242`.
+3. Les commandes, reçus et factures apparaissent dans le tableau de bord Stripe.
 
-## Hébergement
-Compatible GitHub Pages, Netlify, OVH… (déposer les fichiers tels quels).
+## À compléter avant l'ouverture
+- Informations légales de Camepro (SIREN, TVA, capital…) dans les pages légales.
+- Tarifs et délais de livraison réels (`src/data/site.ts`), transporteur, frais de retour, médiateur.
+- Faire relire les CGV.

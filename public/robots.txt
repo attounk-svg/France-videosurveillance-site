@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /panier
+Disallow: /api/
+Sitemap: https://francevideosurveillance.fr/sitemap-index.xml

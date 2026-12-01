@@ -1,0 +1,23 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { EMAIL, SHIPPING } from '../data/site';
+---
+<Legal title="Conditions générales de vente" description="Conditions générales de vente de la boutique France Vidéosurveillance.">
+  <p><span class="todo">Modèle à faire relire par un professionnel avant la mise en ligne.</span></p>
+  <h2>1. Vendeur</h2>
+  <p>Les présentes conditions régissent les ventes conclues sur le site France Vidéosurveillance, exploité par Camepro (voir les <a href="/mentions-legales">mentions légales</a>).</p>
+  <h2>2. Prix</h2>
+  <p>Les prix sont indiqués en euros toutes taxes comprises (TVA 20 %), hors frais de livraison. Les frais de livraison sont de {SHIPPING.cost.toFixed(2).replace('.', ',')} € TTC, offerts dès {SHIPPING.freeFrom} € d'achat, et indiqués avant le paiement.</p>
+  <h2>3. Commande et paiement</h2>
+  <p>La commande est ferme après le paiement, effectué par carte bancaire sur la plateforme sécurisée Stripe. Un e-mail de confirmation et une facture sont envoyés à l'adresse indiquée.</p>
+  <h2>4. Livraison</h2>
+  <p>Livraison en France métropolitaine. Délai indicatif : {SHIPPING.delay.toLowerCase()}, puis délai du transporteur <span class="todo">[À COMPLÉTER]</span>.</p>
+  <h2>5. Droit de rétractation</h2>
+  <p>Conformément aux articles L221-18 et suivants du Code de la consommation, le client consommateur dispose de 14 jours à compter de la réception pour se rétracter, sans avoir à se justifier. Il suffit d'envoyer sa décision à {EMAIL}. Les produits sont à retourner complets, dans leur emballage d'origine, sous 14 jours ; les frais de retour sont <span class="todo">[À COMPLÉTER]</span>. Le remboursement intervient sous 14 jours après réception du retour.</p>
+  <h2>6. Garanties</h2>
+  <p>Tous les produits bénéficient de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation, 2 ans) et de la garantie des vices cachés (articles 1641 et suivants du Code civil).</p>
+  <h2>7. Clients professionnels</h2>
+  <p><span class="todo">[À COMPLÉTER]</span> (le droit de rétractation ne s'applique pas aux achats professionnels).</p>
+  <h2>8. Médiation</h2>
+  <p>En cas de litige, le client consommateur peut recourir gratuitement au médiateur de la consommation : <span class="todo">[À COMPLÉTER]</span>.</p>
+</Legal>

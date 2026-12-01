@@ -1,0 +1,12 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { EMAIL, SHIPPING } from '../data/site';
+---
+<Legal title="Livraison et retours" description="Frais et délais de livraison, retours et remboursements.">
+  <h2>Livraison</h2>
+  <p>Livraison en France métropolitaine : {SHIPPING.cost.toFixed(2).replace('.', ',')} € TTC, offerte dès {SHIPPING.freeFrom} € d'achat. {SHIPPING.delay}. Transporteur : <span class="todo">[À COMPLÉTER]</span>.</p>
+  <h2>Retours</h2>
+  <p>Vous avez 14 jours après réception pour changer d'avis. Écrivez-nous à {EMAIL} avec votre numéro de commande, nous vous indiquons l'adresse de retour.</p>
+  <h2>Produit défectueux</h2>
+  <p>Contactez-nous : nous organisons l'échange ou le remboursement dans le cadre de la garantie légale de conformité.</p>
+</Legal>

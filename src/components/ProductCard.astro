@@ -1,0 +1,25 @@
+---
+import ProductMedia from './ProductMedia.astro';
+import { type Product, productUrl, fmtPrice, discount } from '../lib/catalog';
+interface Props { product: Product; }
+const { product: p } = Astro.props;
+const url = productUrl(p);
+const off = discount(p);
+---
+<article class="pcard" data-brand={p.brand} data-price={p.price} data-name={p.name} data-promo={off ? '1' : ''}>
+  <div class="pcard-media">
+    {off > 0 && <span class="badge-promo">-{off} %</span>}
+    <ProductMedia product={p} />
+  </div>
+  <div class="pcard-body">
+    {p.brand && <span class="pcard-brand">{p.brand}</span>}
+    <h3><a href={url}>{p.name}</a></h3>
+    {p.short && <p>{p.short}</p>}
+    <div class="pcard-foot">
+      <span class="price">{fmtPrice(p.price)}{off > 0 && <s>{fmtPrice(p.oldPrice!)}</s>}</span>
+      <button type="button" class="btn btn-dark btn-sm" data-add={JSON.stringify({ ref: p.ref, name: p.name, price: p.price, url, image: p.image, max: p.stock ?? null })} disabled={p.stock === 0}>
+        {p.stock === 0 ? 'Épuisé' : 'Ajouter'}
+      </button>
+    </div>
+  </div>
+</article>

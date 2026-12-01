@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductList from '../../components/ProductList.astro';
+import InstallBanner from '../../components/InstallBanner.astro';
+import { CATEGORIES } from '../../data/site';
+import { byCategory } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { cat: c } }));
+}
+const { cat } = Astro.props;
+const products = byCategory(cat.slug);
+---
+<Base
+  title={`${cat.name} — achat en ligne | France Vidéosurveillance`}
+  description={`${cat.name} : ${cat.blurb} Matériel sélectionné par un installateur professionnel, paiement sécurisé, livraison en France.`}
+  active={cat.slug}
+  whatsappMessage={`Bonjour, j'ai une question sur vos ${cat.name.toLowerCase()}.`}
+>
+  <div class="bg-light">
+    <div class="container-wide page-head">
+      <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › {cat.name}</nav>
+      <h1>{cat.name}</h1>
+      <p class="sub">{cat.blurb}</p>
+      <nav class="cat-chips" aria-label="Autres catégories">
+        {CATEGORIES.map((c) => <a class="chip" href={`/categorie/${c.slug}`} aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.name}</a>)}
+      </nav>
+    </div>
+    <div class="container-wide">
+      {products.length
+        ? <ProductList products={products} />
+        : <p class="empty">Cette catégorie arrive bientôt. <a class="btn btn-dark" href="/recherche">Voir tout le catalogue</a></p>}
+      <div class="install-wrap"><InstallBanner /></div>
+    </div>
+  </div>
+</Base>
+<style>.install-wrap { padding-bottom: 100px; }</style>

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { EMAIL } from '../data/site';
+---
+<Base title="Commande confirmée | France Vidéosurveillance" description="Merci pour votre commande." noindex>
+  <section class="bg-black">
+    <div class="container section center done">
+      <div class="check" aria-hidden="true">✓</div>
+      <h1 class="h2">Merci pour votre commande.</h1>
+      <p class="sub">Votre paiement est confirmé. Vous recevez un reçu et votre facture par e-mail. Nous vous prévenons dès l'expédition du colis.</p>
+      <p class="sub">Une question ? <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <a class="btn btn-primary" href="/">Retour à la boutique</a>
+    </div>
+  </section>
+</Base>
+<script>
+  import { clear } from '../lib/cart';
+  clear();
+</script>
+<style>
+  .done { gap: 20px; min-height: 60vh; justify-content: center; }
+  .check { width: 72px; height: 72px; border-radius: 50%; background: var(--blue); color: var(--black); font-size: 34px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+</style>

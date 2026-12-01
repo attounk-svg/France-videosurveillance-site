@@ -1,0 +1,31 @@
+---
+// Logo France Vidéosurveillance, reconstruit d'après le logo de Kellian :
+// grand symbole Camepro + « FR▲NCE » (le A remplacé par le symbole) + « VIDEOSURVEILLANCE.FR » (.FR en bleu).
+// En code plutôt qu'en image : net à toutes les tailles, lisible sur fond noir (texte blanc) ou clair (`tone="dark"`).
+import { Image } from 'astro:assets';
+import symbole from '../assets/symbole.png';
+interface Props { tone?: 'light' | 'dark'; size?: number; link?: boolean; }
+const { tone = 'light', size = 34, link = true } = Astro.props;
+const Tag = link ? 'a' : 'span';
+---
+<Tag href={link ? '/' : undefined} class:list={['logo', tone]} style={`--h:${size}px`} aria-label="France Vidéosurveillance, accueil">
+  <Image src={symbole} alt="" height={size * 2} class="mark" loading="eager" />
+  <span class="words" aria-hidden="true">
+    <span class="l1">FR<Image src={symbole} alt="" height={size} class="a" loading="eager" />NCE</span>
+    <span class="l2">VIDEOSURVEILLANCE<b>.FR</b></span>
+  </span>
+</Tag>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: calc(var(--h) * .22); text-decoration: none; flex-shrink: 0; line-height: 1; }
+  .logo :global(.mark) { height: var(--h); width: auto; }
+  .words { display: flex; flex-direction: column; gap: calc(var(--h) * .06); }
+  .l1 { display: flex; align-items: flex-end; font-size: calc(var(--h) * .62); font-weight: 700; letter-spacing: .04em; }
+  .l1 :global(.a) { height: calc(var(--h) * .5); width: auto; margin: 0 .04em; }
+  .l2 { font-size: calc(var(--h) * .265); font-weight: 700; letter-spacing: .015em; }
+  .l2 b { color: var(--blue); font-weight: 700; }
+  .light .words { color: var(--white); }
+  .dark .words { color: var(--black); }
+  .dark .l2 b { color: var(--blue-text); }
+  .logo:hover .words { opacity: .9; }
+</style>

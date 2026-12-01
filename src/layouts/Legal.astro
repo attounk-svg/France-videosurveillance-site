@@ -1,0 +1,22 @@
+---
+import Base from './Base.astro';
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+---
+<Base title={`${title} | France Vidéosurveillance`} description={description}>
+  <div class="bg-white">
+    <article class="container legal">
+      <h1>{title}</h1>
+      <slot />
+    </article>
+  </div>
+</Base>
+<style>
+  .legal { max-width: 780px; padding-top: 64px; padding-bottom: 100px; color: var(--ink); }
+  .legal h1 { font-size: clamp(32px, 5vw, 44px); margin-bottom: 28px; }
+  .legal :global(h2) { font-size: 22px; margin: 36px 0 10px; }
+  .legal :global(p), .legal :global(li) { font-size: 16px; color: #424245; line-height: 1.6; }
+  .legal :global(p + p) { margin-top: 10px; }
+  .legal :global(.todo) { background: #fff4d6; color: #5c4300; padding: 0 4px; border-radius: 4px; }
+  .legal :global(a) { color: var(--blue-text); }
+</style>

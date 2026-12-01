@@ -1,0 +1,16 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { EMAIL, PHONE_DISPLAY, SITE_URL } from '../data/site';
+---
+<Legal title="Mentions légales" description="Mentions légales du site France Vidéosurveillance.">
+  <h2>Éditeur du site</h2>
+  <p>Le site {SITE_URL} est édité par Camepro, SASU au capital de <span class="todo">[À COMPLÉTER]</span> €, immatriculée au RCS de <span class="todo">[À COMPLÉTER]</span> sous le numéro SIREN <span class="todo">[À COMPLÉTER]</span>. Numéro de TVA intracommunautaire : <span class="todo">[À COMPLÉTER]</span>.</p>
+  <p>Contact : {EMAIL} · {PHONE_DISPLAY}</p>
+  <p>Directeur de la publication : <span class="todo">[À COMPLÉTER]</span></p>
+  <h2>Hébergement</h2>
+  <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com</p>
+  <h2>Paiement</h2>
+  <p>Les paiements sont traités par Stripe Payments Europe Ltd. Aucune donnée de carte bancaire n'est stockée sur ce site.</p>
+  <h2>Propriété intellectuelle</h2>
+  <p>Les marques et visuels des produits appartiennent à leurs fabricants respectifs.</p>
+</Legal>

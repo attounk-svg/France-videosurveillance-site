@@ -1,0 +1,43 @@
+{
+  "_aide": "Adapter les noms de colonnes à ceux du CSV fournisseur (en-têtes exactes). Laisser \"\" si la colonne n'existe pas.",
+  "fichier": "data/fournisseur/catalogue.csv",
+  "selection": "data/selection.csv",
+  "colonnes": {
+    "ref": "Référence",
+    "nom": "Désignation",
+    "marque": "Marque",
+    "categorie": "Famille",
+    "prixAchatHT": "Prix HT",
+    "prixPublicTTC": "",
+    "stock": "Stock",
+    "description": "Description",
+    "image": "Image"
+  },
+  "_prix": "Prix de vente TTC = prix d'achat HT × coefficient × 1,2 (TVA), arrondi à ,90 — sauf si une colonne prix public TTC est renseignée, ou un prix fixé dans selection.csv.",
+  "coefficient": 1.6,
+  "tva": 0.2,
+  "arrondi90": true,
+  "_categories": "Famille du fournisseur (ou début de famille) → catégorie de la boutique. Les familles non listées sont ignorées.",
+  "categories": {
+    "Caméra": "cameras",
+    "Camera": "cameras",
+    "Enregistreur": "enregistreurs",
+    "NVR": "enregistreurs",
+    "DVR": "enregistreurs",
+    "Disque": "enregistreurs",
+    "Kit": "kits",
+    "Alarme": "alarmes",
+    "Détecteur": "alarmes",
+    "Sirène": "alarmes",
+    "Contrôle d'accès": "controle-acces",
+    "Lecteur": "controle-acces",
+    "Interphone": "interphones",
+    "Visiophone": "interphones",
+    "Switch": "reseau",
+    "Câble": "reseau",
+    "Réseau": "reseau",
+    "Accessoire": "accessoires",
+    "Support": "accessoires",
+    "Alimentation": "accessoires"
+  }
+}

@@ -1,0 +1,73 @@
+---
+// Grille de produits avec filtres (marque, prix, promotions) et tri, côté navigateur.
+import ProductCard from './ProductCard.astro';
+import { type Product, brandsOf } from '../lib/catalog';
+interface Props { products: Product[]; }
+const { products } = Astro.props;
+const brands = brandsOf(products);
+const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) * 10;
+---
+<div class="shop" data-shop>
+  <aside class="filters" aria-label="Filtres">
+    {brands.length > 1 && (
+      <div>
+        <h2>Marque</h2>
+        {brands.map((b) => <label><input type="checkbox" name="brand" value={b} /> {b}</label>)}
+      </div>
+    )}
+    <div>
+      <h2>Prix maximum : <output data-max-out>{maxPrice} €</output></h2>
+      <input type="range" name="max" min="0" max={maxPrice} step="10" value={maxPrice} aria-label="Prix maximum" />
+    </div>
+    <div>
+      <h2>Offres</h2>
+      <label><input type="checkbox" name="promo" /> Promotions uniquement</label>
+    </div>
+  </aside>
+  <div>
+    <div class="toolbar">
+      <span data-count>{products.length} produit{products.length > 1 ? 's' : ''}</span>
+      <label>Trier :
+        <select class="select" name="sort">
+          <option value="">Pertinence</option>
+          <option value="asc">Prix croissant</option>
+          <option value="desc">Prix décroissant</option>
+          <option value="name">Nom (A → Z)</option>
+        </select>
+      </label>
+    </div>
+    <div class="products" data-grid>
+      {products.map((p) => <ProductCard product={p} />)}
+    </div>
+    <p class="empty" data-empty hidden>Aucun produit ne correspond à ces filtres.</p>
+  </div>
+</div>
+
+<script>
+  for (const shop of document.querySelectorAll<HTMLElement>('[data-shop]')) {
+    const grid = shop.querySelector<HTMLElement>('[data-grid]')!;
+    const cards = [...grid.children] as HTMLElement[];
+    const original = [...cards];
+    const draw = () => {
+      const brands = [...shop.querySelectorAll<HTMLInputElement>('[name=brand]:checked')].map((i) => i.value);
+      const max = +shop.querySelector<HTMLInputElement>('[name=max]')!.value;
+      const promo = shop.querySelector<HTMLInputElement>('[name=promo]')!.checked;
+      const sort = shop.querySelector<HTMLSelectElement>('[name=sort]')!.value;
+      shop.querySelector('[data-max-out]')!.textContent = `${max} €`;
+      let n = 0;
+      for (const c of cards) {
+        const ok = (!brands.length || brands.includes(c.dataset.brand!)) && +c.dataset.price! <= max && (!promo || c.dataset.promo);
+        c.hidden = !ok; if (ok) n++;
+      }
+      const sorted = sort === 'asc' ? [...cards].sort((a, b) => +a.dataset.price! - +b.dataset.price!)
+        : sort === 'desc' ? [...cards].sort((a, b) => +b.dataset.price! - +a.dataset.price!)
+        : sort === 'name' ? [...cards].sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, 'fr'))
+        : original;
+      grid.append(...sorted);
+      shop.querySelector('[data-count]')!.textContent = `${n} produit${n > 1 ? 's' : ''}`;
+      shop.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+    };
+    shop.addEventListener('input', draw);
+  }
+</script>
+

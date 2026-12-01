@@ -1,0 +1,11 @@
+---
+// Photo produit (URL fournisseur ou /public). Sans photo : symbole Camepro grisé.
+import { Image } from 'astro:assets';
+import symbole from '../assets/symbole.png';
+import type { Product } from '../lib/catalog';
+interface Props { product: Product; eager?: boolean; }
+const { product, eager = false } = Astro.props;
+---
+{product.image
+  ? <img class="pimg" src={product.image} alt={product.name} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  : <div class="noimg" role="img" aria-label={`${product.name} (photo à venir)`}><Image src={symbole} alt="" width={120} /></div>}

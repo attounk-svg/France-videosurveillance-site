@@ -6,6 +6,8 @@ export interface Product {
   ref: string;
   name: string;
   brand: string;
+  /** Référence fabricant (ex. DS-2CD2047G2H-LIU). */
+  model?: string;
   category: string;
   /** Prix de vente TTC en euros. */
   price: number;
@@ -36,3 +38,9 @@ export const brandsOf = (list: Product[]) => [...new Set(list.map((p) => p.brand
 
 export const fmtPrice = (n: number) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
 export const discount = (p: Product) => (p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
+
+/** Version légère d'un produit pour les listes chargées côté navigateur. */
+export const toItem = (p: Product) => ({
+  ref: p.ref, name: p.name, brand: p.brand, model: p.model, price: p.price, oldPrice: p.oldPrice,
+  short: p.short && p.short !== p.name ? p.short.slice(0, 110) : undefined, image: p.image, url: productUrl(p), stock: p.stock ?? null,
+});

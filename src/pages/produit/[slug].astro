@@ -13,10 +13,10 @@ const { p } = Astro.props;
 const url = productUrl(p);
 const off = discount(p);
 const related = byCategory(p.category).filter((x) => x.ref !== p.ref).slice(0, 4);
-const stockLabel = p.stock === 0 ? 'Épuisé' : p.stock == null ? 'Sur commande' : p.stock <= 5 ? `Plus que ${p.stock} en stock` : 'En stock';
+const stockLabel = p.stock === 0 ? 'Épuisé' : p.stock == null ? 'Disponible sur commande' : p.stock <= 5 ? `Plus que ${p.stock} en stock` : 'En stock';
 const stockClass = p.stock === 0 ? 'out' : p.stock == null || p.stock <= 5 ? 'low' : 'ok';
 const jsonLd = {
-  '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.ref,
+  '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.ref, ...(p.model && { mpn: p.model }),
   ...(p.brand && { brand: { '@type': 'Brand', name: p.brand } }),
   ...(p.description && { description: p.description }),
   ...(p.image && { image: p.image }),
@@ -28,10 +28,10 @@ const jsonLd = {
 };
 ---
 <Base
-  title={`${p.name}${p.brand ? ` ${p.brand}` : ''} — ${fmtPrice(p.price)} | France Vidéosurveillance`}
+  title={`${p.brand ? `${p.brand} ` : ''}${p.model ?? p.name} — ${p.name} | France Vidéosurveillance`.slice(0, 120)}
   description={(p.short || p.description || p.name).slice(0, 155)}
   active={p.category}
-  whatsappMessage={`Bonjour, j'ai une question sur le produit ${p.name} (réf. ${p.ref}).`}
+  whatsappMessage={`Bonjour, j'ai une question sur le produit ${p.brand} ${p.model ?? p.name}.`}
 >
   {!IS_DEMO && <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />}
   <div class="bg-light">
@@ -45,7 +45,7 @@ const jsonLd = {
         <div class="info">
           {p.brand && <p class="pcard-brand">{p.brand}</p>}
           <h1>{p.name}</h1>
-          <p class="ref">Réf. {p.ref}</p>
+          <p class="ref">{p.model ? `Réf. fabricant : ${p.model}` : `Réf. ${p.ref}`}</p>
           {p.description && <p class="desc">{p.description}</p>}
           <p class="big-price">{fmtPrice(p.price)}{off > 0 && <s>{fmtPrice(p.oldPrice!)}</s>} <small>TTC</small></p>
           <p class={`stock ${stockClass}`}>● {stockLabel}{p.stock !== 0 && ` · ${SHIPPING.delay}`}</p>

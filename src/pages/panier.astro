@@ -43,7 +43,7 @@ import { SHIPPING } from '../data/site';
     $('[data-lines]').innerHTML = l.map((x) => `
       <li class="line">
         <a class="thumb" href="${x.url}">${x.image ? `<img src="${esc(x.image)}" alt="">` : `<img class="ph" src="/symbole.png" alt="">`}</a>
-        <div class="name"><a href="${x.url}">${esc(x.name)}</a><span>${fmt(x.price)} l'unité · réf. ${esc(x.ref)}</span></div>
+        <div class="name"><a href="${x.url}">${esc(x.name)}</a><span>${fmt(x.price)} l'unité</span></div>
         <input class="input qty" type="number" min="0" max="${x.max ?? 99}" value="${x.qty}" data-ref="${esc(x.ref)}" aria-label="Quantité de ${esc(x.name)}">
         <strong>${fmt(x.price * x.qty)}</strong>
         <button type="button" class="remove" data-remove="${esc(x.ref)}" aria-label="Retirer ${esc(x.name)}">✕</button>

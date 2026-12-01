@@ -4,6 +4,10 @@
 export const SITE_URL = 'https://francevideosurveillance.fr';
 export const SITE_NAME = 'France Vidéosurveillance';
 
+/** false = boutique en préparation : bandeau d'avertissement et pages exclues de Google.
+ *  Passer à true une fois les prix, la livraison et les mentions légales validés. */
+export const SHOP_OPEN = false;
+
 // Coordonnées : celles de Camepro (même société, cf. camepro-site/CLAUDE.md).
 export const PHONE_DISPLAY = '07 50 05 90 35';
 export const PHONE_TEL = 'tel:+33750059035';

@@ -1,19 +1,23 @@
 #!/usr/bin/env node
-// Importe le catalogue CSV du fournisseur et génère src/data/catalog.json.
+// Importe le tarif CSV Smart SD (ou d'un autre fournisseur) et génère src/data/catalog.json.
 //
-//   npm run import-csv                      → utilise scripts/import-config.json
-//   npm run import-csv -- autre-fichier.csv → autre fichier source
+//   npm run import-csv                       → utilise scripts/import-config.json
+//   npm run import-csv -- autre-fichier.csv  → autre fichier source
 //
-// Le tri des produits à vendre se fait dans data/selection.csv (une référence par ligne,
-// avec en option un prix TTC imposé et un ancien prix barré). Si ce fichier est vide,
-// TOUS les produits des catégories reconnues sont importés.
+// Étapes :
+//   1. lecture du CSV (UTF-8 ou Windows-1252, séparateur ; , ou tabulation, champs sur plusieurs lignes)
+//   2. classement automatique dans les catégories de la boutique (règles de import-config.json)
+//   3. calcul du prix de vente TTC (prix net × coefficient × TVA, plafonné au prix public)
+//   4. filtre par data/selection.csv (le « tri » : les produits que vous voulez vendre)
+//   5. écriture de src/data/catalog.json + d'un rapport complet data/fournisseur/rapport-import.csv
+//      (tous les produits, avec catégorie, prix d'achat et de vente : à ouvrir dans Excel pour faire le tri).
+//      Le rapport contient vos prix d'achat : il n'est jamais versionné (voir .gitignore).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL('scripts/import-config.json', root), 'utf8'));
 const src = process.argv[2] ?? cfg.fichier;
 
-// Lecture tolérante : UTF-8 ou Windows-1252 (exports Excel), séparateur ; , ou tabulation.
 function readText(path) {
   const buf = readFileSync(path);
   const utf8 = buf.toString('utf8');
@@ -40,18 +44,42 @@ function parseCsv(text) {
   }
   row.push(cell); if (row.some((v) => v.trim())) rows.push(row);
   const [head, ...body] = rows;
+  // En-têtes en double (ex. « Action », « Remise ») : on garde la première occurrence.
   const keys = head.map((h) => h.trim());
-  return body.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? '').trim()])));
+  return body.map((r) => { const o = {}; keys.forEach((k, i) => { if (!(k in o)) o[k] = (r[i] ?? '').trim(); }); return o; });
 }
+
+const ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+const decode = (s) => s
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
+  .replace(/\s+/g, ' ').trim();
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const num = (v) => { const n = parseFloat(String(v ?? '').replace(/\s|€/g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 const round90 = (n) => (cfg.arrondi90 ? Math.max(Math.ceil(n) - 0.1, 0.9) : Math.round(n * 100) / 100);
-const col = (row, key) => (cfg.colonnes[key] ? row[cfg.colonnes[key]] ?? '' : '');
+const round2 = (n) => Math.round(n * 100) / 100;
+const col = (row, key) => (cfg.colonnes[key] ? decode(row[cfg.colonnes[key]] ?? '') : '');
 
-function mapCategory(family) {
-  const f = family.toLowerCase();
-  for (const [k, v] of Object.entries(cfg.categories)) if (f.startsWith(k.toLowerCase()) || f.includes(k.toLowerCase())) return v;
-  return null;
+const rules = cfg.regles.map((r) => ({ ...r, si: r.si.map((k) => new RegExp(k)), sauf: (r.sauf ?? []).map((k) => new RegExp(k)) }));
+function classify(text) {
+  const t = norm(text);
+  for (const r of rules) if (r.si.some((k) => k.test(t)) && !r.sauf.some((k) => k.test(t))) return r.categorie;
+  return cfg.categorieParDefaut ?? null;
 }
+function brandName(raw) {
+  if (cfg.marques?.[raw]) return cfg.marques[raw];
+  return raw === raw.toUpperCase() && raw.length > 3 ? raw.charAt(0) + raw.slice(1).toLowerCase() : raw;
+}
+// Nom court lisible tiré de la description : sans la marque en tête, coupé proprement vers 80 caractères.
+function shortName(desc, brand, model) {
+  let d = desc.replace(new RegExp(`^(${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|[A-Za-z]+)\\s*[,:-]?\\s*`, 'i'), (m) => (norm(m).startsWith(norm(brand).slice(0, 4)) ? '' : m));
+  d = d.split(/(?<=[a-z0-9)])\.\s/i)[0];
+  if (d.length > 80) { const cut = d.slice(0, 80); d = cut.slice(0, Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '), 40)).replace(/[,;:\s-]+$/, ''); }
+  d = d.charAt(0).toUpperCase() + d.slice(1);
+  return d || model;
+}
+const csvCell = (v) => (/[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''));
 
 if (!existsSync(src)) {
   console.error(`Fichier introuvable : ${src}\nDéposez le CSV fournisseur à cet endroit (ou passez son chemin en argument).`);
@@ -65,39 +93,51 @@ if (missing.length) {
   process.exit(1);
 }
 
-// Sélection (tri) : ref;prix_ttc;ancien_prix_ttc
 const selection = new Map();
-if (cfg.selection && existsSync(cfg.selection)) {
-  for (const r of parseCsv(readText(cfg.selection))) if (r.ref) selection.set(r.ref, r);
-}
+if (cfg.selection && existsSync(cfg.selection)) for (const r of parseCsv(readText(cfg.selection))) if (r.ref) selection.set(r.ref.trim(), r);
 
-const out = []; const skipped = { categorie: 0, prix: 0, selection: 0 };
+const out = []; const report = [];
+const stats = { total: 0, exclus: 0, sansPrix: 0, horsSelection: 0 };
+const seen = new Set();
 for (const r of rows) {
-  const ref = col(r, 'ref'); if (!ref) continue;
+  const ref = col(r, 'ref'); if (!ref || seen.has(ref)) continue;
+  seen.add(ref); stats.total++;
   const sel = selection.get(ref);
-  if (selection.size && !sel) { skipped.selection++; continue; }
-  const category = mapCategory(col(r, 'categorie'));
-  if (!category) { skipped.categorie++; continue; }
+  const brand = brandName(col(r, 'marque'));
+  const model = col(r, 'modele');
+  const description = col(r, 'description') || col(r, 'descriptionSecours');
+  const category = (sel?.categorie || '').trim() || classify(`${description} ${model}`);
   const buy = num(col(r, 'prixAchatHT'));
-  const pub = num(col(r, 'prixPublicTTC'));
-  const price = num(sel?.prix_ttc) ?? pub ?? (buy ? round90(buy * cfg.coefficient * (1 + cfg.tva)) : null);
-  if (!price) { skipped.prix++; continue; }
-  const stock = num(col(r, 'stock'));
-  const description = col(r, 'description');
+  const publicHT = num(col(r, 'prixPublicHT'));
+  const coef = cfg.coefficientsParMarque?.[brand] ?? cfg.coefficient;
+  let price = num(sel?.prix_ttc) ?? num(col(r, 'prixPublicTTC'));
+  if (!price && buy) {
+    price = round90(buy * coef * (1 + cfg.tva));
+    if (cfg.plafondPrixPublic && publicHT && price > publicHT * (1 + cfg.tva)) price = round2(publicHT * (1 + cfg.tva));
+  }
+  const name = shortName(description, brand, model);
+  report.push([ref, brand, model, name, category ?? '', buy ?? '', publicHT ?? '', price ?? '', selection.size ? (sel ? 'oui' : '') : '', description]);
+
+  if (category === 'exclure' || !category) { stats.exclus++; continue; }
+  if (!price) { stats.sansPrix++; continue; }
+  if (selection.size && !sel) { stats.horsSelection++; continue; }
+  const f = cfg.filtres ?? {};
+  if (!selection.size && ((f.marques?.length && !f.marques.includes(brand)) || price < (f.prixMinTTC ?? 0) || (f.categories?.length && !f.categories.includes(category)))) { stats.horsSelection++; continue; }
   out.push({
-    ref,
-    name: col(r, 'nom'),
-    brand: col(r, 'marque'),
-    category,
-    price,
-    ...(num(sel?.ancien_prix_ttc) > price ? { oldPrice: num(sel.ancien_prix_ttc) } : {}),
-    stock: stock === null ? null : Math.max(0, Math.floor(stock)),
-    short: description.split(/(?<=[.!?])\s/)[0].slice(0, 140),
+    ref, name, brand, model, category, price,
+    stock: null,
+    short: description.split(/(?<=[a-z0-9)])\.\s/i)[0].slice(0, 160),
     description,
-    image: col(r, 'image') || undefined,
   });
 }
 
-writeFileSync(new URL('src/data/catalog.json', root), JSON.stringify({ demo: false, generatedAt: new Date().toISOString(), products: out }, null, 2) + '\n');
-console.log(`${out.length} produits importés dans src/data/catalog.json`);
-console.log(`Ignorés : ${skipped.categorie} (catégorie non reconnue), ${skipped.prix} (sans prix)${selection.size ? `, ${skipped.selection} (hors sélection)` : ''}`);
+writeFileSync(new URL('src/data/catalog.json', root), JSON.stringify({ demo: false, source: src.split('/').pop(), generatedAt: new Date().toISOString(), products: out }) + '\n');
+if (cfg.rapport) {
+  const head = ['ref', 'marque', 'modele', 'nom', 'categorie', 'prix_achat_ht', 'prix_public_ht', 'prix_vente_ttc', 'selectionne', 'description'];
+  writeFileSync(cfg.rapport, '﻿' + [head, ...report].map((l) => l.map(csvCell).join(';')).join('\r\n') + '\r\n');
+}
+const byCat = out.reduce((m, p) => ((m[p.category] = (m[p.category] ?? 0) + 1), m), {});
+console.log(`${stats.total} produits lus dans ${src}`);
+console.log(`→ ${out.length} importés dans src/data/catalog.json`, byCat);
+console.log(`Écartés : ${stats.exclus} (licences, logiciels…), ${stats.sansPrix} (sans prix), ${stats.horsSelection} (hors sélection / filtres)`);
+if (cfg.rapport) console.log(`Rapport complet (avec prix d'achat, ne pas publier) : ${cfg.rapport}`);

@@ -23,12 +23,12 @@ const products = byCategory(cat.slug);
       <h1>{cat.name}</h1>
       <p class="sub">{cat.blurb}</p>
       <nav class="cat-chips" aria-label="Autres catégories">
-        {CATEGORIES.map((c) => <a class="chip" href={`/categorie/${c.slug}`} aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.name}</a>)}
+        {CATEGORIES.filter((c) => byCategory(c.slug).length > 0).map((c) => <a class="chip" href={`/categorie/${c.slug}`} aria-current={c.slug === cat.slug ? 'page' : undefined}>{c.name}</a>)}
       </nav>
     </div>
     <div class="container-wide">
       {products.length
-        ? <ProductList products={products} />
+        ? <ProductList products={products} slug={cat.slug} />
         : <p class="empty">Cette catégorie arrive bientôt. <a class="btn btn-dark" href="/recherche">Voir tout le catalogue</a></p>}
       <div class="install-wrap"><InstallBanner /></div>
     </div>

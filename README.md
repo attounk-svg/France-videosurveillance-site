@@ -21,13 +21,15 @@ puis ouvrir http://localhost:4321
 | `/commande-confirmee` | Retour après paiement |
 | `/cgv`, `/livraison-retours`, `/mentions-legales`, `/confidentialite` | Pages légales (à compléter) |
 
-## Importer le catalogue fournisseur
-1. Déposer le CSV dans `data/fournisseur/catalogue.csv`.
-2. Dans `scripts/import-config.json`, indiquer les noms des colonnes du CSV, le coefficient de marge
-   et la correspondance familles fournisseur → catégories de la boutique.
-3. (Facultatif) Lister dans `data/selection.csv` les références à vendre, avec un prix imposé si besoin.
-   Vide = toutes les références des catégories reconnues.
-4. `npm run import-csv` → génère `src/data/catalog.json` (et retire le bandeau « démonstration »).
+## Mettre à jour le catalogue (tarif Smart SD)
+1. Télécharger le tarif CSV sur l'espace pro Smart SD et l'enregistrer sous `data/fournisseur/catalogue.csv`.
+2. `npm run import-csv` → génère `src/data/catalog.json` et `data/fournisseur/rapport-import.csv`.
+3. Ouvrir le rapport dans Excel pour faire le tri : il liste chaque produit avec sa catégorie, son prix d'achat et son prix de vente calculé.
+4. Recopier dans `data/selection.csv` les références (`ref`) à vendre — avec, si besoin, un prix TTC imposé ou une catégorie corrigée —
+   puis relancer `npm run import-csv`. Sélection vide = tous les produits classés (hors licences/logiciels).
+5. Marge : `coefficient` (prix d'achat HT × coefficient × 1,2), par marque dans `coefficientsParMarque`,
+   jamais au-dessus du prix public Smart SD. Classement : `regles` (mots-clés) dans `scripts/import-config.json`.
+Le dossier `data/fournisseur/` contient vos prix d'achat : il n'est jamais envoyé sur GitHub.
 
 ## Paiement (Stripe)
 1. Créer un compte sur stripe.com (au nom de Camepro) et récupérer la **clé secrète**.
@@ -36,6 +38,7 @@ puis ouvrir http://localhost:4321
 3. Les commandes, reçus et factures apparaissent dans le tableau de bord Stripe.
 
 ## À compléter avant l'ouverture
+- Passer `SHOP_OPEN` à `true` dans `src/data/site.ts` et remettre `Allow: /` + le sitemap dans `public/robots.txt`.
 - Informations légales de Camepro (SIREN, TVA, capital…) dans les pages légales.
 - Tarifs et délais de livraison réels (`src/data/site.ts`), transporteur, frais de retour, médiateur.
 - Faire relire les CGV.

@@ -1,8 +1,10 @@
 ---
-import { SHIPPING, CATEGORIES, CAMEPRO_URL, PHONE_DISPLAY, PHONE_TEL, EMAIL, SITE_NAME } from '../data/site';
+import { byCategory } from '../lib/catalog';
+import { SHIPPING, CATEGORIES as ALL, CAMEPRO_URL, PHONE_DISPLAY, PHONE_TEL, EMAIL, SITE_NAME } from '../data/site';
 import { Image } from 'astro:assets';
 import camepro from '../assets/camepro-blanc.png';
 import Logo from './Logo.astro';
+const CATEGORIES = ALL.filter((c) => byCategory(c.slug).length > 0);
 const year = new Date().getFullYear();
 const infos = [
   { label: 'Livraison et retours', href: '/livraison-retours' },

@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactDock from '../components/ContactDock.astro';
 import { IS_DEMO } from '../lib/catalog';
-import { SITE_NAME } from '../data/site';
+import { SITE_NAME, SHOP_OPEN } from '../data/site';
 
 interface Props {
   title: string;
@@ -29,7 +29,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site)
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {(noindex || IS_DEMO) && <meta name="robots" content="noindex" />}
+    {(noindex || IS_DEMO || !SHOP_OPEN) && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#000000" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
@@ -44,7 +44,9 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site)
     <slot name="head" />
   </head>
   <body>
-    {IS_DEMO && <div class="demo-bar">Catalogue de démonstration : produits et prix fictifs, en attente du catalogue fournisseur.</div>}
+    {IS_DEMO
+      ? <div class="demo-bar">Catalogue de démonstration : produits et prix fictifs, en attente du catalogue fournisseur.</div>
+      : !SHOP_OPEN && <div class="demo-bar">Boutique en préparation : prix et disponibilités en cours de validation, commandes non expédiées.</div>}
     <Header active={active} />
     <main id="top" class="page">
       <slot />

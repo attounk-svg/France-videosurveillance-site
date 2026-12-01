@@ -1,27 +1,31 @@
 ---
-// Grille de produits avec filtres (marque, prix, promotions) et tri, côté navigateur.
+// Liste d'une catégorie : les 48 premiers produits sont dans la page (référencement, affichage immédiat),
+// le reste est chargé depuis /categorie/<slug>.json pour les filtres, le tri et « Afficher plus ».
 import ProductCard from './ProductCard.astro';
 import { type Product, brandsOf } from '../lib/catalog';
-interface Props { products: Product[]; }
-const { products } = Astro.props;
+interface Props { products: Product[]; slug: string; }
+const { products, slug } = Astro.props;
+const PAGE = 48;
 const brands = brandsOf(products);
 const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) * 10;
 ---
-<div class="shop" data-shop>
+<div class="shop" data-shop={slug} data-page={PAGE}>
   <aside class="filters" aria-label="Filtres">
     {brands.length > 1 && (
       <div>
         <h2>Marque</h2>
-        {brands.map((b) => <label><input type="checkbox" name="brand" value={b} /> {b}</label>)}
+        <div class="brands">
+          {brands.map((b) => <label><input type="checkbox" name="brand" value={b} /> {b}</label>)}
+        </div>
       </div>
     )}
     <div>
       <h2>Prix maximum : <output data-max-out>{maxPrice} €</output></h2>
-      <input type="range" name="max" min="0" max={maxPrice} step="10" value={maxPrice} aria-label="Prix maximum" />
+      <input type="range" name="max" min="0" max={maxPrice} step={maxPrice > 2000 ? 50 : 10} value={maxPrice} aria-label="Prix maximum" />
     </div>
     <div>
-      <h2>Offres</h2>
-      <label><input type="checkbox" name="promo" /> Promotions uniquement</label>
+      <h2>Dans cette catégorie</h2>
+      <input class="input" type="search" name="q" placeholder="Modèle, mot-clé…" aria-label="Rechercher dans la catégorie" />
     </div>
   </aside>
   <div>
@@ -37,37 +41,53 @@ const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) *
       </label>
     </div>
     <div class="products" data-grid>
-      {products.map((p) => <ProductCard product={p} />)}
+      {products.slice(0, PAGE).map((p) => <ProductCard product={p} />)}
     </div>
     <p class="empty" data-empty hidden>Aucun produit ne correspond à ces filtres.</p>
+    <div class="more-wrap"><button class="btn btn-dark" type="button" data-more hidden={products.length <= PAGE}>Afficher plus</button></div>
   </div>
 </div>
 
 <script>
+  import { card, norm, type Item } from '../lib/card';
   for (const shop of document.querySelectorAll<HTMLElement>('[data-shop]')) {
+    const PAGE = +shop.dataset.page!;
     const grid = shop.querySelector<HTMLElement>('[data-grid]')!;
-    const cards = [...grid.children] as HTMLElement[];
-    const original = [...cards];
-    const draw = () => {
+    const more = shop.querySelector<HTMLButtonElement>('[data-more]')!;
+    const $ = <T extends Element>(s: string) => shop.querySelector<T>(s)!;
+    let all: Item[] | null = null, found: Item[] = [], shown = PAGE;
+    const load = async () => (all ??= await fetch(`/categorie/${shop.dataset.shop}.json`).then((r) => r.json()));
+
+    const draw = async () => {
+      const items = await load();
       const brands = [...shop.querySelectorAll<HTMLInputElement>('[name=brand]:checked')].map((i) => i.value);
-      const max = +shop.querySelector<HTMLInputElement>('[name=max]')!.value;
-      const promo = shop.querySelector<HTMLInputElement>('[name=promo]')!.checked;
-      const sort = shop.querySelector<HTMLSelectElement>('[name=sort]')!.value;
-      shop.querySelector('[data-max-out]')!.textContent = `${max} €`;
-      let n = 0;
-      for (const c of cards) {
-        const ok = (!brands.length || brands.includes(c.dataset.brand!)) && +c.dataset.price! <= max && (!promo || c.dataset.promo);
-        c.hidden = !ok; if (ok) n++;
-      }
-      const sorted = sort === 'asc' ? [...cards].sort((a, b) => +a.dataset.price! - +b.dataset.price!)
-        : sort === 'desc' ? [...cards].sort((a, b) => +b.dataset.price! - +a.dataset.price!)
-        : sort === 'name' ? [...cards].sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, 'fr'))
-        : original;
-      grid.append(...sorted);
-      shop.querySelector('[data-count]')!.textContent = `${n} produit${n > 1 ? 's' : ''}`;
-      shop.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+      const max = +$<HTMLInputElement>('[name=max]').value;
+      const words = norm($<HTMLInputElement>('[name=q]').value).split(/\s+/).filter(Boolean);
+      const sort = $<HTMLSelectElement>('[name=sort]').value;
+      $('[data-max-out]').textContent = `${max} €`;
+      found = items.filter((p) => (!brands.length || brands.includes(p.brand)) && p.price <= max
+        && words.every((w) => norm(`${p.name} ${p.brand} ${p.model ?? ''} ${p.ref}`).includes(w)));
+      if (sort === 'asc') found.sort((a, b) => a.price - b.price);
+      else if (sort === 'desc') found.sort((a, b) => b.price - a.price);
+      else if (sort === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      shown = PAGE;
+      grid.innerHTML = found.slice(0, shown).map(card).join('');
+      $('[data-count]').textContent = `${found.length} produit${found.length > 1 ? 's' : ''}`;
+      $<HTMLElement>('[data-empty]').hidden = found.length > 0;
+      more.hidden = found.length <= shown;
     };
-    shop.addEventListener('input', draw);
+    let t: number | undefined;
+    shop.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(draw, 120); });
+    more.addEventListener('click', async () => {
+      if (!all) { await load(); found = all!; }
+      grid.insertAdjacentHTML('beforeend', found.slice(shown, shown + PAGE).map(card).join(''));
+      shown += PAGE; more.hidden = found.length <= shown;
+    });
   }
 </script>
 
+<style>
+  .brands { max-height: 260px; overflow-y: auto; padding-right: 6px; }
+  .more-wrap { display: flex; justify-content: center; padding-top: 32px; }
+  .filters .input { width: 100%; }
+</style>

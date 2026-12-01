@@ -1,11 +1,13 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { CATEGORIES } from '../data/site';
+import { CATEGORIES as ALL } from '../data/site';
+import { byCategory } from '../lib/catalog';
+const CATEGORIES = ALL.filter((c) => byCategory(c.slug).length > 0);
 
 interface Props { active?: string; }
 const { active } = Astro.props;
-const menu = CATEGORIES.filter((c) => ['cameras', 'kits', 'alarmes', 'controle-acces', 'interphones', 'reseau'].includes(c.slug));
+const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'controle-acces', 'interphones', 'reseau'].includes(c.slug));
 ---
 <header class="site-header">
   <div class="bar container-wide">

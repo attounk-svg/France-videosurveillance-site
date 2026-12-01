@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CATEGORIES } from '../data/site';
+import { CATEGORIES as ALL } from '../data/site';
+import { byCategory } from '../lib/catalog';
+const CATEGORIES = ALL.filter((c) => byCategory(c.slug).length > 0);
 ---
 <Base title="Rechercher un produit | France Vidéosurveillance" description="Recherchez dans tout le catalogue : caméras, enregistreurs, alarmes, contrôle d'accès, interphones, réseau.">
   <div class="bg-light">
@@ -23,38 +25,21 @@ import { CATEGORIES } from '../data/site';
 </Base>
 
 <script>
-  import { fmt } from '../lib/cart';
-  type Item = { ref: string; name: string; brand: string; cat: string; price: number; oldPrice?: number; short?: string; image?: string; url: string; stock: number | null };
+  import { card, norm, type Item } from '../lib/card';
   const PAGE = 24;
   const input = document.querySelector<HTMLInputElement>('#q')!;
   const grid = document.querySelector<HTMLElement>('[data-grid]')!;
   const countEl = document.querySelector<HTMLElement>('[data-count]')!;
   const moreBtn = document.querySelector<HTMLButtonElement>('[data-more]')!;
-  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   let all: Item[] = [], found: Item[] = [], shown = 0;
 
-  const card = (p: Item) => {
-    const off = p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
-    const data = esc(JSON.stringify({ ref: p.ref, name: p.name, price: p.price, url: p.url, image: p.image, max: p.stock }));
-    return `<article class="pcard">
-      <div class="pcard-media">${off ? `<span class="badge-promo">-${off} %</span>` : ''}
-        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg"><img src="/symbole.png" alt=""></div>`}</div>
-      <div class="pcard-body">
-        <span class="pcard-brand">${esc(p.brand || p.cat)}</span>
-        <h3><a href="${p.url}">${esc(p.name)}</a></h3>
-        ${p.short ? `<p>${esc(p.short)}</p>` : ''}
-        <div class="pcard-foot"><span class="price">${fmt(p.price)}${off ? `<s>${fmt(p.oldPrice!)}</s>` : ''}</span>
-        <button type="button" class="btn btn-dark btn-sm" data-add="${data}" ${p.stock === 0 ? 'disabled' : ''}>${p.stock === 0 ? 'Épuisé' : 'Ajouter'}</button></div>
-      </div></article>`;
-  };
   const showMore = () => {
     grid.insertAdjacentHTML('beforeend', found.slice(shown, shown + PAGE).map(card).join(''));
     shown += PAGE; moreBtn.hidden = shown >= found.length;
   };
   const run = () => {
     const words = norm(input.value).split(/\s+/).filter(Boolean);
-    found = all.filter((p) => { const h = norm(`${p.name} ${p.brand} ${p.cat} ${p.ref} ${p.short ?? ''}`); return words.every((w) => h.includes(w)); });
+    found = all.filter((p) => { const h = norm(`${p.name} ${p.brand} ${p.cat} ${p.ref} ${p.model ?? ''}`); return words.every((w) => h.includes(w)); });
     grid.innerHTML = ''; shown = 0; showMore();
     countEl.textContent = found.length ? `${found.length} produit${found.length > 1 ? 's' : ''}` : 'Aucun produit trouvé. Essayez un autre mot, ou écrivez-nous sur WhatsApp.';
     const u = new URL(location.href); input.value ? u.searchParams.set('q', input.value) : u.searchParams.delete('q'); history.replaceState(null, '', u);

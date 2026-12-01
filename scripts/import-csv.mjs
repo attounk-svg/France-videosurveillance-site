@@ -13,6 +13,7 @@
 //      (tous les produits, avec catégorie, prix d'achat et de vente : à ouvrir dans Excel pour faire le tri).
 //      Le rapport contient vos prix d'achat : il n'est jamais versionné (voir .gitignore).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { buildVariants } from './variantes.mjs';
 
 const root = new URL('..', import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL('scripts/import-config.json', root), 'utf8'));
@@ -135,13 +136,17 @@ for (const r of rows) {
   });
 }
 
-writeFileSync(new URL('src/data/catalog.json', root), JSON.stringify({ demo: false, source: src.split('/').pop(), generatedAt: new Date().toISOString(), products: out }) + '\n');
+// Déclinaisons (couleur, objectif, version) regroupées sous une même fiche ; doublons d'emballage retirés
+const before = out.length;
+const final = buildVariants(out);
+const nGroups = new Set(final.map((p) => p.group)).size;
+writeFileSync(new URL('src/data/catalog.json', root), JSON.stringify({ demo: false, source: src.split('/').pop(), generatedAt: new Date().toISOString(), products: final }) + '\n');
 if (cfg.rapport) {
   const head = ['ref', 'marque', 'modele', 'nom', 'categorie', 'prix_achat_ht', 'prix_public_ht', 'prix_vente_ttc', 'selectionne', 'description'];
   writeFileSync(cfg.rapport, '﻿' + [head, ...report].map((l) => l.map(csvCell).join(';')).join('\r\n') + '\r\n');
 }
-const byCat = out.reduce((m, p) => ((m[p.category] = (m[p.category] ?? 0) + 1), m), {});
+const byCat = final.reduce((m, p) => ((m[p.category] = (m[p.category] ?? 0) + 1), m), {});
 console.log(`${stats.total} produits lus dans ${src}`);
-console.log(`→ ${out.length} importés dans src/data/catalog.json`, byCat);
+console.log(`→ ${final.length} importés dans src/data/catalog.json (${nGroups} fiches produit, ${before - final.length} doublons retirés)`, byCat);
 console.log(`Écartés : ${stats.exclus} (licences, logiciels…), ${stats.sansPrix} (sans prix), ${stats.horsSelection} (hors sélection / filtres)`);
 if (cfg.rapport) console.log(`Rapport complet (avec prix d'achat, ne pas publier) : ${cfg.rapport}`);

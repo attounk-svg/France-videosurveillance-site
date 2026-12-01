@@ -7,7 +7,7 @@
 // Stripe se charge de la page de paiement (CB, Apple Pay, Google Pay… selon le tableau de bord Stripe),
 // de l'adresse de livraison, de l'e-mail de reçu et de la facture.
 import type { APIRoute } from 'astro';
-import { findByRef } from '../../lib/catalog';
+import { findByRef, fullName } from '../../lib/catalog';
 import { SHIPPING, SITE_NAME } from '../../data/site';
 
 export const prerender = false;
@@ -58,7 +58,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     f.set(`${k}[quantity]`, String(qty));
     f.set(`${k}[price_data][currency]`, 'eur');
     f.set(`${k}[price_data][unit_amount]`, String(cents(p.price)));
-    f.set(`${k}[price_data][product_data][name]`, p.name);
+    f.set(`${k}[price_data][product_data][name]`, fullName(p).slice(0, 250));
     f.set(`${k}[price_data][product_data][metadata][ref]`, p.ref);
     if (p.image?.startsWith('https://')) f.set(`${k}[price_data][product_data][images][0]`, p.image);
   });

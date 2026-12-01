@@ -29,6 +29,11 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
 - Photos : autorisation de Smart SD pour reprendre leurs photos. `npm run images` (dans le cloud : `NODE_USE_ENV_PROXY=1`) lit la fiche
   smartsd.com/fr/produit/<ref>/… de chaque produit et garde l'URL `cdn.smartsd.com/...` dans `data/images-smartsd.json` ;
   l'import les reprend. Sans photo chez Smart SD : visuel de remplacement (symbole).
+- Déclinaisons : `scripts/variantes.mjs` regroupe à l'import les références d'un même produit (couleur, objectif, version :
+  préfixe de modèle Hikvision `DS-xxxx` / Dahua `DH-XXX-xxxx`, modèle sans couleur pour les autres marques ; garde-fou sur la
+  ressemblance des noms ; doublons d'emballage retirés). Une fiche = un groupe (`group` dans catalog.json) → une page
+  `/produit/<slug>` avec sélecteurs ; `?v=<ref>` ouvre une déclinaison. Logique côté site : `GROUPS` dans `src/lib/catalog.ts`.
+- Filtres de catégorie (forme, résolution, technologie, nb de voies) déduits du texte : `facetsOf()` dans `src/lib/catalog.ts`.
 - `SHOP_OPEN` dans `src/data/site.ts` : false = bandeau « en préparation » + noindex (+ `public/robots.txt` en Disallow).
   Ne passer à true qu'avec l'accord de Kellian (prix validés, mentions légales et CGV remplies, Stripe en mode réel).
 - Chaque push déploie automatiquement sur Vercel (projet `france-videosurveillance-site`, équipe camepro).

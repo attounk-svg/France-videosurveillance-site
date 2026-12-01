@@ -1,25 +1,30 @@
 ---
 import ProductMedia from './ProductMedia.astro';
-import { type Product, productUrl, fmtPrice, discount } from '../lib/catalog';
-interface Props { product: Product; }
-const { product: p } = Astro.props;
-const url = productUrl(p);
+import { type Group, groupUrl, fmtPrice, fmtHT, discount, optionSummary } from '../lib/catalog';
+interface Props { group: Group; }
+const { group: g } = Astro.props;
+const p = g.main;
+const url = groupUrl(g);
+const multi = g.variants.length > 1;
+const from = multi && g.variants.some((x) => x.price !== g.minPrice);
 const off = discount(p);
+const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, name: g.name };
 ---
-<article class="pcard" data-brand={p.brand} data-price={p.price} data-name={p.name} data-promo={off ? '1' : ''}>
+<article class="pcard">
   <div class="pcard-media">
     {off > 0 && <span class="badge-promo">-{off} %</span>}
-    <ProductMedia product={p} />
+    <ProductMedia product={shown} />
   </div>
   <div class="pcard-body">
-    {p.brand && <span class="pcard-brand">{p.brand}</span>}
-    <h3><a href={url}>{p.name}</a></h3>
-    {p.short && <p>{p.short}</p>}
+    <span class="pcard-brand">{g.brand}{p.model && !multi && <span class="pcard-ref"> · {p.model}</span>}</span>
+    <h3><a href={url}>{g.name}</a></h3>
+    {multi && <span class="pcard-opts">{optionSummary(g)}</span>}
+    {p.short && p.short !== p.name && <p>{p.short}</p>}
     <div class="pcard-foot">
-      <span class="price">{fmtPrice(p.price)}{off > 0 && <s>{fmtPrice(p.oldPrice!)}</s>}</span>
-      <button type="button" class="btn btn-dark btn-sm" data-add={JSON.stringify({ ref: p.ref, name: p.name, price: p.price, url, image: p.image, max: p.stock ?? null })} disabled={p.stock === 0}>
-        {p.stock === 0 ? 'Épuisé' : 'Ajouter'}
-      </button>
+      <span class="price">{from && <small>dès </small>}{fmtPrice(g.minPrice)}{off > 0 && <s>{fmtPrice(p.oldPrice!)}</s>}<span class="ht">{fmtHT(g.minPrice)} HT</span></span>
+      {multi
+        ? <a class="btn btn-dark btn-sm" href={url}>Choisir</a>
+        : <button type="button" class="btn btn-dark btn-sm" data-add={JSON.stringify({ ref: p.ref, name: g.name, price: p.price, url, image: shown.image, max: p.stock ?? null })} disabled={p.stock === 0}>{p.stock === 0 ? 'Épuisé' : 'Ajouter'}</button>}
     </div>
   </div>
 </article>

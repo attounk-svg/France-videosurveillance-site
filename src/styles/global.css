@@ -218,3 +218,9 @@ a:hover { color: var(--blue-hover); }
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 860px) { #toast { bottom: calc(90px + env(safe-area-inset-bottom)); } }
+
+/* Cartes : référence, options, prix HT */
+.pcard-ref { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.pcard-opts { font-size: 13px; font-weight: 500; color: var(--blue-text); }
+.price small { font-size: 13px; font-weight: 500; color: var(--text-2-light); }
+.price .ht { display: block; font-size: 12px; font-weight: 400; color: var(--text-2-light); letter-spacing: 0; }

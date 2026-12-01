@@ -4,13 +4,19 @@ import ProductCard from '../components/ProductCard.astro';
 import InstallBanner from '../components/InstallBanner.astro';
 import { Image } from 'astro:assets';
 import { CATEGORIES, SHIPPING } from '../data/site';
-import { PRODUCTS, byCategory, discount } from '../lib/catalog';
+import { GROUPS, byCategory } from '../lib/catalog';
 import hero from '../assets/categories/cameras.jpg';
 
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/categories/*.jpg', { eager: true });
 const img = (k: string) => images[`../assets/categories/${k}.jpg`].default;
 const cats = CATEGORIES.map((c) => ({ ...c, n: byCategory(c.slug).length })).filter((c) => c.n > 0);
-const featured = [...PRODUCTS].sort((a, b) => discount(b) - discount(a)).slice(0, 8);
+// Sélection : une fiche par catégorie principale, avec photo, puis complétée
+const featured = (() => {
+  const withImg = GROUPS.filter((g) => g.main.image);
+  const pick = ['cameras', 'alarmes', 'enregistreurs', 'interphones', 'controle-acces', 'reseau', 'cameras', 'alarmes']
+    .map((c, i) => withImg.filter((g) => g.category === c)[Math.floor(i / 6)]).filter(Boolean);
+  return [...new Set(pick)].slice(0, 8);
+})();
 ---
 <Base
   title="France Vidéosurveillance — Boutique de matériel de sécurité | Caméras, alarmes, accès"
@@ -61,7 +67,7 @@ const featured = [...PRODUCTS].sort((a, b) => discount(b) - discount(a)).slice(0
         <a href="/recherche" class="link-light">Tout le catalogue ›</a>
       </div>
       <div class="products">
-        {featured.map((p) => <ProductCard product={p} />)}
+        {featured.map((g) => <ProductCard group={g} />)}
       </div>
     </div>
   </section>

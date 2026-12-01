@@ -3,13 +3,13 @@ import Base from '../../layouts/Base.astro';
 import ProductList from '../../components/ProductList.astro';
 import InstallBanner from '../../components/InstallBanner.astro';
 import { CATEGORIES } from '../../data/site';
-import { byCategory } from '../../lib/catalog';
+import { byCategory, groupsByCategory } from '../../lib/catalog';
 
 export function getStaticPaths() {
   return CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { cat: c } }));
 }
 const { cat } = Astro.props;
-const products = byCategory(cat.slug);
+const groups = groupsByCategory(cat.slug);
 ---
 <Base
   title={`${cat.name} — achat en ligne | France Vidéosurveillance`}
@@ -27,8 +27,8 @@ const products = byCategory(cat.slug);
       </nav>
     </div>
     <div class="container-wide">
-      {products.length
-        ? <ProductList products={products} slug={cat.slug} />
+      {groups.length
+        ? <ProductList groups={groups} slug={cat.slug} />
         : <p class="empty">Cette catégorie arrive bientôt. <a class="btn btn-dark" href="/recherche">Voir tout le catalogue</a></p>}
       <div class="install-wrap"><InstallBanner /></div>
     </div>

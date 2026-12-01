@@ -1,23 +1,35 @@
 ---
-// Liste d'une catégorie : les 48 premiers produits sont dans la page (référencement, affichage immédiat),
+// Liste d'une catégorie : 48 premières fiches dans la page (référencement, affichage immédiat),
 // le reste est chargé depuis /categorie/<slug>.json pour les filtres, le tri et « Afficher plus ».
 import ProductCard from './ProductCard.astro';
-import { type Product, brandsOf } from '../lib/catalog';
-interface Props { products: Product[]; slug: string; }
-const { products, slug } = Astro.props;
+import { type Group, brandsOf, facetsOf } from '../lib/catalog';
+interface Props { groups: Group[]; slug: string; }
+const { groups, slug } = Astro.props;
 const PAGE = 48;
-const brands = brandsOf(products);
-const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) * 10;
+const brands = brandsOf(groups);
+const maxPrice = Math.ceil(Math.max(...groups.map((g) => g.minPrice), 10) / 10) * 10;
+const f = groups.map(facetsOf);
+const uniq = <T,>(a: (T | undefined)[]) => [...new Set(a.filter((x): x is T => x !== undefined))];
+const res = uniq(f.map((x) => x.res)).sort((a, b) => a - b);
+const formes = uniq(f.map((x) => x.forme)).sort((a, b) => a.localeCompare(b, 'fr'));
+const technos = uniq(f.map((x) => x.techno)).sort((a, b) => a.localeCompare(b, 'fr'));
+const resLabel = slug === 'enregistreurs' ? 'Nombre de voies' : 'Résolution';
+const resUnit = slug === 'enregistreurs' ? ' voies' : ' MP';
+const formeLabel = slug === 'enregistreurs' ? 'Type' : 'Forme';
 ---
 <div class="shop" data-shop={slug} data-page={PAGE}>
   <aside class="filters" aria-label="Filtres">
     {brands.length > 1 && (
-      <div>
-        <h2>Marque</h2>
-        <div class="brands">
-          {brands.map((b) => <label><input type="checkbox" name="brand" value={b} /> {b}</label>)}
-        </div>
-      </div>
+      <div><h2>Marque</h2><div class="opts">{brands.map((b) => <label><input type="checkbox" name="brand" value={b} /> {b}</label>)}</div></div>
+    )}
+    {formes.length > 1 && (
+      <div><h2>{formeLabel}</h2><div class="opts">{formes.map((v) => <label><input type="checkbox" name="forme" value={v} /> {v}</label>)}</div></div>
+    )}
+    {res.length > 1 && (
+      <div><h2>{resLabel}</h2><div class="opts">{res.map((v) => <label><input type="checkbox" name="res" value={v} /> {String(v).replace('.', ',')}{resUnit}</label>)}</div></div>
+    )}
+    {technos.length > 1 && (
+      <div><h2>Technologie</h2><div class="opts">{technos.map((v) => <label><input type="checkbox" name="techno" value={v} /> {v}</label>)}</div></div>
     )}
     <div>
       <h2>Prix maximum : <output data-max-out>{maxPrice} €</output></h2>
@@ -30,7 +42,7 @@ const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) *
   </aside>
   <div>
     <div class="toolbar">
-      <span data-count>{products.length} produit{products.length > 1 ? 's' : ''}</span>
+      <span data-count>{groups.length} produit{groups.length > 1 ? 's' : ''}</span>
       <label>Trier :
         <select class="select" name="sort">
           <option value="">Pertinence</option>
@@ -41,10 +53,10 @@ const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) *
       </label>
     </div>
     <div class="products" data-grid>
-      {products.slice(0, PAGE).map((p) => <ProductCard product={p} />)}
+      {groups.slice(0, PAGE).map((g) => <ProductCard group={g} />)}
     </div>
     <p class="empty" data-empty hidden>Aucun produit ne correspond à ces filtres.</p>
-    <div class="more-wrap"><button class="btn btn-dark" type="button" data-more hidden={products.length <= PAGE}>Afficher plus</button></div>
+    <div class="more-wrap"><button class="btn btn-dark" type="button" data-more hidden={groups.length <= PAGE}>Afficher plus</button></div>
   </div>
 </div>
 
@@ -55,18 +67,20 @@ const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) *
     const grid = shop.querySelector<HTMLElement>('[data-grid]')!;
     const more = shop.querySelector<HTMLButtonElement>('[data-more]')!;
     const $ = <T extends Element>(s: string) => shop.querySelector<T>(s)!;
+    const checked = (name: string) => [...shop.querySelectorAll<HTMLInputElement>(`[name=${name}]:checked`)].map((i) => i.value);
     let all: Item[] | null = null, found: Item[] = [], shown = PAGE;
     const load = async () => (all ??= await fetch(`/categorie/${shop.dataset.shop}.json`).then((r) => r.json()));
 
     const draw = async () => {
       const items = await load();
-      const brands = [...shop.querySelectorAll<HTMLInputElement>('[name=brand]:checked')].map((i) => i.value);
+      const brands = checked('brand'), formes = checked('forme'), res = checked('res').map(Number), technos = checked('techno');
       const max = +$<HTMLInputElement>('[name=max]').value;
       const words = norm($<HTMLInputElement>('[name=q]').value).split(/\s+/).filter(Boolean);
       const sort = $<HTMLSelectElement>('[name=sort]').value;
       $('[data-max-out]').textContent = `${max} €`;
       found = items.filter((p) => (!brands.length || brands.includes(p.brand)) && p.price <= max
-        && words.every((w) => norm(`${p.name} ${p.brand} ${p.model ?? ''} ${p.ref}`).includes(w)));
+        && (!formes.length || formes.includes(p.forme!)) && (!res.length || res.includes(p.res!)) && (!technos.length || technos.includes(p.techno!))
+        && words.every((w) => norm(`${p.name} ${p.brand} ${p.model ?? ''} ${p.models ?? ''} ${p.ref}`).includes(w)));
       if (sort === 'asc') found.sort((a, b) => a.price - b.price);
       else if (sort === 'desc') found.sort((a, b) => b.price - a.price);
       else if (sort === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -87,7 +101,7 @@ const maxPrice = Math.ceil(Math.max(...products.map((p) => p.price), 10) / 10) *
 </script>
 
 <style>
-  .brands { max-height: 260px; overflow-y: auto; padding-right: 6px; }
+  .opts { max-height: 240px; overflow-y: auto; padding-right: 6px; }
   .more-wrap { display: flex; justify-content: center; padding-top: 32px; }
   .filters .input { width: 100%; }
 </style>

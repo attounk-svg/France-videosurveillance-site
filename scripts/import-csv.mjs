@@ -93,6 +93,9 @@ if (missing.length) {
   process.exit(1);
 }
 
+// Photos Smart SD (npm run images) : { ref: url | null }
+const IMAGES = existsSync(new URL('data/images-smartsd.json', root)) ? JSON.parse(readFileSync(new URL('data/images-smartsd.json', root), 'utf8')) : {};
+
 const selection = new Map();
 if (cfg.selection && existsSync(cfg.selection)) for (const r of parseCsv(readText(cfg.selection))) if (r.ref) selection.set(r.ref.trim(), r);
 
@@ -128,6 +131,7 @@ for (const r of rows) {
     stock: null,
     short: description.split(/(?<=[a-z0-9)])\.\s/i)[0].slice(0, 160),
     description,
+    ...((IMAGES[ref] || col(r, 'image')) && { image: IMAGES[ref] || col(r, 'image') }),
   });
 }
 

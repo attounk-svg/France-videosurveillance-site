@@ -31,6 +31,12 @@ puis ouvrir http://localhost:4321
    jamais au-dessus du prix public Smart SD. Classement : `regles` (mots-clés) dans `scripts/import-config.json`.
 Le dossier `data/fournisseur/` contient vos prix d'achat : il n'est jamais envoyé sur GitHub.
 
+### Tri assisté et photos
+- `python3 scripts/proposer-selection.py` → `data/fournisseur/selection-proposee.xlsx` : tous les produits des marques retenues,
+  avec une proposition oui/non. Corriger la colonne « Vendre », puis `python3 scripts/proposer-selection.py --lire <fichier>.xlsx`.
+- `npm run images` → récupère l'adresse des photos sur smartsd.com pour les produits du catalogue (seulement les nouveaux),
+  puis `npm run import-csv`.
+
 ## Paiement (Stripe)
 1. Créer un compte sur stripe.com (au nom de Camepro) et récupérer la **clé secrète**.
 2. Vercel → projet → Settings → Environment Variables : `STRIPE_SECRET_KEY` = la clé.

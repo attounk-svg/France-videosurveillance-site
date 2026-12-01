@@ -21,7 +21,14 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   Réglages : `scripts/import-config.json` (colonnes, coefficient de marge, règles de classement par mots-clés, filtres).
   Le script écrit aussi `data/fournisseur/rapport-import.csv` (tous les produits + catégorie + prix achat/vente) pour faire le tri dans Excel.
   Tri des produits à vendre : `data/selection.csv` (ref Smart SD ; prix_ttc et categorie facultatifs).
-- Pas de photos dans le tarif Smart SD : visuel de remplacement (symbole) tant que `image` est vide.
+- Marques vendues (choix de Kellian) : Dahua, Hikvision, Ajax, Elbac, Iiyama, Netgear, Pulsar, Risco, Seagate, Western Digital, Sewosy
+  (`filtres.marques`). Marge voulue : coefficient **1,3** sur le prix d'achat HT.
+- Tri : `python3 scripts/proposer-selection.py` note les produits (gammes courantes / Lite, catégorie, prix, signes « pro ») et écrit
+  `data/fournisseur/selection-proposee.xlsx` (colonne « Vendre » oui/non pré-remplie). Kellian corrige et renvoie le fichier →
+  `python3 scripts/proposer-selection.py --lire <fichier.xlsx>` écrit `data/selection.csv`, puis `npm run import-csv`.
+- Photos : autorisation de Smart SD pour reprendre leurs photos. `npm run images` (dans le cloud : `NODE_USE_ENV_PROXY=1`) lit la fiche
+  smartsd.com/fr/produit/<ref>/… de chaque produit et garde l'URL `cdn.smartsd.com/...` dans `data/images-smartsd.json` ;
+  l'import les reprend. Sans photo chez Smart SD : visuel de remplacement (symbole).
 - `SHOP_OPEN` dans `src/data/site.ts` : false = bandeau « en préparation » + noindex (+ `public/robots.txt` en Disallow).
   Ne passer à true qu'avec l'accord de Kellian (prix validés, mentions légales et CGV remplies, Stripe en mode réel).
 - Chaque push déploie automatiquement sur Vercel (projet `france-videosurveillance-site`, équipe camepro).

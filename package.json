@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "import-csv": "node scripts/import-csv.mjs"
+    "import-csv": "node scripts/import-csv.mjs",
+    "images": "node scripts/recuperer-images.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

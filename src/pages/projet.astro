@@ -38,6 +38,22 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
             <label class="field">Caméras à l’extérieur<input class="input" type="number" name="camExt" min="0" max="32" value="2" /></label>
             <label class="field">Caméras à l’intérieur<input class="input" type="number" name="camInt" min="0" max="32" value="1" /></label>
           </div>
+          <p class="q">Forme des caméras extérieures</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="formeExt" value="dome" checked /><span>Dôme anti-vandale<small>Bulle résistante aux chocs, discrète</small></span></label>
+            <label class="ch"><input type="radio" name="formeExt" value="bullet" /><span>Bullet (tube)<small>Très visible, dissuasive, voit loin</small></span></label>
+          </div>
+          <p class="q">Forme des caméras intérieures</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="formeInt" value="dome" checked /><span>Dôme<small>Le plus courant à l’intérieur</small></span></label>
+            <label class="ch"><input type="radio" name="formeInt" value="domeIK" /><span>Dôme anti-vandale<small>Bulle renforcée, pour un lieu ouvert au public</small></span></label>
+          </div>
+          <p class="q">Boîtiers de dérivation ?</p>
+          <p class="help">C’est le support qui se fixe sous la caméra : il cache et protège les branchements. Inutile si les câbles arrivent directement dans le mur ou un faux plafond.</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="boitier" value="oui" checked /><span>Oui<small>Câbles apparents au mur</small></span></label>
+            <label class="ch"><input type="radio" name="boitier" value="non" /><span>Non<small>Câbles dans le mur ou un faux plafond</small></span></label>
+          </div>
           <p class="q">Technologie</p>
           <div class="choices">
             <label class="ch"><input type="radio" name="techno" value="IP" checked /><span>IP (recommandé)<small>Câble réseau, la plus fiable</small></span></label>
@@ -54,6 +70,12 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
           <div class="choices">
             {['Peu importe', 'Hikvision', 'Dahua', 'Ajax'].map((v, i) => <label class="ch"><input type="radio" name="marqueVideo" value={v} checked={i === 0} /><span>{v}</span></label>)}
           </div>
+          <p class="q">Switch PoE en plus ?</p>
+          <p class="help">PoE : le câble réseau apporte aussi le courant aux caméras, pas besoin de prise électrique à côté. Nous choisissons un enregistreur avec PoE intégré : le switch n’est utile que pour brancher des caméras loin de l’enregistreur.</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="switch" value="non" checked /><span>Non<small>L’enregistreur suffit</small></span></label>
+            <label class="ch"><input type="radio" name="switch" value="oui" /><span>Oui<small>Des caméras sont loin de l’enregistreur</small></span></label>
+          </div>
           <p class="q">Combien de temps garder les vidéos ?</p>
           <div class="choices">
             <label class="ch"><input type="radio" name="stockage" value="2" /><span>Standard<small>Disque 2 To</small></span></label>
@@ -69,9 +91,20 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
             <label class="field">Portes et fenêtres à protéger (détecteurs d’ouverture)<input class="input" type="number" name="acces" min="0" max="30" value="2" /></label>
             <label class="field">Télécommandes<input class="input" type="number" name="telecommandes" min="0" max="10" value="1" /></label>
           </div>
+          <p class="q">Connexion de la centrale</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="reseauAlarme" value="4g" checked /><span>4G (recommandé)<small>Prévient même sans internet ni courant</small></span></label>
+            <label class="ch"><input type="radio" name="reseauAlarme" value="ip" /><span>Internet seulement<small>Box (câble ou Wi-Fi)</small></span></label>
+          </div>
+          <p class="q">Clavier à l’entrée</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="clavier" value="badge" checked /><span>Clavier avec lecteur de badge<small>Code ou badge pour armer / désarmer</small></span></label>
+            <label class="ch"><input type="radio" name="clavier" value="simple" /><span>Clavier simple<small>Code uniquement</small></span></label>
+            <label class="ch"><input type="radio" name="clavier" value="non" /><span>Pas de clavier<small>Application et télécommandes</small></span></label>
+          </div>
+          <div class="grid2" data-badges><label class="field">Badges (un par personne)<input class="input" type="number" name="badges" min="0" max="50" value="2" /></label></div>
           <div class="choices">
             <label class="ch"><input type="checkbox" name="sireneExt" checked /><span>Sirène extérieure<small>Dissuasive, visible de la rue</small></span></label>
-            <label class="ch"><input type="checkbox" name="clavier" checked /><span>Clavier<small>Pour armer / désarmer à l’entrée</small></span></label>
           </div>
           <p class="q">Marque</p>
           <div class="choices">
@@ -90,7 +123,24 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
 
         <fieldset class="step" data-when="acces">
           <legend><span class="n">6</span> Contrôle d’accès</legend>
-          <div class="grid2"><label class="field">Nombre de portes<input class="input" type="number" name="portes" min="1" max="10" value="1" /></label></div>
+          <div class="grid2">
+            <label class="field">Nombre de portes<input class="input" type="number" name="portes" min="1" max="8" value="1" /></label>
+            <label class="field">Badges (un par personne)<input class="input" type="number" name="acBadges" min="0" max="200" value="5" /></label>
+          </div>
+          <p class="q">Marque de la centrale</p>
+          <p class="help">La centrale gère les portes, les badges et les horaires ; les lecteurs se branchent dessus.</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="acMarque" value="Dahua" checked /><span>Dahua</span></label>
+            <label class="ch"><input type="radio" name="acMarque" value="Hikvision" /><span>Hikvision</span></label>
+          </div>
+          <p class="q">Comment ouvrir la porte ?</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="acLecteur" value="badge" checked /><span>Badge<small>On présente un badge devant le lecteur</small></span></label>
+            <label class="ch"><input type="radio" name="acLecteur" value="code" /><span>Code et badge<small>Clavier + lecteur de badge</small></span></label>
+            <label class="ch"><input type="radio" name="acLecteur" value="emp" /><span>Empreinte digitale<small>Rien à porter sur soi</small></span></label>
+            <label class="ch"><input type="radio" name="acLecteur" value="qr" /><span>QR code<small>Pratique pour les visiteurs</small></span></label>
+          </div>
+          <p class="q">Verrouillage</p>
           <div class="choices">
             <label class="ch"><input type="radio" name="verrou" value="Ventouses" checked /><span>Ventouse<small>Aimant en haut de porte, très solide</small></span></label>
             <label class="ch"><input type="radio" name="verrou" value="Gâches électriques" /><span>Gâche électrique<small>Dans l’encadrement, discrète</small></span></label>
@@ -128,8 +178,9 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
   const cheapest = <T extends I>(l: T[]) => [...l].sort((a, b) => a.p - b.p)[0];
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-  function pickCam(brand: string, techno: string, formes: string[], ext: boolean, gamme: string): I | undefined {
-    let l = D.cams.filter((c: I) => c.b === brand && c.techno === techno && formes.includes(c.forme as string) && (!ext || c.ext));
+  function pickCam(brand: string, techno: string, formes: string[], ext: boolean, gamme: string, ik = false): I | undefined {
+    let l = D.cams.filter((c: I) => c.b === brand && c.techno === techno && formes.includes(c.forme as string) && (!ext || c.ext) && (!ik || c.ik));
+    if (!l.length) l = D.cams.filter((c: I) => c.b === brand && c.techno === techno && formes.includes(c.forme as string) && (!ext || c.ext));
     if (!l.length) l = D.cams.filter((c: I) => c.b === brand && c.techno === techno && (!ext || c.ext));
     const tiers: Record<string, (c: I) => boolean> = {
       essentiel: (c) => (c.res as number) >= 2 && (c.res as number) <= 4,
@@ -152,37 +203,43 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
       // Marque la moins chère pour l'ensemble caméras + enregistreur
       let best: { brand: string; cExt?: I; cInt?: I; cost: number } | null = null;
       for (const br of brands) {
-        const cExt = ext ? pickCam(br, techno, ['Bullet', 'Tourelle'], true, gamme) : undefined;
-        const cInt = inn ? pickCam(br, techno, ['Dôme', 'Tourelle', 'Intérieure'], false, gamme) : undefined;
+        const cExt = ext ? pickCam(br, techno, radio('formeExt') === 'bullet' ? ['Bullet'] : ['Dôme'], true, gamme, radio('formeExt') === 'dome') : undefined;
+        const cInt = inn ? pickCam(br, techno, ['Dôme'], false, gamme, radio('formeInt') === 'domeIK') : undefined;
         if ((ext && !cExt) || (inn && !cInt)) continue;
         const cost = (cExt?.p ?? 0) * ext + (cInt?.p ?? 0) * inn;
         if (!best || cost < best.cost) best = { brand: br, cExt, cInt, cost };
       }
       if (!best && total) notes.push(`Pas de caméra ${techno} ${radio('marqueVideo')} dans cette gamme : essayez une autre marque ou technologie.`);
       if (best) {
-        push('Caméras', best.cExt, ext, 'Extérieur : étanche, vision de nuit');
-        push('Caméras', best.cInt, inn, 'Intérieur');
-        if (ext && best.cExt?.box) push('Caméras', best.cExt.box as I, ext, 'Boîtier de dérivation : cache et protège les branchements');
+        push('Caméras', best.cExt, ext, radio('formeExt') === 'bullet' ? 'Extérieur : bullet étanche, vision de nuit' : 'Extérieur : dôme anti-vandale, étanche');
+        push('Caméras', best.cInt, inn, radio('formeInt') === 'domeIK' ? 'Intérieur : dôme anti-vandale' : 'Intérieur : dôme');
+        if (radio('boitier') === 'oui') {
+          if (ext && best.cExt?.box) push('Caméras', best.cExt.box as I, ext, 'Boîtier de dérivation : cache et protège les branchements');
+          if (inn && best.cInt?.box) push('Caméras', best.cInt.box as I, inn, 'Boîtier de dérivation : cache et protège les branchements');
+        }
         if (techno !== 'Wi-Fi' && total) {
           const ip = techno === 'IP' ? 1 : 0;
           const recBrand = best.brand;
           const recs = D.recs.filter((r: I) => r.b === recBrand && r.ip === ip && (r.ch as number) >= total);
-          // Option la moins chère au total : enregistreur + switch PoE éventuel (si ses prises PoE ne suffisent pas)
+          // En IP : enregistreur avec assez de prises PoE en priorité ; sinon le moins cher + un switch PoE obligatoire
           const swFor = (need: number) => cheapest(D.switches.filter((s: I) => (s.ports as number) >= need + 1)) ?? cheapest(D.switches);
-          const costOf = (r: I) => r.p + (ip && (r.poe as number) < total ? (swFor(total - (r.poe as number))?.p ?? 0) : 0);
-          const rec = [...recs].sort((a: I, c: I) => costOf(a) - costOf(c) || (a.ch as number) - (c.ch as number))[0];
+          const withPoe = recs.filter((r: I) => (r.poe as number) >= total);
+          const rec = ip ? (cheapest(withPoe) ?? cheapest(recs)) : cheapest(recs);
           if (!rec) notes.push(`Aucun enregistreur ${recBrand} pour ${total} caméras dans le catalogue : contactez-nous.`);
-          push('Enregistrement', rec, 1, ip ? (rec && (rec.poe as number) >= total ? 'Les caméras se branchent directement dessus (PoE intégré)' : 'Enregistreur pour caméras IP') : 'Enregistreur pour caméras analogiques');
-          if (ip && rec && (rec.poe as number) < total) {
-            const need = total - (rec.poe as number);
-            push('Enregistrement', swFor(need), 1, 'Switch PoE : alimente les caméras par le câble réseau');
+          const poeOk = !!rec && (rec.poe as number) >= total;
+          push('Enregistrement', rec, 1, ip ? (poeOk ? `PoE intégré (le câble réseau alimente aussi les caméras) : les ${total} caméras se branchent directement dessus` : 'Enregistreur pour caméras IP') : 'Enregistreur pour caméras analogiques');
+          if (ip && rec && !poeOk) {
+            push('Enregistrement', swFor(total - (rec.poe as number)), 1, 'Switch PoE nécessaire : l’enregistreur n’a pas assez de prises PoE');
+          } else if (ip && radio('switch') === 'oui') {
+            push('Enregistrement', swFor(Math.min(total, 8)), 1, 'Switch PoE (optionnel) : pour des caméras éloignées de l’enregistreur');
           }
           const to = +radio('stockage');
           const hdd = cheapest(D.hdds.filter((h: I) => h.to === to)) ?? cheapest(D.hdds.filter((h: I) => (h.to as number) >= to));
           push('Enregistrement', hdd, 1, 'Disque dur : garde les vidéos');
           // Bobine la moins chère d'au moins 100 m (Cat5e / Cat6 standard, pas les câbles pro Cat6A)
-          const bob = (l: I[]) => cheapest(l.filter((c) => (c.len as number) >= 100 && !c.pro)) ?? cheapest(l.filter((c) => (c.len as number) >= 100)) ?? l[0];
-          if (ip) push('Câblage', bob(D.cables.rj45), Math.max(1, Math.ceil(total / 6)), 'Câble réseau pour relier les caméras');
+          // Touret (bobine) le moins cher de la même marque que les caméras, sinon le moins cher toutes marques
+          const bob = (l: I[]) => { const ok = l.filter((c) => (c.len as number) >= 100 && !c.pro); return cheapest(ok.filter((c) => c.b === best!.brand)) ?? cheapest(ok) ?? cheapest(l.filter((c) => (c.len as number) >= 100)) ?? l[0]; };
+          if (ip) push('Câblage', bob(D.cables.rj45), Math.max(1, Math.ceil(total / 6)), 'Touret de câble réseau (305 m) pour relier les caméras');
           else { push('Câblage', bob(D.cables.coax), Math.max(1, Math.ceil(total / 6)), 'Câble coaxial'); push('Câblage', D.cables.bnc[0], 1, 'Connecteurs BNC'); }
         }
         if (techno === 'Wi-Fi') notes.push('Caméras Wi-Fi : elles enregistrent sur carte microSD ou dans le cloud, sans enregistreur.');
@@ -192,14 +249,26 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
     if (b.includes('alarme')) {
       const br = radio('marqueAlarme');
       const A = (t: string) => (D.alarm[t] as I[]).filter((x) => x.b === br);
-      const kit = cheapest(A('Kits alarme'));
-      const centrale = kit ?? cheapest(A('Centrales').filter((x) => x.wl)) ?? cheapest(A('Centrales'));
-      push('Alarme', centrale, 1, kit ? 'Kit : centrale et premiers détecteurs inclus' : 'Centrale : le cerveau de l’alarme');
-      push('Alarme', cheapest(A('Détecteurs de mouvement').filter((x) => !x.ext)), int('pieces'), 'Un par pièce à surveiller');
-      push('Alarme', cheapest(A('Détecteurs d’ouverture')), int('acces'), 'Un par porte ou fenêtre');
-      if (checked('sireneExt')) push('Alarme', cheapest(A('Sirènes').filter((x) => x.ext)) ?? cheapest(A('Sirènes')), 1, 'Sirène extérieure dissuasive');
-      if (checked('clavier')) push('Alarme', cheapest(A('Claviers et badges').filter((x) => /^clavier/i.test(x.t))) ?? cheapest(A('Claviers et badges').filter((x) => /clavier|keypad/i.test(x.t) && !/badge|pass|tag|carte/i.test(x.t))), 1, 'Clavier à l’entrée');
-      push('Alarme', cheapest(A('Télécommandes et boutons').filter((x) => /telecommande|t[ée]l[ée]commande|spacecontrol|keyfob|remote/i.test(x.t))), int('telecommandes'), 'Armer / désarmer à distance');
+      const g4 = radio('reseauAlarme') === '4g';
+      const okC = (x: I) => !x.pro && (!g4 || x.g4);
+      const kit = cheapest(A('Kits alarme').filter(okC));
+      const centrale = kit ?? cheapest(A('Centrales').filter((x) => okC(x) && x.wl && !/no case|sans bo[iî]tier|without cas/i.test(`${x.t} ${x.ref}`))) ?? cheapest(A('Centrales').filter(okC));
+      if (!centrale && g4) notes.push(`Pas de centrale 4G ${br} dans le catalogue : choisissez une autre marque ou « Internet seulement ».`);
+      push('Alarme', centrale, 1, (kit ? 'Kit : centrale et premiers détecteurs inclus' : 'Centrale : le cerveau de l’alarme') + (g4 ? ' — connexion 4G (carte SIM)' : ''));
+      const sf = <T extends I>(l: T[]) => cheapest(l.filter((x) => x.wl)) ?? cheapest(l);
+      push('Alarme', sf(A('Détecteurs de mouvement').filter((x) => !x.ext && !x.pro)), int('pieces'), 'Un par pièce à surveiller');
+      push('Alarme', sf(A('Détecteurs d’ouverture').filter((x) => !x.pro)), int('acces'), 'Un par porte ou fenêtre');
+      if (checked('sireneExt')) push('Alarme', sf(A('Sirènes').filter((x) => x.ext && !x.pro)) ?? sf(A('Sirènes')), 1, 'Sirène extérieure dissuasive');
+      const cl = radio('clavier');
+      const claviers = A('Claviers et badges').filter((x) => !x.badge && !x.pro && /clavier|keypad/i.test(`${x.t}`));
+      if (cl === 'badge') {
+        push('Alarme', cheapest(claviers.filter((x) => x.rfid && !x.ext)) ?? cheapest(claviers.filter((x) => x.rfid)) ?? cheapest(claviers), 1, 'Clavier avec lecteur de badge : code ou badge');
+        // Badges vendus par lots (3, 10, 100) : le lot le plus économique pour le nombre demandé
+        const nb = int('badges');
+        const lots = A('Claviers et badges').filter((x) => x.badge && !x.pro).map((x) => ({ x, n: Math.ceil(nb / ((x.pack as number) || 1)) })).sort((a, c) => a.n * a.x.p - c.n * c.x.p);
+        if (nb && lots[0]) push('Alarme', lots[0].x, lots[0].n, (lots[0].x.pack as number) > 1 ? `Badges : lot de ${lots[0].x.pack} (${lots[0].n * (lots[0].x.pack as number)} badges pour ${nb} personnes)` : 'Badge : un par personne');
+      } else if (cl === 'simple') push('Alarme', cheapest(claviers.filter((x) => !x.rfid)) ?? cheapest(claviers), 1, 'Clavier à code');
+      push('Alarme', cheapest(A('Télécommandes et boutons').filter((x) => !x.pro && /t[ée]l[ée]commande|spacecontrol|keyfob|porte-cl|remote/i.test(x.t))), int('telecommandes'), 'Télécommande porte-clés : armer / désarmer');
       if (kit) notes.push('Le kit contient déjà quelques détecteurs : vous pouvez réduire les quantités ci-dessous.');
     }
 
@@ -218,14 +287,21 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
     }
 
     if (b.includes('acces')) {
-      const p = int('portes') || 1;
-      const A = (t: string) => D.access[t] as I[];
-      push('Contrôle d’accès', cheapest(A('Lecteurs et claviers').filter((x) => x.b !== 'Ajax' && !/badge d|carte d/i.test(x.t))) ?? cheapest(A('Lecteurs et claviers')), p, 'Lecteur de badge / clavier à code (autonome)');
-      push('Contrôle d’accès', cheapest(A(radio('verrou'))), p, radio('verrou') === 'Ventouses' ? 'Ventouse : verrouille la porte' : 'Gâche électrique : verrouille la porte');
-      push('Contrôle d’accès', cheapest(A('Boutons poussoirs')), p, 'Bouton de sortie côté intérieur');
-      push('Contrôle d’accès', cheapest(A('Alimentations')) ?? cheapest(D.accAlim), p, 'Alimentation 12 V');
-      if (p > 1) push('Contrôle d’accès', cheapest(A('Centrales et contrôleurs')), 1, 'Centrale : gère plusieurs portes et les badges');
+      const p = int('portes') || 1, AC = D.ac, br = radio('acMarque'), mode = radio('acLecteur');
+      const centrale = cheapest(AC.centrales.filter((c: I) => c.b === br && (c.portes as number) >= p));
+      if (!centrale) notes.push(`Pas de centrale ${br} pour ${p} portes dans le catalogue : contactez-nous.`);
+      push('Contrôle d’accès', centrale, 1, `Centrale ${br} ${centrale ? `${centrale.portes} portes` : ''} : gère les portes et les badges`);
+      const L = AC.lecteurs.filter((l: I) => l.b === br);
+      const lect = mode === 'emp' ? cheapest(L.filter((l: I) => l.emp)) : mode === 'qr' ? cheapest(L.filter((l: I) => l.qr)) : mode === 'code' ? cheapest(L.filter((l: I) => l.code && !l.emp && !l.face)) : cheapest(L.filter((l: I) => !l.code && !l.emp && !l.qr && !l.face));
+      if (!lect) notes.push(`Pas de lecteur ${br} de ce type : essayez l’autre marque ou un autre mode d’ouverture.`);
+      push('Contrôle d’accès', lect ?? cheapest(L), p, { badge: 'Lecteur de badge', code: 'Lecteur clavier + badge', emp: 'Lecteur d’empreinte digitale', qr: 'Lecteur QR code' }[mode] + ' (un par porte)');
+      if (mode !== 'emp' && mode !== 'qr') push('Contrôle d’accès', cheapest(AC.badges.filter((x: I) => x.b === br)) ?? cheapest(AC.badges), int('acBadges'), 'Badge : un par personne');
+      push('Contrôle d’accès', cheapest(D.access[radio('verrou')]), p, radio('verrou') === 'Ventouses' ? 'Ventouse : verrouille la porte' : 'Gâche électrique : verrouille la porte');
+      push('Contrôle d’accès', cheapest(D.access['Boutons poussoirs'].filter((x: I) => /sortie/i.test(x.t))) ?? cheapest(D.access['Boutons poussoirs']), p, 'Bouton de sortie côté intérieur');
+      push('Contrôle d’accès', cheapest(AC.alims.filter((x: I) => x.boitier && (x.amp as number) >= 3)) ?? cheapest(AC.alims.filter((x: I) => x.boitier)) ?? cheapest(AC.alims), p, 'Alimentation stabilisée 12 V Sewosy en boîtier métallique (lecteur, ventouse ou gâche)');
+      push('Câblage', cheapest(AC.syt.filter((x: I) => (x.paires as number) >= 3)) ?? cheapest(AC.syt), Math.max(1, Math.ceil(p / 2)), 'Câble SYT (3 paires) : relie lecteur, ventouse et bouton à la centrale');
     }
+    (document.querySelector('[data-badges]') as HTMLElement).hidden = radio('clavier') !== 'badge';
     warn.hidden = !notes.length; warn.textContent = notes.join(' ');
     render();
   }
@@ -266,6 +342,8 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
   .step legend + * { clear: both; }
   .n { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--white); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
   .q { font-size: 15px; font-weight: 600; margin: 18px 0 10px; }
+  .help { font-size: 13px; color: var(--text-2-light); margin: -4px 0 10px; max-width: 70ch; }
+  [data-badges][hidden] { display: none; }
   .choices { display: flex; flex-wrap: wrap; gap: 10px; }
   .ch { cursor: pointer; }
   .ch input { position: absolute; opacity: 0; pointer-events: none; }

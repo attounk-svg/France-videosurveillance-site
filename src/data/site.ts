@@ -47,6 +47,7 @@ export const CATEGORIES = [
   { slug: 'enregistreurs', name: 'Enregistreurs', blurb: 'NVR, DVR et disques durs.', image: 'enregistreurs' },
   { slug: 'kits', name: 'Kits complets', blurb: 'Caméras + enregistreur prêts à poser.', image: 'cameras' },
   { slug: 'alarmes', name: 'Alarmes', blurb: 'Centrales, détecteurs, sirènes.', image: 'alarmes' },
+  { slug: 'incendie', name: 'Incendie', blurb: 'Détecteurs de fumée, alarmes incendie, déclencheurs manuels.', image: 'alarmes' },
   { slug: 'controle-acces', name: "Contrôle d'accès", blurb: 'Lecteurs de badge, claviers, ventouses.', image: 'acces' },
   { slug: 'interphones', name: 'Interphonie', blurb: 'Visiophones, platines, sonnettes vidéo.', image: 'interphones' },
   { slug: 'reseau', name: 'Réseau', blurb: 'Switchs PoE, routeurs, baies.', image: 'reseau' },

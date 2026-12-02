@@ -83,6 +83,11 @@
         "doorbell",
         "\\bvth\\d",
         "\\bvto\\d"
+      ],
+      "sauf": [
+        "controle d.acces",
+        "access control",
+        "terminal (de )?controle"
       ]
     },
     {
@@ -114,7 +119,8 @@
         "\\bcable (reseau|coaxial|coax|d.alarme|alarme|incendie|patch|utp|ftp|s/ftp|cat ?\\d)",
         "\\bbobine\\b.*\\b\\d{2,3} ?m\\b",
         "\\bcat ?(5e|6a?|7)\\b.*\\b(u/utp|f/utp|s/ftp|utp|ftp)\\b",
-        "\\bconnecteurs? (rj45|bnc|a sertir)\\b"
+        "\\bconnecteurs? (rj45|bnc|a sertir)\\b",
+        "\\b305 ?m\\b.*\\b(cat ?5e|cat ?6|utp|ftp)\\b|\\b(cat ?5e|cat ?6|utp|ftp)\\b.*\\b305 ?m"
       ],
       "sauf": [
         "\\bcamera\\b",
@@ -122,6 +128,49 @@
         "\\bnvr\\b",
         "\\bkit\\b.*\\b(camera|alarme)",
         "testeur"
+      ]
+    },
+    {
+      "categorie": "incendie",
+      "si": [
+        "incendie",
+        "\\bfumee\\b",
+        "\\bsmoke\\b",
+        "fireprotect",
+        "\\bfire\\b",
+        "type4 fire",
+        "\\bchaleur\\b",
+        "thermovelocimetrique",
+        "monoxyde",
+        "\\bco detector\\b",
+        "detecteur de co\\b",
+        "\\ben ?54\\b",
+        "\\bssi\\b",
+        "declencheur manuel",
+        "\\bdm\\b.*rouge",
+        "rouge.*\\bdm\\b",
+        "call ?point",
+        "\\bsounder\\b",
+        "\\bflash\\b.*(incendie|evacuation)",
+        "evacuation",
+        "\\bbaes\\b",
+        "extincteur",
+        "gaz\\b.*detect|detect.*\\bgaz\\b"
+      ],
+      "sauf": [
+        "\\bvert\\b",
+        "deverrouill",
+        "issue de secours.*(porte|ventouse)",
+        "controle d.acces",
+        "camera",
+        "\\bcables?\\b.{0,30}incendie|^(?:[a-z0-9&. -]{0,25}, ?)?cable",
+        "\\bclavier\\b",
+        "keypad",
+        "telecommande",
+        "\\bax ?pro\\b",
+        "airshield",
+        "detecteur (de mouvement|pir|irp)",
+        "\\brex\\b(?!.*fire)"
       ]
     },
     {
@@ -153,7 +202,25 @@
         "bouton de sortie",
         "boitier bris de glace",
         "bris de glace",
-        "\\bdeverrouillage"
+        "\\bdeverrouillage",
+        "cardreader",
+        "card ?reader",
+        "lecteur mifare",
+        "\\bmifare\\b",
+        "empreinte",
+        "fingerprint",
+        "\\bds-k1\\d",
+        "\\bds-k2\\d",
+        "\\basc\\d",
+        "\\basr\\d",
+        "\\basi\\d"
+      ],
+      "sauf": [
+        "jeweller",
+        "\\bax ?pro\\b",
+        "airshield",
+        "\\bajax\\b",
+        "keypad plus"
       ]
     },
     {
@@ -238,7 +305,11 @@
         "\\bstopper\\b",
         "\\bflash\\b",
         "\\bstrobe\\b",
-        "\\bfumee"
+        "\\bfumee",
+        "porte-?cles|keyfob|spacecontrol",
+        "\\bax ?pro\\b",
+        "airshield",
+        "jeweller"
       ],
       "sauf": [
         "\\bcables?\\b[^,]{0,25}(patch|reseau|alarme|d.alarme|incendie|signal)",

@@ -40,7 +40,12 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   tête de liste défini par catégorie dans `QUICK` (caméras : IP / analogique / Wi-Fi ; enregistreurs : NVR / DVR / disque ;
   alarmes, contrôle d'accès, câblage… : par type). Composant `ProductList.astro`, partagé par catégories et pages marques.
 - Catégorie Caméras réservée à Ajax / Dahua / Hikvision (`camerasMarques`) ; catégorie Câblage (câbles, connecteurs, cordons).
-- Pages marques : `/marques`, `/marque/<slug>`.
+- Pages marques : `/marques`, `/marque/<slug>`. Catégorie Incendie à part (détecteurs de fumée, Type4 Fire, EN 54…).
+- Projet sur mesure (consignes de Kellian) : intérieur = dôme (option dôme anti-vandale) ; extérieur = dôme anti-vandale ou bullet ;
+  boîtiers de dérivation au choix ; enregistreur avec PoE intégré en priorité, switch PoE en option (obligatoire seulement si
+  l'enregistreur n'a pas assez de prises PoE) ; touret de câble de la même marque que les caméras ; alarme : centrale 4G par
+  défaut, clavier avec ou sans lecteur de badge + badges (par lots) ; contrôle d'accès : centrale Dahua ou Hikvision, lecteur
+  (badge, code, empreinte, QR) de la même marque, ventouse ou gâche, bouton de sortie, alimentation 12 V Sewosy, câble SYT.
 - Fiche caméra : `compatibleAccessories()` (supports / boîtiers de même marque citant la série ou la forme de la caméra) et
   `installComplements()` (enregistreur, switch PoE, câble, disque).
 - « Projet sur mesure » : `/projet` (questionnaire → liste de vrais produits du catalogue, quantités modifiables, tout au panier) ;

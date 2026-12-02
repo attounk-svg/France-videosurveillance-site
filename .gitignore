@@ -7,3 +7,4 @@ dist/
 !.env.example
 data/fournisseur/
 __pycache__/
+fiches-techniques-a-fournir.xlsx

@@ -41,6 +41,7 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   alarmes, contrôle d'accès, câblage… : par type). Composant `ProductList.astro`, partagé par catégories et pages marques.
 - Catégorie Caméras réservée à Ajax / Dahua / Hikvision (`camerasMarques`) ; catégorie Câblage (câbles, connecteurs, cordons).
 - Pages marques : `/marques`, `/marque/<slug>`. Catégorie Incendie à part (détecteurs de fumée, Type4 Fire, EN 54…).
+  Ajax = alarme, incendie et vidéo uniquement, jamais en contrôle d'accès (`categoriesParMarque`).
 - Projet sur mesure (consignes de Kellian) : intérieur = dôme (option dôme anti-vandale) ; extérieur = dôme anti-vandale ou bullet ;
   boîtiers de dérivation au choix ; enregistreur avec PoE intégré en priorité, switch PoE en option (obligatoire seulement si
   l'enregistreur n'a pas assez de prises PoE) ; touret de câble de la même marque que les caméras ; alarme : centrale 4G par

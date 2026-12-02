@@ -456,5 +456,11 @@
     "Dahua",
     "Hikvision"
   ],
-  "_camerasMarques": "Seules ces marques peuvent être dans « Caméras » ; les autres produits classés caméra partent en accessoires."
+  "_camerasMarques": "Seules ces marques peuvent être dans « Caméras » ; les autres produits classés caméra partent en accessoires.",
+  "_categoriesParMarque": "Catégories interdites par marque → catégorie de remplacement (Ajax : alarme, incendie et vidéo uniquement, pas de contrôle d'accès).",
+  "categoriesParMarque": {
+    "Ajax": {
+      "controle-acces": "alarmes"
+    }
+  }
 }

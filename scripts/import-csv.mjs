@@ -112,6 +112,7 @@ for (const r of rows) {
   const description = col(r, 'description') || col(r, 'descriptionSecours');
   let category = (sel?.categorie || '').trim() || classify(`${description} ${model}`);
   if (category === 'cameras' && cfg.camerasMarques && !cfg.camerasMarques.includes(brand)) category = 'accessoires';
+  if (cfg.categoriesParMarque?.[brand]?.[category]) category = cfg.categoriesParMarque[brand][category];
   const buy = num(col(r, 'prixAchatHT'));
   const publicHT = num(col(r, 'prixPublicHT'));
   const coef = cfg.coefficientsParMarque?.[brand] ?? cfg.coefficient;

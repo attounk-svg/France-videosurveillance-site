@@ -96,7 +96,10 @@
         "\\bhdd\\b",
         "\\bsurveillance (hdd|disque)",
         "purple",
-        "skyhawk"
+        "skyhawk",
+        "video recorder",
+        "penta-?brid",
+        "\\b\\d+ ?ch\\b.*\\b(hdd|sata)\\b"
       ]
     },
     {
@@ -136,7 +139,10 @@
       "si": [
         "\\b\\d{2}(,\\d)? ?(pouces|inch|\"|'')\\s.*(moniteur|ecran|display)",
         "(moniteur|ecran) (led|lcd|ips|fhd|uhd|4k)",
-        "\\bprolite\\b"
+        "\\bprolite\\b",
+        "\\becran (incurve|plat|led|lcd|ips|va|tactile)\\b",
+        "\\b\\d{2}(,\\d)? ?pouces\\b.*(moniteur|ecran|station d.accueil)",
+        "^ecran\\b"
       ],
       "sauf": [
         "interphone",
@@ -171,7 +177,11 @@
         "junction box",
         "motioncam",
         "detecteur (de mouvement|ir|pir)",
-        "\\bdetecteur\\b.*\\bphoto"
+        "\\bdetecteur\\b.*\\bphoto",
+        "alarm hub",
+        "airshield",
+        "\\bhub ?2?\\b",
+        "centrale"
       ]
     },
     {
@@ -207,6 +217,12 @@
         "\\bflash\\b",
         "\\bstrobe\\b",
         "\\bfumee"
+      ],
+      "sauf": [
+        "\\bcables?\\b[^,]{0,25}(patch|reseau|alarme|d.alarme|incendie|signal)",
+        "\\blszh\\b",
+        "\\bcat ?[56]",
+        "\\bsyt\\b"
       ]
     },
     {

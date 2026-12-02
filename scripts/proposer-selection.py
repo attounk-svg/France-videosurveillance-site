@@ -6,6 +6,7 @@ et écrit data/fournisseur/selection-proposee.xlsx : colonne « Vendre » pré-r
 à corriger, puis renvoyer → data/selection.csv.
 Usage : python3 scripts/proposer-selection.py            → écrit le fichier Excel
         python3 scripts/proposer-selection.py --lire F.xlsx → fichier trié renvoyé → data/selection.csv
+        python3 scripts/proposer-selection.py --appliquer   → applique directement la proposition (data/selection.csv)
         python3 scripts/proposer-selection.py --stats       → statistiques et échantillons
 """
 import csv, io, re, unicodedata, json, sys
@@ -58,8 +59,6 @@ def score(r):
     if hits: s += 3; why.append('gamme courante')
     bad = [k for k in MOINS if re.search(k, d)]
     if bad: s -= 4; why.append('pro / niche')
-    if ABC.get(r['ref']) == 'A': s += 1
-    elif ABC.get(r['ref']) == 'C': s -= 2
     if p < 8: s -= 3; why.append('prix trop bas pour l\'envoi')
     elif p > 1500: s -= 4; why.append('prix élevé (chantier pro)')
     elif p > 700: s -= 2; why.append('prix élevé')
@@ -74,10 +73,12 @@ def score(r):
 out = []
 for r in rep:
     if r['marque'] not in MARQUES: continue
+    # Règle de Kellian : seulement les articles A (en stock chez Smart SD) ; les B ont des délais trop longs
+    if ABC.get(r['ref']) != 'A': continue
     if not r['prix_vente_ttc'] or not r['prix_achat_ht'] or float(r['prix_achat_ht']) <= 0: continue
     s, why = score(r)
     if s == -99: continue
-    out.append({**r, 'score': s, 'raison': why, 'proposition': 'oui' if s >= 5 else 'non'})
+    out.append({**r, 'score': s, 'raison': why, 'proposition': 'oui' if s >= 4 else 'non'})
 
 if __name__ == '__main__' and '--stats' in sys.argv:
     c = Counter((o['marque'], o['proposition']) for o in out)
@@ -176,7 +177,12 @@ def read_back(path):
     return len(refs)
 
 if __name__ == '__main__' and '--stats' not in sys.argv:
-    if len(sys.argv) > 2 and sys.argv[1] == '--lire':
+    if '--appliquer' in sys.argv:
+        refs = [o['ref'] for o in out if o['proposition'] == 'oui']
+        with open(f'{ROOT}/data/selection.csv', 'w', encoding='utf-8') as f:
+            f.write('ref;prix_ttc;categorie\n' + ''.join(f'{x};;\n' for x in refs))
+        print(len(refs), 'produits retenus écrits dans data/selection.csv')
+    elif len(sys.argv) > 2 and sys.argv[1] == '--lire':
         print(read_back(sys.argv[2]), 'produits « oui » écrits dans data/selection.csv')
     else:
         dest = f'{ROOT}/data/fournisseur/selection-proposee.xlsx'

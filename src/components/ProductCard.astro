@@ -8,7 +8,7 @@ const url = groupUrl(g);
 const multi = g.variants.length > 1;
 const from = multi && g.variants.some((x) => x.price !== g.minPrice);
 const off = discount(p);
-const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, name: g.name };
+const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, name: g.title };
 ---
 <article class="pcard">
   <div class="pcard-media">
@@ -17,14 +17,14 @@ const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, 
   </div>
   <div class="pcard-body">
     <span class="pcard-brand">{g.brand}{p.model && !multi && <span class="pcard-ref"> · {p.model}</span>}</span>
-    <h3><a href={url}>{g.name}</a></h3>
+    <h3><a href={url}>{g.title}</a></h3>
     {multi && <span class="pcard-opts">{optionSummary(g)}</span>}
-    {p.short && p.short !== p.name && <p>{p.short}</p>}
+    {g.title !== g.name ? <p>{g.name}</p> : p.short && p.short !== p.name && <p>{p.short}</p>}
     <div class="pcard-foot">
       <span class="price">{from && <small>dès </small>}{fmtPrice(g.minPrice)}{off > 0 && <s>{fmtPrice(p.oldPrice!)}</s>}<span class="ht">{fmtHT(g.minPrice)} HT</span></span>
       {multi
         ? <a class="btn btn-dark btn-sm" href={url}>Choisir</a>
-        : <button type="button" class="btn btn-dark btn-sm" data-add={JSON.stringify({ ref: p.ref, name: g.name, price: p.price, url, image: shown.image, max: p.stock ?? null })} disabled={p.stock === 0}>{p.stock === 0 ? 'Épuisé' : 'Ajouter'}</button>}
+        : <button type="button" class="btn btn-dark btn-sm" data-add={JSON.stringify({ ref: p.ref, name: g.title, price: p.price, url, image: shown.image, max: p.stock ?? null })} disabled={p.stock === 0}>{p.stock === 0 ? 'Épuisé' : 'Ajouter'}</button>}
     </div>
   </div>
 </article>

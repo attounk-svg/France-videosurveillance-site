@@ -3,6 +3,7 @@
 // affiché sur une seule page produit.
 import data from '../data/catalog.json';
 import { CATEGORIES } from '../data/site';
+import { specsOf } from './specs';
 
 export interface Variant { couleur?: string; objectif?: string; version?: string; hint?: string; }
 export interface Product {
@@ -30,6 +31,8 @@ export interface Group {
   key: string;
   slug: string;
   name: string;
+  /** Titre en clair (type + caractéristiques), sinon la désignation fabricant. */
+  title: string;
   brand: string;
   category: string;
   /** Déclinaisons triées : blanc avant noir, puis objectif, puis prix. */
@@ -81,9 +84,10 @@ export const GROUPS: Group[] = (() => {
     if (used.has(slug)) slug = `${slug}-${slugify(main.ref)}`;
     used.add(slug);
     const options = (['couleur', 'objectif', 'version'] as OptionKey[]).filter((k) => new Set(list.map((p) => p.variant?.[k] ?? '')).size > 1);
-    return { key, slug, name, brand: main.brand, category: main.category, variants, main, minPrice: main.price, options };
+    return { key, slug, name, title: name, brand: main.brand, category: main.category, variants, main, minPrice: main.price, options } as Group;
   });
 })();
+
 const GROUP_OF = new Map(GROUPS.flatMap((g) => g.variants.map((p) => [p.ref, g] as const)));
 export const groupOf = (p: Product) => GROUP_OF.get(p.ref)!;
 
@@ -95,7 +99,7 @@ export const variantLabel = (p: Product) => {
   const v = p.variant; if (!v || groupOf(p).variants.length < 2) return '';
   return [v.couleur, v.objectif, v.version].filter(Boolean).join(', ');
 };
-export const fullName = (p: Product) => { const l = variantLabel(p); return l ? `${groupOf(p).name} — ${l}` : p.name; };
+export const fullName = (p: Product) => { const g = groupOf(p); const l = variantLabel(p); return l ? `${g.title} — ${l}` : g.title; };
 
 /** Résumé des options d'une fiche : « 2 couleurs · 3 objectifs ». */
 export function optionSummary(g: Group): string {
@@ -121,10 +125,11 @@ export const toItem = (g: Group) => {
   const p = g.main;
   const multi = g.variants.length > 1;
   return {
-    ref: p.ref, name: g.name, brand: g.brand, model: p.model, price: g.minPrice, oldPrice: p.oldPrice,
+    ref: p.ref, name: g.title, brand: g.brand, model: p.model, price: g.minPrice, oldPrice: p.oldPrice,
     short: p.short && p.short !== p.name ? p.short.slice(0, 110) : undefined,
     image: p.image ?? g.variants.find((x) => x.image)?.image, url: groupUrl(g), stock: p.stock ?? null,
     ...(multi && { from: g.variants.some((x) => x.price !== g.minPrice), opts: optionSummary(g), models: g.variants.map((x) => x.model).join(' ') }),
+    designation: g.name,
   };
 };
 
@@ -140,7 +145,7 @@ export function facetsOf(g: Group): { res?: number; forme?: string; techno?: str
   }
   if (g.category === 'cameras') {
     out.forme = /\b(ptz|speed ?dome|dome rapide|motorisee? pan)/.test(t) ? 'PTZ'
-      : /fisheye|fish-eye|360/.test(t) ? 'Fisheye'
+      : /fisheye|fish-eye|\b360 ?°|panoramique 360/.test(t) ? 'Fisheye'
       : /\b(turret|tourelle|eyeball)\b/.test(t) ? 'Tourelle'
       : /\b(bullet|tube|tubulaire)\b/.test(t) ? 'Bullet'
       : /\b(dome|dôme)\b/.test(t) ? 'Dôme'
@@ -149,8 +154,76 @@ export function facetsOf(g: Group): { res?: number; forme?: string; techno?: str
       : /\b(4g|lte)\b/.test(t) ? '4G' : /\bwi-?fi\b/.test(t) ? 'Wi-Fi' : 'IP (PoE)';
   }
   if (g.category === 'enregistreurs') {
-    out.forme = /\b(disque|hdd|purple|skyhawk)\b/.test(t) ? 'Disque dur' : /\b(xvr|dvr)\b/.test(t) ? 'XVR / DVR (analogique)' : /\bnvr\b/.test(t) ? 'NVR (IP)' : undefined;
+    out.forme = /\b(xvr|dvr|penta-?brid|video recorder)\b/.test(t) ? 'XVR / DVR (analogique)' : /\bnvr\b/.test(t) ? 'NVR (IP)' : /\b(disque|hdd|purple|skyhawk|drive)\b/.test(t) ? 'Disque dur' : undefined;
     const c = t.match(/\b(\d{1,2})\s?(?:canaux|ch|voies|channels?)\b/); if (c) out.res = +c[1];
   }
   return out;
 }
+
+// --- Titre en clair pour les non-spécialistes ---------------------------------------------
+// Construit à partir du type de produit et des caractéristiques lues dans la description ;
+// si le type n'est pas reconnu, on garde la désignation du fabricant.
+const FORME_TITRE: Record<string, string> = { Bullet: 'bullet', 'Dôme': 'dôme', Tourelle: 'tourelle', PTZ: 'motorisée PTZ', Fisheye: 'fisheye 360°', 'Intérieure': 'intérieure' };
+const ALARM_TYPES: [RegExp, string][] = [
+  [/\bkit\b/, 'Kit alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b/, 'Centrale d’alarme'], [/clavier|keypad/, 'Clavier d’alarme'],
+  [/telecommande|spacecontrol|keyfob|remote/, 'Télécommande'], [/sirene|siren/, 'Sirène'], [/fumee|smoke|fireprotect|chaleur/, 'Détecteur de fumée'],
+  [/fuite|leak|inondation/, 'Détecteur de fuite d’eau'], [/bris de (vitre|glace)|glassprotect|glass break/, 'Détecteur de bris de vitre'],
+  [/contact|ouverture|doorprotect|door contact|magnetique/, 'Détecteur d’ouverture'], [/motioncam/, 'Détecteur de mouvement avec photo'],
+  [/rideau|curtain/, 'Détecteur rideau'], [/mouvement|motion|\bpir\b|\birp\b|infrarouge passif/, 'Détecteur de mouvement'],
+  [/bouton (panique|d.urgence)|panic|\bbutton\b/, 'Bouton d’urgence'], [/repeteur|rex\b|range extender/, 'Répéteur radio'],
+  [/transmetteur|multitransmitter|module/, 'Module d’extension'],
+];
+const tn = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function titleOf(g: Group): string | undefined {
+  const p = g.main, t = tn(`${g.name} ${p.description ?? ''}`), f = facetsOf(g);
+  const s = Object.fromEntries(specsOf(p).map((x) => [x.key, x.value]));
+  const res = f.res ? ` ${String(f.res).replace('.', ',')} MP` : '';
+  if (g.category === 'cameras' && /camera|dome|bullet|turret|tourelle|ptz/.test(t) && !/support|boitier|adaptateur/.test(tn(g.name))) {
+    const plus = s.dissuasion ? 'dissuasion lumière et son' : /couleur/.test(s.nuit ?? '') && !/infrarouge/.test(s.nuit ?? '') ? 'vision de nuit couleur'
+      : /lumiere blanche/.test(tn(s.nuit ?? '')) ? 'vision de nuit hybride' : /motorise/.test(tn(s.objectif ?? '')) ? 'zoom motorisé'
+      : f.techno === '4G' ? '4G autonome' : f.techno === 'Wi-Fi' ? 'Wi-Fi' : '';
+    const kind = f.techno === 'Analogique HD' ? ' analogique HD' : '';
+    return `Caméra ${f.forme ? `${FORME_TITRE[f.forme]} ` : ''}${g.brand}${res}${kind}${plus ? ` – ${plus}` : ''}`;
+  }
+  if (g.category === 'enregistreurs') {
+    if (f.forme === 'Disque dur') return s.capacite ? `Disque dur vidéosurveillance ${g.brand} ${s.capacite}` : undefined;
+    const voies = s.voies?.match(/\d+/)?.[0];
+    if (!voies) return undefined;
+    if (f.forme === 'NVR (IP)') return `Enregistreur ${g.brand} ${voies} caméras IP${s.poeports ? ' avec PoE intégré' : ''}`;
+    if (f.forme === 'XVR / DVR (analogique)') return `Enregistreur ${g.brand} ${voies} caméras analogiques HD`;
+    return undefined;
+  }
+  if (g.category === 'alarmes') {
+    // Le nom du produit d'abord (plus fiable), la description ensuite
+    const nm = tn(`${g.name} ${p.model ?? ''}`);
+    const first = /^(back-?up )?(batterie|battery)|batterie de secours|internal battery/.test(nm) ? 'Batterie de secours'
+      : /\b(pass|tag)\b|carte d.acces|\bbadges?\b/.test(nm) && !/clavier|keypad/.test(nm.split(',')[0]) ? 'Badge d’accès' : undefined;
+    const type = first ?? ALARM_TYPES.find(([re]) => re.test(nm))?.[1] ?? ALARM_TYPES.find(([re]) => re.test(t))?.[1];
+    if (!type) return undefined;
+    // Nom commercial du modèle (Ajax : MotionProtect Plus, Hub 2…) quand il est lisible
+    const line = g.brand === 'Ajax' ? (p.model ?? '').replace(/\(.*?\)|\b(black|white|noir|blanc)\b|-[bw]\b|^ajax\s+|\bbatch of\b/gi, '').replace(/[\s-]+$/, '').replace(/\s+/g, ' ').trim() : '';
+    const radio = /batterie|badge/i.test(type) ? '' : /sans fil/.test(tn(s.radio ?? '')) ? ' sans fil' : /filaire/.test(tn(s.radio ?? '')) ? ' filaire' : '';
+    const where = /exterieur|outdoor|externe/.test(t) && /sirene|detecteur|mouvement|motion/.test(tn(type)) ? ' extérieur' : '';
+    return cap(`${type}${radio}${where} ${g.brand}${line && line.length < 40 ? ` ${line}` : ''}`);
+  }
+  if (g.category === 'reseau' && /switch|commutateur/.test(t)) {
+    const ports = s.ports?.match(/\d+/)?.[0];
+    return ports ? `Switch ${s.budget || /poe/.test(t) ? 'PoE ' : ''}${ports} ports ${g.brand}${/gigabit|1000/.test(t) ? ' Gigabit' : ''}` : undefined;
+  }
+  if (g.category === 'controle-acces') {
+    if (/ventouse|bandeau|cpreg|\bdan\b/.test(t)) return `Ventouse électromagnétique ${/bandeau|cpreg/.test(t) ? 'en bandeau ' : ''}${g.brand}${s.force ? ` ${s.force}` : ''}`;
+    if (/gache/.test(t)) return `Gâche électrique ${g.brand}`;
+    if (/bouton (poussoir|de sortie)/.test(t)) return `Bouton de sortie ${g.brand}`;
+    if (/lecteur|reader/.test(t)) return `Lecteur de badge ${g.brand}${/clavier|keypad/.test(t) ? ' avec clavier' : ''}`;
+  }
+  if (g.category === 'accessoires') {
+    if (/alimentation|psu|power supply/.test(t) && s.tension) return `Alimentation ${s.tension} ${g.brand}`;
+    if (/moniteur|ecran|monitor/.test(t)) { const inch = t.match(/(\d{2}(?:[.,]\d)?)\s?(?:pouces|inch|")/); return inch ? `Écran ${inch[1].replace('.', ',')}" ${g.brand}` : undefined; }
+  }
+  return undefined;
+}
+
+
+for (const g of GROUPS) g.title = titleOf(g) ?? g.name;

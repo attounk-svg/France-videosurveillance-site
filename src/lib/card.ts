@@ -3,7 +3,7 @@ import { fmt } from './cart';
 export type Item = {
   ref: string; name: string; brand: string; model?: string; cat?: string; price: number; oldPrice?: number; short?: string;
   image?: string; url: string; stock: number | null; from?: boolean; opts?: string; models?: string;
-  res?: number; forme?: string; techno?: string;
+  res?: number; forme?: string; techno?: string; designation?: string;
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -23,7 +23,7 @@ export function card(p: Item): string {
       <span class="pcard-brand">${esc(p.brand || p.cat || '')}${p.model && !p.opts ? `<span class="pcard-ref"> · ${esc(p.model)}</span>` : ''}</span>
       <h3><a href="${p.url}">${esc(p.name)}</a></h3>
       ${p.opts ? `<span class="pcard-opts">${esc(p.opts)}</span>` : ''}
-      ${p.short ? `<p>${esc(p.short)}</p>` : ''}
+      ${p.designation && p.designation !== p.name ? `<p>${esc(p.designation)}</p>` : p.short ? `<p>${esc(p.short)}</p>` : ''}
       <div class="pcard-foot"><span class="price">${p.from ? '<small>dès </small>' : ''}${fmt(p.price)}${off ? `<s>${fmt(p.oldPrice!)}</s>` : ''}<span class="ht">${ht(p.price)} HT</span></span>
       ${btn}</div>
     </div></article>`;

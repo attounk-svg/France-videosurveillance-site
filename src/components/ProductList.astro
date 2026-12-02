@@ -80,7 +80,7 @@ const formeLabel = slug === 'enregistreurs' ? 'Type' : 'Forme';
       $('[data-max-out]').textContent = `${max} €`;
       found = items.filter((p) => (!brands.length || brands.includes(p.brand)) && p.price <= max
         && (!formes.length || formes.includes(p.forme!)) && (!res.length || res.includes(p.res!)) && (!technos.length || technos.includes(p.techno!))
-        && words.every((w) => norm(`${p.name} ${p.brand} ${p.model ?? ''} ${p.models ?? ''} ${p.ref}`).includes(w)));
+        && words.every((w) => norm(`${p.name} ${p.brand} ${p.model ?? ''} ${p.models ?? ''} ${p.designation ?? ''} ${p.ref}`).includes(w)));
       if (sort === 'asc') found.sort((a, b) => a.price - b.price);
       else if (sort === 'desc') found.sort((a, b) => b.price - a.price);
       else if (sort === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'fr'));

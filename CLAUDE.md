@@ -23,6 +23,9 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   Tri des produits à vendre : `data/selection.csv` (ref Smart SD ; prix_ttc et categorie facultatifs).
 - Marques vendues (choix de Kellian) : Dahua, Hikvision, Ajax, Elbac, Iiyama, Netgear, Pulsar, Risco, Seagate, Western Digital, Sewosy
   (`filtres.marques`). Marge voulue : coefficient **1,3** sur le prix d'achat HT.
+- **Seulement les articles classés A chez Smart SD** (colonne ABC = en stock ; les B ont des délais trop longs) — règle de Kellian.
+- Kellian ne veut pas vérifier produit par produit : `python3 scripts/proposer-selection.py --appliquer` applique directement
+  le tri automatique (marques, stock A, gammes courantes, pas de pièces détachées / produits « pro », 8 € à 1 500 € TTC).
 - Tri : `python3 scripts/proposer-selection.py` note les produits (gammes courantes / Lite, catégorie, prix, signes « pro ») et écrit
   `data/fournisseur/selection-proposee.xlsx` (colonne « Vendre » oui/non pré-remplie). Kellian corrige et renvoie le fichier →
   `python3 scripts/proposer-selection.py --lire <fichier.xlsx>` écrit `data/selection.csv`, puis `npm run import-csv`.
@@ -34,6 +37,11 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   ressemblance des noms ; doublons d'emballage retirés). Une fiche = un groupe (`group` dans catalog.json) → une page
   `/produit/<slug>` avec sélecteurs ; `?v=<ref>` ouvre une déclinaison. Logique côté site : `GROUPS` dans `src/lib/catalog.ts`.
 - Filtres de catégorie (forme, résolution, technologie, nb de voies) déduits du texte : `facetsOf()` dans `src/lib/catalog.ts`.
+- Clients non spécialistes : tout doit être expliqué simplement. `src/lib/specs.ts` lit les caractéristiques clés dans la
+  description (`specsOf`, chaque ligne avec une phrase « en clair »), compare les versions d'une fiche (`compareVersions` →
+  libellé des boutons + tableau « Quelle version choisir ? ») et explique les termes techniques (`GLOSSAIRE`, rubrique « En clair »).
+  `titleOf()` (catalog.ts) donne un titre en clair (« Caméra dôme Dahua 4 MP – vision de nuit hybride ») ; la désignation
+  fabricant reste affichée dessous. Ne jamais inventer une caractéristique absente de la description.
 - `SHOP_OPEN` dans `src/data/site.ts` : false = bandeau « en préparation » + noindex (+ `public/robots.txt` en Disallow).
   Ne passer à true qu'avec l'accord de Kellian (prix validés, mentions légales et CGV remplies, Stripe en mode réel).
 - Chaque push déploie automatiquement sur Vercel (projet `france-videosurveillance-site`, équipe camepro).

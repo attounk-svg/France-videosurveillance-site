@@ -39,7 +39,7 @@ const CATEGORIES = ALL.filter((c) => byCategory(c.slug).length > 0);
   };
   const run = () => {
     const words = norm(input.value).split(/\s+/).filter(Boolean);
-    found = all.filter((p) => { const h = norm(`${p.name} ${p.brand} ${p.cat} ${p.ref} ${p.model ?? ''} ${p.models ?? ''}`); return words.every((w) => h.includes(w)); });
+    found = all.filter((p) => { const h = norm(`${p.name} ${p.brand} ${p.cat} ${p.ref} ${p.model ?? ''} ${p.models ?? ''} ${p.designation ?? ''}`); return words.every((w) => h.includes(w)); });
     grid.innerHTML = ''; shown = 0; showMore();
     countEl.textContent = found.length ? `${found.length} produit${found.length > 1 ? 's' : ''}` : 'Aucun produit trouvé. Essayez un autre mot, ou écrivez-nous sur WhatsApp.';
     const u = new URL(location.href); input.value ? u.searchParams.set('q', input.value) : u.searchParams.delete('q'); history.replaceState(null, '', u);

@@ -1,16 +1,25 @@
 ---
+// Mentions légales : informations juridiques de Camepro données par Kellian (02/12/2026),
+// identiques à celles publiées sur camepro.fr.
 import Legal from '../layouts/Legal.astro';
 import { EMAIL, PHONE_DISPLAY, SITE_URL } from '../data/site';
+import { LEGAL } from '../data/legal';
 ---
-<Legal title="Mentions légales" description="Mentions légales du site France Vidéosurveillance.">
-  <h2>Éditeur du site</h2>
-  <p>Le site {SITE_URL} est édité par Camepro, SASU au capital de <span class="todo">[À COMPLÉTER]</span> €, immatriculée au RCS de <span class="todo">[À COMPLÉTER]</span> sous le numéro SIREN <span class="todo">[À COMPLÉTER]</span>. Numéro de TVA intracommunautaire : <span class="todo">[À COMPLÉTER]</span>.</p>
-  <p>Contact : {EMAIL} · {PHONE_DISPLAY}</p>
-  <p>Directeur de la publication : <span class="todo">[À COMPLÉTER]</span></p>
+<Legal title="Mentions légales" description="Mentions légales du site France Vidéosurveillance, boutique en ligne de Camepro.">
+  <h2>Éditeur du site et vendeur</h2>
+  <p>Le site {SITE_URL} est édité par <strong>{LEGAL.raison}</strong>, {LEGAL.forme}, au capital de {LEGAL.capital}.</p>
+  <ul>
+    <li>Siège social : {LEGAL.siege}</li>
+    <li>SIREN : {LEGAL.siren} — SIRET (siège) : {LEGAL.siret}</li>
+    <li>{LEGAL.rcs}</li>
+    <li>N° TVA intracommunautaire : {LEGAL.tva}</li>
+    <li>Contact : {EMAIL} · {PHONE_DISPLAY}</li>
+  </ul>
+  <p>Directeur de la publication : {LEGAL.directeur}.</p>
   <h2>Hébergement</h2>
   <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com</p>
   <h2>Paiement</h2>
   <p>Les paiements sont traités par Stripe Payments Europe Ltd. Aucune donnée de carte bancaire n'est stockée sur ce site.</p>
   <h2>Propriété intellectuelle</h2>
-  <p>Les marques et visuels des produits appartiennent à leurs fabricants respectifs.</p>
+  <p>Les marques, photos et descriptions des produits appartiennent à leurs fabricants respectifs. France Vidéosurveillance est une boutique en ligne de Camepro.</p>
 </Legal>

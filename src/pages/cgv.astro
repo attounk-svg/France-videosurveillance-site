@@ -1,11 +1,12 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import { EMAIL, SHIPPING } from '../data/site';
+import { LEGAL } from '../data/legal';
 ---
 <Legal title="Conditions générales de vente" description="Conditions générales de vente de la boutique France Vidéosurveillance.">
   <p><span class="todo">Modèle à faire relire par un professionnel avant la mise en ligne.</span></p>
   <h2>1. Vendeur</h2>
-  <p>Les présentes conditions régissent les ventes conclues sur le site France Vidéosurveillance, exploité par Camepro (voir les <a href="/mentions-legales">mentions légales</a>).</p>
+  <p>Les présentes conditions régissent les ventes conclues sur le site France Vidéosurveillance, exploité par {LEGAL.raison}, {LEGAL.forme} au capital de {LEGAL.capital}, siège : {LEGAL.siege}, {LEGAL.rcs}, TVA {LEGAL.tva} (voir les <a href="/mentions-legales">mentions légales</a>).</p>
   <h2>2. Prix</h2>
   <p>Les prix sont indiqués en euros toutes taxes comprises (TVA 20 %), hors frais de livraison. Les frais de livraison sont de {SHIPPING.cost.toFixed(2).replace('.', ',')} € TTC, offerts dès {SHIPPING.freeFrom} € d'achat, et indiqués avant le paiement.</p>
   <h2>3. Commande et paiement</h2>

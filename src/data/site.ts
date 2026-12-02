@@ -25,7 +25,8 @@ export const SHIPPING = {
   freeFrom: 150,
   countries: ['FR'] as string[],
   /** Délai affiché sur les fiches produit. */
-  delay: 'Expédition sous 48 h ouvrées', // [À CONFIRMER : délai réel du fournisseur]
+  // Le fournisseur livre Camepro en 1 jour ouvré, puis Camepro réexpédie au client.
+  delay: 'Expédié sous 2 jours ouvrés',
 };
 
 /** Catégories de la boutique : l'ordre ici est celui du menu. `image` : visuel de la tuile d'accueil. */

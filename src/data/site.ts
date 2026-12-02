@@ -32,7 +32,7 @@ export const SHIPPING = {
     { id: 'domicile', label: 'À domicile avec Colissimo', short: 'À domicile', price: 9.9, info: 'Livré à votre adresse par La Poste, avec suivi du colis.' },
   ],
   /** Code enseigne Mondial Relay pour le choix du point relais.
-   *  « BDTEST  » = code de test public ; à remplacer par le code de Camepro (compte Mondial Relay / Boxtal) avant l'ouverture. */
+   *  Code enseigne Camepro (compte Mondial Relay Connect). « BDTEST  » = code de test public. */
   mondialRelayBrand: 'CC246A5W',
 } as const;
 export type ShippingId = (typeof SHIPPING.methods)[number]['id'];

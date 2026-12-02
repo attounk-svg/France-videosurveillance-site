@@ -23,6 +23,8 @@ export interface Product {
   specs?: Record<string, string>;
   /** URL d'image (fournisseur) ou chemin dans /public. */
   image?: string;
+  /** Photo reprise d'un modèle similaire (version blanche sans photo en blanc). */
+  photoSimilaire?: boolean;
   /** Clé de la fiche qui regroupe les déclinaisons. */
   group?: string;
   variant?: Variant;
@@ -277,7 +279,7 @@ export function titleOf(g: Group): string | undefined {
     if (f.forme === 'Disque dur') return s.capacite ? `Disque dur vidéosurveillance ${g.brand} ${s.capacite}` : undefined;
     const voies = s.voies?.match(/\d+/)?.[0];
     if (!voies) return undefined;
-    if (f.forme === 'NVR (IP)') return `Enregistreur ${g.brand} ${voies} caméras IP${s.poeports ? ' avec PoE intégré' : ''}`;
+    if (f.forme === 'NVR (IP)') return `Enregistreur ${g.brand} ${voies} caméras IP${s.poeports || /[-/]\d{0,2}P(-|\b)/i.test(g.main.model ?? '') ? ' avec PoE intégré' : ''}`;
     if (f.forme === 'XVR / DVR (analogique)') return `Enregistreur ${g.brand} ${voies} caméras analogiques HD`;
     return undefined;
   }

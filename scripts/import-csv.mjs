@@ -99,6 +99,8 @@ const readJson = (f) => (existsSync(new URL(f, root)) ? JSON.parse(readFileSync(
 const IMAGES = readJson('data/images-smartsd.json');
 // Photos reprises des sites fabricants quand Smart SD n'en a pas (fichiers dans public/produits/)
 const FABRICANTS = readJson('data/images-fabricants.json');
+// Version blanche sans photo en blanc : photo d'un modèle similaire en blanc (ref → ref du modèle similaire)
+const SIMILAIRES = readJson('data/images-similaires.json');
 
 const selection = new Map();
 if (cfg.selection && existsSync(cfg.selection)) for (const r of parseCsv(readText(cfg.selection))) if (r.ref) selection.set(r.ref.trim(), r);
@@ -143,6 +145,11 @@ for (const r of rows) {
 
 // Déclinaisons (couleur, objectif, version) regroupées sous une même fiche ; doublons d'emballage retirés
 const before = out.length;
+for (const p of out) {
+  const de = SIMILAIRES[p.ref]; if (!de || p.image) continue;
+  const src = out.find((x) => x.ref === de);
+  if (src?.image) { p.image = src.image; p.photoSimilaire = true; } else console.log(`Photo similaire introuvable pour ${p.ref} (modèle ${de} absent ou sans photo)`);
+}
 let final = buildVariants(out);
 // Règle de Kellian : aucun produit sans photo. Une fiche dont aucune déclinaison n'a de photo n'est pas mise en vente.
 const sansPhoto = [];

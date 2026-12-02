@@ -37,7 +37,8 @@ const glossary = glossaryOf(p);
 const SWATCH: Record<string, string> = { Blanc: '#ffffff', Noir: '#1d1d1f', Gris: '#8e8e93', Graphite: '#3a3a3c', 'Huître': '#e8e2d6', Ivoire: '#f6f1e1', Brouillard: '#d7dadd', Olive: '#7a7d52', Sable: '#d9c7a7' };
 
 // Couleur réellement montrée sur la photo (une déclinaison sans photo reprend celle d'une autre déclinaison)
-const photoNote = (x: typeof p) => { const src = x.image ? x : g.variants.find((y) => y.image); const c = src?.variant?.couleur, mine = x.variant?.couleur;
+const photoNote = (x: typeof p) => { if (x.photoSimilaire) return 'Photo d’un modèle similaire de la même marque.';
+  const src = x.image ? x : g.variants.find((y) => y.image); const c = src?.variant?.couleur, mine = x.variant?.couleur;
   return c && mine && c !== mine ? `Photo du coloris ${c.toLowerCase()} : le produit livré est ${mine.toLowerCase()}.` : ''; };
 const variantsData = g.variants.map((x) => ({
   ref: x.ref, model: x.model, price: x.price, oldPrice: x.oldPrice, stock: x.stock ?? null, image: x.image, note: photoNote(x),

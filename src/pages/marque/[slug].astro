@@ -9,6 +9,7 @@ const { b } = Astro.props;
   <div class="bg-light">
     <div class="container-wide page-head">
       <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/marques">Marques</a> › {b.name}</nav>
+      <img class="brand-logo" src={`/marques/${b.slug}.webp`} alt="" />
       <h1>{b.name}</h1>
       <p class="sub">{b.groups.length} produit{b.groups.length > 1 ? 's' : ''}, toutes catégories.</p>
       <nav class="cat-chips" aria-label="Autres marques">
@@ -18,4 +19,4 @@ const { b } = Astro.props;
     <div class="container-wide list-wrap"><ProductList groups={b.groups} src={`/marque/${b.slug}.json`} byBrand /></div>
   </div>
 </Base>
-<style>.list-wrap { padding-bottom: 100px; }</style>
+<style>.list-wrap { padding-bottom: 100px; } .brand-logo { height: 44px; width: auto; max-width: 220px; object-fit: contain; object-position: left; margin: 4px 0 6px; }</style>

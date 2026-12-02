@@ -4,8 +4,8 @@ import ProductCard from '../components/ProductCard.astro';
 import InstallBanner from '../components/InstallBanner.astro';
 import { Image } from 'astro:assets';
 import { CATEGORIES, SHIPPING } from '../data/site';
-import { GROUPS, byCategory } from '../lib/catalog';
-import hero from '../assets/categories/cameras.jpg';
+import { GROUPS, BRANDS, byCategory } from '../lib/catalog';
+import hero from '../assets/categories/hero.jpg';
 
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/categories/*.jpg', { eager: true });
 const img = (k: string) => images[`../assets/categories/${k}.jpg`].default;
@@ -34,7 +34,7 @@ const featured = (() => {
         </div>
       </div>
       <div class="hero-media">
-        <Image src={hero} alt="Gamme de caméras de vidéosurveillance : dômes et bullets" widths={[400, 700, 1000]} sizes="(max-width: 860px) 100vw, 460px" loading="eager" fetchpriority="high" class="hero-img" />
+        <Image src={hero} alt="Caméras de vidéosurveillance bullet, tourelle et dôme avec leur enregistreur" widths={[400, 700, 1000]} sizes="(max-width: 860px) 100vw, 460px" loading="eager" fetchpriority="high" class="hero-img" />
       </div>
     </div>
   </section>
@@ -54,6 +54,22 @@ const featured = (() => {
               <p>{c.blurb}</p>
               <span class="more">{c.n} produit{c.n > 1 ? 's' : ''} ›</span>
             </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-light">
+    <div class="container-wide section stack brands-sec">
+      <div class="head-row">
+        <h2 class="h2">Les grandes marques.</h2>
+        <a href="/marques" class="link-light">Toutes les marques ›</a>
+      </div>
+      <div class="logos">
+        {BRANDS.map((b) => (
+          <a href={`/marque/${b.slug}`} class="logo-card" aria-label={`Produits ${b.name}`}>
+            <img src={`/marques/${b.slug}.webp`} alt={b.name} loading="lazy" />
           </a>
         ))}
       </div>
@@ -84,17 +100,22 @@ const featured = (() => {
   .lead { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.4; color: var(--text-2-dark); max-width: 620px; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
   .hero-media { min-width: 0; }
-  .hero-media :global(.hero-img) { width: 100%; height: auto; aspect-ratio: 4 / 4.2; object-fit: cover; border-radius: var(--r-card-lg); background: var(--white); }
+  .hero-media :global(.hero-img) { width: 100%; height: auto; aspect-ratio: 8 / 7; object-fit: cover; border-radius: var(--r-card-lg); background: #0b0b0d; }
   .stack { gap: 44px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
   .tile { background: var(--card-dark); border-radius: var(--r-card); overflow: hidden; display: flex; text-decoration: none; color: inherit; transition: background-color .2s ease; }
   .tile:hover { background: var(--card-dark-2); }
-  .tile-ph { width: 140px; flex-shrink: 0; position: relative; background: var(--white); }
+  .tile-ph { width: 150px; flex-shrink: 0; position: relative; background: #eceef2; }
   .tile-ph :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .tile-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .tile h3 { font-size: 21px; font-weight: 600; color: var(--gray-light); letter-spacing: -0.01em; }
   .tile p { font-size: 15px; color: var(--text-2-dark); }
   .more { margin-top: auto; padding-top: 8px; font-size: 15px; color: var(--blue); }
+  .brands-sec { padding-bottom: 0; }
+  .logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .logo-card { background: var(--white); border-radius: 18px; height: 88px; display: flex; align-items: center; justify-content: center; padding: 18px 22px; transition: transform .2s ease, box-shadow .2s ease; }
+  .logo-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .logo-card img { max-width: 100%; max-height: 40px; object-fit: contain; }
   .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
   .install-wrap { padding-bottom: 100px; }
   @media (max-width: 860px) {

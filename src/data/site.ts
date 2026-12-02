@@ -45,14 +45,14 @@ export const shippingPrice = (id: string, subtotal: number) => {
 export const CATEGORIES = [
   { slug: 'cameras', name: 'Caméras', blurb: 'Dômes, bullets, PTZ, Wi-Fi et 4G.', image: 'cameras' },
   { slug: 'enregistreurs', name: 'Enregistreurs', blurb: 'NVR, DVR et disques durs.', image: 'enregistreurs' },
-  { slug: 'kits', name: 'Kits complets', blurb: 'Caméras + enregistreur prêts à poser.', image: 'cameras' },
+  { slug: 'kits', name: 'Kits complets', blurb: 'Caméras + enregistreur prêts à poser.', image: 'kits' },
   { slug: 'alarmes', name: 'Alarmes', blurb: 'Centrales, détecteurs, sirènes.', image: 'alarmes' },
-  { slug: 'incendie', name: 'Incendie', blurb: 'Détecteurs de fumée, alarmes incendie, déclencheurs manuels.', image: 'alarmes' },
+  { slug: 'incendie', name: 'Incendie', blurb: 'Détecteurs de fumée, alarmes incendie, déclencheurs manuels.', image: 'incendie' },
   { slug: 'controle-acces', name: "Contrôle d'accès", blurb: 'Lecteurs de badge, claviers, ventouses.', image: 'acces' },
   { slug: 'interphones', name: 'Interphonie', blurb: 'Visiophones, platines, sonnettes vidéo.', image: 'interphones' },
   { slug: 'reseau', name: 'Réseau', blurb: 'Switchs PoE, routeurs, baies.', image: 'reseau' },
-  { slug: 'cablage', name: 'Câblage', blurb: 'Câbles réseau et coaxiaux, connecteurs, cordons.', image: 'reseau' },
-  { slug: 'accessoires', name: 'Accessoires', blurb: 'Supports, alimentations, signalétique.', image: 'reseau' },
+  { slug: 'cablage', name: 'Câblage', blurb: 'Câbles réseau et coaxiaux, connecteurs, cordons.', image: 'cablage' },
+  { slug: 'accessoires', name: 'Accessoires', blurb: 'Supports, alimentations, signalétique.', image: 'accessoires' },
 ] as const;
 
 export type CategorySlug = (typeof CATEGORIES)[number]['slug'];

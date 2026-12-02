@@ -405,11 +405,17 @@ export function projectData() {
   const it = (g: Group) => ({ ref: g.main.ref, t: g.title, p: g.main.price, u: groupUrl(g), i: g.main.image ?? g.variants.find((v) => v.image)?.image });
   const sp = (g: Group) => Object.fromEntries(specsOf(g.main).map((x) => [x.key, x.value]));
   const num = (v?: string) => (v ? parseFloat(v.replace(',', '.').match(/\d+(?:\.\d+)?/)?.[0] ?? '0') : 0);
-  const cams = GROUPS.filter((g) => g.category === 'cameras').map((g) => {
+  // Toujours la déclinaison blanche (le noir se vend peu) ; une fiche uniquement noire est écartée
+  const isBlack = (v: Product) => v.variant?.couleur === 'Noir' || /\b(black|noir|noire|blk)\b|[-/(]b\)?$|-b-|\/bl\b/i.test(`${v.model ?? ''}`) || /\b(noir|noire|black)\b/i.test(v.name);
+  const white = (g: Group) => g.variants.filter((v) => !isBlack(v)).sort((a, b) => a.price - b.price)[0];
+  const itW = (g: Group) => { const v = white(g); return v ? { ref: v.ref, t: g.title, p: v.price, u: productUrl(v), i: v.image ?? g.main.image } : null; };
+  const cams = GROUPS.filter((g) => g.category === 'cameras' && white(g)).map((g) => {
     const f = facetsOf(g), s = sp(g);
-    const box = compatibleAccessories(g, 6).find((a) => facetsOf(a).type === 'Boîtiers de dérivation');
-    return { ...it(g), b: g.brand, forme: f.forme ?? '', techno: f.techno ?? '', res: f.res ?? 0,
-      color: /couleur|lumiere blanche/.test(n(s.nuit ?? '')) ? 1 : 0, ext: s.ip ? 1 : 0, ia: s.ia ? 1 : 0, ik: s.ik ? 1 : 0, box: box ? it(box) : null };
+    const boxG = compatibleAccessories(g, 10).find((a) => facetsOf(a).type === 'Boîtiers de dérivation' && white(a));
+    const box = boxG ? itW(boxG) : null;
+    const outdoor = s.ip || (g.brand === 'Ajax' && !/indoor|interieur/.test(n(`${g.name} ${g.main.model ?? ''}`)));
+    return { ...itW(g)!, b: g.brand, forme: f.forme ?? '', techno: f.techno ?? '', res: f.res ?? 0,
+      color: /couleur|lumiere blanche|hybride/.test(n(`${s.nuit ?? ''} ${g.main.description ?? ''}`)) ? 1 : 0, ext: outdoor ? 1 : 0, ia: s.ia || /\bia\b|intelligence artificielle|alimentee par ia/.test(n(g.main.description ?? '')) ? 1 : 0, ik: s.ik ? 1 : 0, box };
   }).filter((c) => c.forme && c.forme !== 'PTZ' && c.forme !== 'Fisheye');
   const recs = GROUPS.filter((g) => g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '')).map((g) => {
     const s = sp(g); const mp = (g.main.model ?? '').match(/[-/](\d{1,2})P\b/i);
@@ -417,7 +423,7 @@ export function projectData() {
   }).filter((r) => r.ch > 0);
   const hdds = GROUPS.filter((g) => facetsOf(g).forme === 'Disque dur').map((g) => ({ ...it(g), to: num(sp(g).capacite) })).filter((h) => h.to > 0);
   const switches = GROUPS.filter((g) => g.category === 'reseau' && facetsOf(g).type === 'Switchs' && /poe/.test(n(`${g.name} ${g.main.description ?? ''}`)) && !/sans (ports? )?poe/.test(n(`${g.name} ${g.main.description ?? ''}`)))
-    .map((g) => ({ ...it(g), ports: num(sp(g).ports) || num(sp(g).poeports) })).filter((x) => x.ports > 0);
+    .map((g) => ({ ...it(g), b: g.brand, ports: num(sp(g).ports) || num(sp(g).poeports) })).filter((x) => x.ports > 0);
   const cab = (type: string, re?: RegExp) => GROUPS.filter((g) => g.category === 'cablage' && facetsOf(g).type === type && (!re || re.test(n(`${g.name} ${g.main.description ?? ''}`))))
     .map((g) => { const d = n(`${g.name} ${g.main.description ?? ''}`); const m = d.match(/(?:bobine|rouleau|touret|carton|box|longueur)[^.]{0,40}?(\d{2,4})\s?(?:m|metres?|meters?)\b/) ?? d.match(/\b(100|200|250|300|305|500)\s?(?:m|metres?|meters?)\b/); return { ...it(g), b: g.brand, len: m ? +m[1] : 0, pro: /cat ?6a|cat ?7|650 ?mhz/.test(d) ? 1 : 0 }; })
     .sort((a, b) => a.p - b.p);

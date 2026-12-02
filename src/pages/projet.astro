@@ -40,14 +40,15 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
           </div>
           <p class="q">Forme des caméras extérieures</p>
           <div class="choices">
-            <label class="ch"><input type="radio" name="formeExt" value="dome" checked /><span>Dôme anti-vandale<small>Bulle résistante aux chocs, discrète</small></span></label>
+            <label class="ch"><input type="radio" name="formeExt" value="dome" checked /><span>Dôme anti-vandale<small>Bulle vitrée résistante aux chocs, discrète</small></span></label>
             <label class="ch"><input type="radio" name="formeExt" value="bullet" /><span>Bullet (tube)<small>Très visible, dissuasive, voit loin</small></span></label>
           </div>
           <p class="q">Forme des caméras intérieures</p>
           <div class="choices">
-            <label class="ch"><input type="radio" name="formeInt" value="dome" checked /><span>Dôme<small>Le plus courant à l’intérieur</small></span></label>
-            <label class="ch"><input type="radio" name="formeInt" value="domeIK" /><span>Dôme anti-vandale<small>Bulle renforcée, pour un lieu ouvert au public</small></span></label>
+            <label class="ch"><input type="radio" name="formeInt" value="tourelle" checked /><span>Dôme sans bulle (tourelle)<small>Le plus courant à l’intérieur : pas de vitre devant l’objectif</small></span></label>
+            <label class="ch"><input type="radio" name="formeInt" value="domeIK" /><span>Dôme anti-vandale<small>Bulle vitrée renforcée, pour un lieu ouvert au public</small></span></label>
           </div>
+          <p class="help">Toutes les caméras et accessoires proposés sont en blanc.</p>
           <p class="q">Boîtiers de dérivation ?</p>
           <p class="help">C’est le support qui se fixe sous la caméra : il cache et protège les branchements. Inutile si les câbles arrivent directement dans le mur ou un faux plafond.</p>
           <div class="choices">
@@ -192,27 +193,28 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
 
   function compute() {
     lines = []; const notes: string[] = [];
-    const push = (section: string, item: I | undefined, qty: number, why: string) => { if (item && qty > 0) lines.push({ section, item, qty, why }); };
+    // Même produit demandé deux fois (ex. boîtier pour l'extérieur et l'intérieur) : une seule ligne, quantités additionnées
+    const push = (section: string, item: I | undefined, qty: number, why: string) => { if (!item || qty <= 0) return; const same = lines.find((l) => l.item.ref === item.ref); if (same) same.qty += qty; else lines.push({ section, item, qty, why }); };
     const b = besoins();
     for (const s of document.querySelectorAll<HTMLElement>('[data-when]')) s.hidden = !b.includes(s.dataset.when!);
 
     if (b.includes('video')) {
       const ext = int('camExt'), inn = int('camInt'), total = ext + inn;
       const techno = radio('techno'), gamme = radio('gamme');
-      const brands = radio('marqueVideo') === 'Peu importe' ? ['Hikvision', 'Dahua'] : [radio('marqueVideo')];
+      const brands = radio('marqueVideo') === 'Peu importe' ? ['Hikvision', 'Dahua', 'Ajax'] : [radio('marqueVideo')];
       // Marque la moins chère pour l'ensemble caméras + enregistreur
       let best: { brand: string; cExt?: I; cInt?: I; cost: number } | null = null;
       for (const br of brands) {
         const cExt = ext ? pickCam(br, techno, radio('formeExt') === 'bullet' ? ['Bullet'] : ['Dôme'], true, gamme, radio('formeExt') === 'dome') : undefined;
-        const cInt = inn ? pickCam(br, techno, ['Dôme'], false, gamme, radio('formeInt') === 'domeIK') : undefined;
+        const cInt = inn ? (radio('formeInt') === 'domeIK' ? pickCam(br, techno, ['Dôme'], false, gamme, true) : pickCam(br, techno, ['Tourelle'], false, gamme)) : undefined;
         if ((ext && !cExt) || (inn && !cInt)) continue;
         const cost = (cExt?.p ?? 0) * ext + (cInt?.p ?? 0) * inn;
         if (!best || cost < best.cost) best = { brand: br, cExt, cInt, cost };
       }
       if (!best && total) notes.push(`Pas de caméra ${techno} ${radio('marqueVideo')} dans cette gamme : essayez une autre marque ou technologie.`);
       if (best) {
-        push('Caméras', best.cExt, ext, radio('formeExt') === 'bullet' ? 'Extérieur : bullet étanche, vision de nuit' : 'Extérieur : dôme anti-vandale, étanche');
-        push('Caméras', best.cInt, inn, radio('formeInt') === 'domeIK' ? 'Intérieur : dôme anti-vandale' : 'Intérieur : dôme');
+        push('Caméras', best.cExt, ext, radio('formeExt') === 'bullet' ? 'Extérieur : bullet étanche, vision de nuit' : 'Extérieur : dôme anti-vandale à bulle, étanche');
+        push('Caméras', best.cInt, inn, radio('formeInt') === 'domeIK' ? 'Intérieur : dôme anti-vandale à bulle' : 'Intérieur : dôme sans bulle (tourelle)');
         if (radio('boitier') === 'oui') {
           if (ext && best.cExt?.box) push('Caméras', best.cExt.box as I, ext, 'Boîtier de dérivation : cache et protège les branchements');
           if (inn && best.cInt?.box) push('Caméras', best.cInt.box as I, inn, 'Boîtier de dérivation : cache et protège les branchements');
@@ -222,7 +224,9 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
           const recBrand = best.brand;
           const recs = D.recs.filter((r: I) => r.b === recBrand && r.ip === ip && (r.ch as number) >= total);
           // En IP : enregistreur avec assez de prises PoE en priorité ; sinon le moins cher + un switch PoE obligatoire
-          const swFor = (need: number) => cheapest(D.switches.filter((s: I) => (s.ports as number) >= need + 1)) ?? cheapest(D.switches);
+          // Switch PoE de la même marque que les caméras, sinon Dahua ou Hikvision
+          const swFor = (need: number) => { const ok = D.switches.filter((s: I) => (s.ports as number) >= need + 1);
+            return cheapest(ok.filter((s: I) => s.b === best!.brand)) ?? cheapest(ok.filter((s: I) => s.b === 'Dahua' || s.b === 'Hikvision')) ?? cheapest(ok) ?? cheapest(D.switches); };
           const withPoe = recs.filter((r: I) => (r.poe as number) >= total);
           const rec = ip ? (cheapest(withPoe) ?? cheapest(recs)) : cheapest(recs);
           if (!rec) notes.push(`Aucun enregistreur ${recBrand} pour ${total} caméras dans le catalogue : contactez-nous.`);

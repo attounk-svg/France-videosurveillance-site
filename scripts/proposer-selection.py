@@ -76,6 +76,8 @@ def score(r):
     if cat == 'controle-acces' and b in ('Dahua', 'Hikvision') and re.search(r'controleur|controller|lecteur|reader|terminal|empreinte|fingerprint|mifare|qr', d) and not re.search(r'licen|logiciel|interphon|vto\b|alarm', d):
         s += 5; why.append('contrôle d’accès Dahua / Hikvision')
     if re.search(r'\bsyt\b', d): s += 5; why.append('câble SYT')
+    if b in ('Dahua', 'Hikvision') and re.search(r'\bswitch\b', d) and re.search(r'\be?poe\b', d) and not re.search(r'\b(24|48) ports?|l3\b|industriel|fibre', d):
+        s += 5; why.append('switch PoE Dahua / Hikvision')
     if b == 'Sewosy' and re.search(r'alimentation', d) and re.search(r'\b12 ?v', d): s += 4; why.append('alimentation 12 V')
     # Tourets de câble 305 m (toutes marques, dont Dahua / Hikvision pour les projets d'une seule marque)
     if re.search(r'\b(cable|cat ?5e|cat ?6)\b', d) and re.search(r'305 ?m|bobine|touret', d) and not re.search(r'cat ?6a|cat ?7|650 ?mhz', d):

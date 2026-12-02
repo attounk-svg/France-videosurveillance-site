@@ -28,7 +28,7 @@ const groups = groupsByCategory(cat.slug);
     </div>
     <div class="container-wide">
       {groups.length
-        ? <ProductList groups={groups} slug={cat.slug} />
+        ? <ProductList groups={groups} src={`/categorie/${cat.slug}.json`} quick={cat.slug} />
         : <p class="empty">Cette catégorie arrive bientôt. <a class="btn btn-dark" href="/recherche">Voir tout le catalogue</a></p>}
       <div class="install-wrap"><InstallBanner /></div>
     </div>

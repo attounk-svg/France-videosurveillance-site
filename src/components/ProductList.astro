@@ -1,85 +1,106 @@
 ---
-// Liste d'une catégorie : 48 premières fiches dans la page (référencement, affichage immédiat),
-// le reste est chargé depuis /categorie/<slug>.json pour les filtres, le tri et « Afficher plus ».
+// Liste de fiches (catégorie ou marque) : choix rapide en tête, filtres sur le côté, tri, pagination.
+// Les 48 premières fiches sont dans la page ; le reste vient de `src` (JSON) pour filtrer / trier / paginer.
 import ProductCard from './ProductCard.astro';
-import { type Group, brandsOf, facetsOf } from '../lib/catalog';
-interface Props { groups: Group[]; slug: string; }
-const { groups, slug } = Astro.props;
+import { type Group, brandsOf, facetsOf, QUICK } from '../lib/catalog';
+import { categoryName } from '../data/site';
+interface Props { groups: Group[]; src: string; quick?: string; byBrand?: boolean; }
+const { groups, src, byBrand = false } = Astro.props;
+const quickCfg = byBrand ? { key: 'cat' as const, question: 'Quelle catégorie ?' } : QUICK[Astro.props.quick ?? groups[0]?.category ?? ''];
 const PAGE = 48;
+const f = groups.map((g) => ({ ...facetsOf(g), cat: categoryName(g.category) }));
+const uniq = (k: string) => {
+  const c = new Map<string, number>();
+  for (const x of f) { const v = (x as Record<string, unknown>)[k]; if (v !== undefined) c.set(String(v), (c.get(String(v)) ?? 0) + 1); }
+  return c;
+};
+const sortVals = (k: string, c: Map<string, number>, order?: string[]) => [...c.keys()].sort((a, b) =>
+  order ? (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) : k === 'res' ? +a - +b : a === 'Autres' ? 1 : b === 'Autres' ? -1 : (c.get(b)! - c.get(a)!));
+const quickVals = quickCfg ? uniq(quickCfg.key) : new Map();
+const showQuick = quickCfg && quickVals.size > 1;
 const brands = brandsOf(groups);
+const cat = groups[0]?.category;
+const side = [
+  { k: 'type', label: 'Type' }, { k: 'forme', label: cat === 'enregistreurs' ? 'Type' : 'Forme' },
+  { k: 'res', label: cat === 'enregistreurs' ? 'Nombre de caméras' : 'Résolution', unit: cat === 'enregistreurs' ? ' caméras' : ' MP' },
+  { k: 'techno', label: 'Technologie' }, { k: 'kit', label: 'Kit' },
+].filter((x) => x.k !== quickCfg?.key && uniq(x.k).size > 1);
 const maxPrice = Math.ceil(Math.max(...groups.map((g) => g.minPrice), 10) / 10) * 10;
-const f = groups.map(facetsOf);
-const uniq = <T,>(a: (T | undefined)[]) => [...new Set(a.filter((x): x is T => x !== undefined))];
-const res = uniq(f.map((x) => x.res)).sort((a, b) => a - b);
-const formes = uniq(f.map((x) => x.forme)).sort((a, b) => a.localeCompare(b, 'fr'));
-const technos = uniq(f.map((x) => x.techno)).sort((a, b) => a.localeCompare(b, 'fr'));
-const resLabel = slug === 'enregistreurs' ? 'Nombre de voies' : 'Résolution';
-const resUnit = slug === 'enregistreurs' ? ' voies' : ' MP';
-const formeLabel = slug === 'enregistreurs' ? 'Type' : 'Forme';
 ---
-<div class="shop" data-shop={slug} data-page={PAGE}>
-  <aside class="filters" aria-label="Filtres">
-    {brands.length > 1 && (
-      <div><h2>Marque</h2><div class="opts">{brands.map((b) => <label><input type="checkbox" name="brand" value={b} /> {b}</label>)}</div></div>
-    )}
-    {formes.length > 1 && (
-      <div><h2>{formeLabel}</h2><div class="opts">{formes.map((v) => <label><input type="checkbox" name="forme" value={v} /> {v}</label>)}</div></div>
-    )}
-    {res.length > 1 && (
-      <div><h2>{resLabel}</h2><div class="opts">{res.map((v) => <label><input type="checkbox" name="res" value={v} /> {String(v).replace('.', ',')}{resUnit}</label>)}</div></div>
-    )}
-    {technos.length > 1 && (
-      <div><h2>Technologie</h2><div class="opts">{technos.map((v) => <label><input type="checkbox" name="techno" value={v} /> {v}</label>)}</div></div>
-    )}
+<div data-shop={src} data-page={PAGE} data-quick={quickCfg?.key}>
+  {showQuick && (
+    <div class="quick">
+      <p class="quick-q">{quickCfg!.question}</p>
+      <div class="quick-opts" role="radiogroup" aria-label={quickCfg!.question}>
+        <label class="qopt"><input type="radio" name="quick" value="" checked /><span><strong>Tout voir</strong><small>{groups.length} produits</small></span></label>
+        {sortVals(quickCfg!.key, quickVals, (quickCfg as { order?: string[] }).order).map((v) => (
+          <label class="qopt"><input type="radio" name="quick" value={v} /><span><strong>{v}</strong><small>{(quickCfg as { help?: Record<string, string> }).help?.[v] ?? `${quickVals.get(v)} produit${quickVals.get(v) > 1 ? 's' : ''}`}</small></span></label>
+        ))}
+      </div>
+    </div>
+  )}
+  <div class="shop">
+    <aside class="filters" aria-label="Filtres">
+      {brands.length > 1 && (
+        <div><h2>Marque</h2><div class="opts">{brands.map((b) => <label><input type="checkbox" name="brand" value={b} /> {b}</label>)}</div></div>
+      )}
+      {side.map((x) => (
+        <div><h2>{x.label}</h2><div class="opts">{sortVals(x.k, uniq(x.k)).map((v) => <label><input type="checkbox" name={x.k} value={v} /> {String(v).replace('.', ',')}{x.unit ?? ''}</label>)}</div></div>
+      ))}
+      <div>
+        <h2>Prix maximum : <output data-max-out>{maxPrice} €</output></h2>
+        <input type="range" name="max" min="0" max={maxPrice} step={maxPrice > 2000 ? 50 : 10} value={maxPrice} aria-label="Prix maximum" />
+      </div>
+      <div>
+        <h2>Recherche</h2>
+        <input class="input" type="search" name="q" placeholder="Modèle, mot-clé…" aria-label="Rechercher dans la liste" />
+      </div>
+    </aside>
     <div>
-      <h2>Prix maximum : <output data-max-out>{maxPrice} €</output></h2>
-      <input type="range" name="max" min="0" max={maxPrice} step={maxPrice > 2000 ? 50 : 10} value={maxPrice} aria-label="Prix maximum" />
+      <div class="toolbar">
+        <span data-count>{groups.length} produit{groups.length > 1 ? 's' : ''}</span>
+        <label>Trier :
+          <select class="select" name="sort">
+            <option value="">Pertinence</option>
+            <option value="asc">Prix croissant</option>
+            <option value="desc">Prix décroissant</option>
+            <option value="name">Nom (A → Z)</option>
+          </select>
+        </label>
+      </div>
+      <div class="products" data-grid>
+        {groups.slice(0, PAGE).map((g) => <ProductCard group={g} />)}
+      </div>
+      <p class="empty" data-empty hidden>Aucun produit ne correspond à ces filtres.</p>
+      <div class="more-wrap"><button class="btn btn-dark" type="button" data-more hidden={groups.length <= PAGE}>Afficher plus</button></div>
     </div>
-    <div>
-      <h2>Dans cette catégorie</h2>
-      <input class="input" type="search" name="q" placeholder="Modèle, mot-clé…" aria-label="Rechercher dans la catégorie" />
-    </div>
-  </aside>
-  <div>
-    <div class="toolbar">
-      <span data-count>{groups.length} produit{groups.length > 1 ? 's' : ''}</span>
-      <label>Trier :
-        <select class="select" name="sort">
-          <option value="">Pertinence</option>
-          <option value="asc">Prix croissant</option>
-          <option value="desc">Prix décroissant</option>
-          <option value="name">Nom (A → Z)</option>
-        </select>
-      </label>
-    </div>
-    <div class="products" data-grid>
-      {groups.slice(0, PAGE).map((g) => <ProductCard group={g} />)}
-    </div>
-    <p class="empty" data-empty hidden>Aucun produit ne correspond à ces filtres.</p>
-    <div class="more-wrap"><button class="btn btn-dark" type="button" data-more hidden={groups.length <= PAGE}>Afficher plus</button></div>
   </div>
 </div>
 
 <script>
   import { card, norm, type Item } from '../lib/card';
+  type It = Item & Record<string, unknown>;
   for (const shop of document.querySelectorAll<HTMLElement>('[data-shop]')) {
     const PAGE = +shop.dataset.page!;
     const grid = shop.querySelector<HTMLElement>('[data-grid]')!;
     const more = shop.querySelector<HTMLButtonElement>('[data-more]')!;
     const $ = <T extends Element>(s: string) => shop.querySelector<T>(s)!;
-    const checked = (name: string) => [...shop.querySelectorAll<HTMLInputElement>(`[name=${name}]:checked`)].map((i) => i.value);
-    let all: Item[] | null = null, found: Item[] = [], shown = PAGE;
-    const load = async () => (all ??= await fetch(`/categorie/${shop.dataset.shop}.json`).then((r) => r.json()));
+    const checked = (name: string) => [...shop.querySelectorAll<HTMLInputElement>(`input[type=checkbox][name="${name}"]:checked`)].map((i) => i.value);
+    const facetKeys = [...new Set([...shop.querySelectorAll<HTMLInputElement>('.filters input[type=checkbox]')].map((i) => i.name))];
+    let all: It[] | null = null, found: It[] = [], shown = PAGE;
+    const load = async () => (all ??= await fetch(shop.dataset.shop!).then((r) => r.json()));
 
     const draw = async () => {
       const items = await load();
-      const brands = checked('brand'), formes = checked('forme'), res = checked('res').map(Number), technos = checked('techno');
+      const quick = shop.querySelector<HTMLInputElement>('[name=quick]:checked')?.value ?? '';
+      const qk = shop.dataset.quick!;
+      const sel = Object.fromEntries(facetKeys.map((k) => [k, checked(k)]));
       const max = +$<HTMLInputElement>('[name=max]').value;
       const words = norm($<HTMLInputElement>('[name=q]').value).split(/\s+/).filter(Boolean);
       const sort = $<HTMLSelectElement>('[name=sort]').value;
       $('[data-max-out]').textContent = `${max} €`;
-      found = items.filter((p) => (!brands.length || brands.includes(p.brand)) && p.price <= max
-        && (!formes.length || formes.includes(p.forme!)) && (!res.length || res.includes(p.res!)) && (!technos.length || technos.includes(p.techno!))
+      found = items.filter((p) => (!quick || String(p[qk] ?? '') === quick) && p.price <= max
+        && facetKeys.every((k) => !sel[k].length || sel[k].includes(String(k === 'brand' ? p.brand : p[k] ?? '')))
         && words.every((w) => norm(`${p.name} ${p.brand} ${p.model ?? ''} ${p.models ?? ''} ${p.designation ?? ''} ${p.ref}`).includes(w)));
       if (sort === 'asc') found.sort((a, b) => a.price - b.price);
       else if (sort === 'desc') found.sort((a, b) => b.price - a.price);
@@ -101,7 +122,20 @@ const formeLabel = slug === 'enregistreurs' ? 'Type' : 'Forme';
 </script>
 
 <style>
+  .quick { margin-bottom: 28px; }
+  .quick-q { font-size: 21px; font-weight: 700; color: var(--ink); margin-bottom: 12px; letter-spacing: -0.01em; }
+  .quick-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .qopt { cursor: pointer; }
+  .qopt input { position: absolute; opacity: 0; pointer-events: none; }
+  .qopt span { display: flex; flex-direction: column; gap: 3px; height: 100%; background: var(--white); border: 1.5px solid #d2d2d7; border-radius: 16px; padding: 14px 16px; color: var(--ink); transition: border-color .15s ease; }
+  .qopt strong { font-size: 16px; }
+  .qopt small { font-size: 13px; color: var(--text-2-light); line-height: 1.35; }
+  .qopt:hover span { border-color: var(--ink); }
+  .qopt input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .qopt input:focus-visible + span { outline: 2px solid var(--blue-text); outline-offset: 2px; }
+  .filters { max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 8px; overscroll-behavior: contain; }
   .opts { max-height: 240px; overflow-y: auto; padding-right: 6px; }
   .more-wrap { display: flex; justify-content: center; padding-top: 32px; }
   .filters .input { width: 100%; }
+  @media (max-width: 860px) { .filters { max-height: none; overflow: visible; } }
 </style>

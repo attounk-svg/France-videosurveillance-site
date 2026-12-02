@@ -36,7 +36,16 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   préfixe de modèle Hikvision `DS-xxxx` / Dahua `DH-XXX-xxxx`, modèle sans couleur pour les autres marques ; garde-fou sur la
   ressemblance des noms ; doublons d'emballage retirés). Une fiche = un groupe (`group` dans catalog.json) → une page
   `/produit/<slug>` avec sélecteurs ; `?v=<ref>` ouvre une déclinaison. Logique côté site : `GROUPS` dans `src/lib/catalog.ts`.
-- Filtres de catégorie (forme, résolution, technologie, nb de voies) déduits du texte : `facetsOf()` dans `src/lib/catalog.ts`.
+- Filtres de catégorie déduits du texte : `facetsOf()` (forme, résolution, technologie, nb de voies, type, kit) ; choix rapide en
+  tête de liste défini par catégorie dans `QUICK` (caméras : IP / analogique / Wi-Fi ; enregistreurs : NVR / DVR / disque ;
+  alarmes, contrôle d'accès, câblage… : par type). Composant `ProductList.astro`, partagé par catégories et pages marques.
+- Catégorie Caméras réservée à Ajax / Dahua / Hikvision (`camerasMarques`) ; catégorie Câblage (câbles, connecteurs, cordons).
+- Pages marques : `/marques`, `/marque/<slug>`.
+- Fiche caméra : `compatibleAccessories()` (supports / boîtiers de même marque citant la série ou la forme de la caméra) et
+  `installComplements()` (enregistreur, switch PoE, câble, disque).
+- « Projet sur mesure » : `/projet` (questionnaire → liste de vrais produits du catalogue, quantités modifiables, tout au panier) ;
+  pools de produits calculés au build par `projectData()`.
+- Produits sans photo : liste dans `data/fournisseur/produits-sans-photo.xlsx` (à compléter par Kellian).
 - Clients non spécialistes : tout doit être expliqué simplement. `src/lib/specs.ts` lit les caractéristiques clés dans la
   description (`specsOf`, chaque ligne avec une phrase « en clair »), compare les versions d'une fiche (`compareVersions` →
   libellé des boutons + tableau « Quelle version choisir ? ») et explique les termes techniques (`GLOSSAIRE`, rubrique « En clair »).

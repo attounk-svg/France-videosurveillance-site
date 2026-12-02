@@ -135,9 +135,59 @@ export const toItem = (g: Group) => {
 
 // --- Caractéristiques déduites du texte (filtres de catégorie) ---------------------------
 const n = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-export function facetsOf(g: Group): { res?: number; forme?: string; techno?: string } {
+export interface Facets { res?: number; forme?: string; techno?: string; type?: string; kit?: string }
+/** Type de produit par catégorie (choix rapide en tête de liste) : on lit le nom d'abord, puis la description. */
+const TYPES: Record<string, [RegExp, string][]> = {
+  alarmes: [
+    [/^(?:ajax )?(carte|cartes|badge|badges|pass|tag|batch of|lot de \d+ (badges|cartes))\b/, 'Claviers et badges'], [/\bkit\b/, 'Kits alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b/, 'Centrales'],
+    [/motioncam|camera irp|pir-?cam/, 'Détecteurs avec photo'], [/mouvement|motion|\bpir\b|\birp\b|infrarouge passif|double technologie|rideau|curtain|barriere/, 'Détecteurs de mouvement'],
+    [/contact|ouverture|doorprotect|magnetique|magnet\b/, 'Détecteurs d’ouverture'],
+    [/fumee|smoke|fireprotect|chaleur|incendie|\bco\b|monoxyde|fuite|leak|inondation|bris de (vitre|glace)|glassprotect|choc|vibration|shock|temperature/, 'Capteurs (fumée, eau, chocs…)'],
+    [/clavier|keypad|\bpass\b|\btag\b|badge/, 'Claviers et badges'], [/sirene|siren/, 'Sirènes'],
+    [/telecommande|spacecontrol|keyfob|remote|bouton (panique|d.urgence)|panic|\bbutton\b/, 'Télécommandes et boutons'],
+    [/repeteur|\brex\b|range extender|transmetteur|module|multitransmitter|relais|relay|socket|prise|wallswitch|lightswitch/, 'Répéteurs, modules, domotique'],
+  ],
+  'controle-acces': [
+    [/^(?:ajax )?(carte|cartes|badge|badges|pass|tag|batch of|lot de \d+ (badges|cartes))\b/, 'Badges et télécommandes'], [/\bkit\b/, 'Kits'], [/controleur|centrale|unite de controle|control panel|access controller/, 'Centrales et contrôleurs'],
+    [/ventouse|electro-?aimant|cpreg|bandeau|\bef\d{3}/, 'Ventouses'], [/gache|roureg/, 'Gâches électriques'],
+    [/bris de glace|\bdm\b|declencheur manuel|stopper|boitier vert|call ?point/, 'DM (bris de glace)'],
+    [/bouton|poussoir|sortie|exit/, 'Boutons poussoirs'], [/lecteur|reader|clavier|keypad|biometr|empreinte|reconnaissance faciale|terminal/, 'Lecteurs et claviers'],
+    [/badge|carte|tag|\bpass\b|telecommande/, 'Badges et télécommandes'], [/ferme-?porte|doorcloser/, 'Ferme-portes'],
+    [/alimentation|psu|power/, 'Alimentations'],
+  ],
+  interphones: [
+    [/moniteur|monitor|ecran|indoor|interieur|vth|ds-kh/, 'Moniteurs intérieurs'], [/sonnette|doorbell/, 'Sonnettes vidéo'],
+    [/platine|poste exterieur|station de porte|door station|portier|vto|ds-kv|ds-kd|module (principal|camera)|unite principale/, 'Platines de rue (portiers)'],
+    [/combine|audio|parlophone/, 'Interphones audio'],
+  ],
+  cablage: [
+    [/coax|bnc|rg59|rg6|kx6|idef/, 'Câble coaxial et BNC'], [/patch|cordon|jarretiere/, 'Cordons (patch)'],
+    [/connecteur|rj45|rj11|keystone|sertir|embout/, 'Connecteurs'], [/alarme|syt|incendie|signal/, 'Câble alarme'],
+    [/hdmi|vga|usb|deport|convertisseur|kvm/, 'Vidéo (HDMI, déport)'], [/cat ?\d|utp|ftp|reseau|ethernet/, 'Câble réseau (RJ45)'],
+  ],
+  reseau: [
+    [/switch|commutateur/, 'Switchs'], [/routeur|router|4g|lte/, 'Routeurs 4G'], [/point d.acces|access point|wi-?fi|pont|bridge/, 'Wi-Fi et ponts'],
+    [/baie|rack|coffret/, 'Baies et coffrets'], [/injecteur|poe/, 'Injecteurs PoE'], [/convertisseur|media|sfp|fibre/, 'Fibre et convertisseurs'],
+  ],
+  accessoires: [
+    [/derivation|jonction|junction|boitier de (connexion|montage)/, 'Boîtiers de dérivation'], [/support|bracket|mount|adaptateur|poteau|plafond|tube d.extension|fixation/, 'Supports de caméra'],
+    [/moniteur|monitor|ecran|display/, 'Écrans'], [/alimentation|psu|power supply|chargeur/, 'Alimentations'], [/batterie|battery|pile/, 'Batteries et piles'],
+    [/carte (micro)?sd|microsd/, 'Cartes mémoire'], [/panneau|signaletique|autocollant/, 'Signalétique'], [/onduleur|ups|parafoudre|foudre/, 'Protection électrique'],
+  ],
+};
+const memo = new Map<string, Facets>();
+export function facetsOf(g: Group): Facets {
+  const hit = memo.get(g.key); if (hit) return hit;
   const t = n(`${g.name} ${g.main.description ?? ''} ${g.main.model ?? ''}`);
-  const out: { res?: number; forme?: string; techno?: string } = {};
+  const nm = n(`${g.name} ${g.main.model ?? ''}`);
+  const out: Facets = {};
+  memo.set(g.key, out);
+  const rules = TYPES[g.category];
+  if (rules) out.type = (rules.find(([re]) => re.test(nm)) ?? rules.find(([re]) => re.test(t)))?.[1] ?? 'Autres';
+  if (g.category === 'interphones') {
+    out.techno = /\b(2 ?fils|2-?wire|deux fils|analogique|4 ?fils)\b/.test(t) ? 'Analogique (2 fils)' : /\b(ip|poe|sip|reseau|wi-?fi|rj45)\b/.test(t) ? 'IP' : undefined;
+    out.kit = /\bkit\b/.test(nm) || /\bkit\b/.test(t.slice(0, 80)) ? 'Kit complet' : 'À l’unité';
+  }
   if (g.category === 'cameras' || g.category === 'interphones' || g.category === 'kits') {
     const m = t.match(/\b(\d{1,2}(?:[.,]\d)?)\s?(?:mp|mpx|megapixels?|mega pixels?)\b/);
     if (m) out.res = parseFloat(m[1].replace(',', '.'));
@@ -146,15 +196,18 @@ export function facetsOf(g: Group): { res?: number; forme?: string; techno?: str
   if (g.category === 'cameras') {
     out.forme = /\b(ptz|speed ?dome|dome rapide|motorisee? pan)/.test(t) ? 'PTZ'
       : /fisheye|fish-eye|\b360 ?°|panoramique 360/.test(t) ? 'Fisheye'
-      : /\b(turret|tourelle|eyeball)\b/.test(t) ? 'Tourelle'
-      : /\b(bullet|tube|tubulaire)\b/.test(t) ? 'Bullet'
-      : /\b(dome|dôme)\b/.test(t) ? 'Dôme'
+      : /\b(turret|tourelle|eyeball|turretcam)\b/.test(t) ? 'Tourelle'
+      : /\b(bullet|tube|tubulaire|bulletcam)\b/.test(t) ? 'Bullet'
+      : /\b(dome|dôme|domecam)\b/.test(t) ? 'Dôme'
       : /\b(cube|interieure? wi-?fi|pan[- ]?tilt)\b/.test(t) ? 'Intérieure' : undefined;
     out.techno = /\b(hdcvi|hdtvi|hd-?tvi|hd-?cvi|turbo hd|analogique|ahd|poc)\b/.test(t) ? 'Analogique HD'
-      : /\b(4g|lte)\b/.test(t) ? '4G' : /\bwi-?fi\b/.test(t) ? 'Wi-Fi' : 'IP (PoE)';
+      : /\b(4g|lte)\b/.test(t) ? '4G' : /\bwi-?fi\b/.test(t) ? 'Wi-Fi' : 'IP';
   }
   if (g.category === 'enregistreurs') {
-    out.forme = /\b(xvr|dvr|penta-?brid|video recorder)\b/.test(t) ? 'XVR / DVR (analogique)' : /\bnvr\b/.test(t) ? 'NVR (IP)' : /\b(disque|hdd|purple|skyhawk|drive)\b/.test(t) ? 'Disque dur' : undefined;
+    out.forme = /\b(psu|alimentation|bloc d.alimentation|converter|convertisseur|eoc|extender|transceiver)\b/.test(nm) ? undefined
+      : /\b(disque dur|disque de surveillance|hdd|purple|skyhawk|drive)\b/.test(nm) ? 'Disque dur'
+      : /\b(xvr|dvr|penta-?brid|video recorder|turbo ?hd|hdtvi|hdcvi|analogique)\b/.test(t) ? 'XVR / DVR (analogique)'
+      : /\bnvr\b|enregistreur (video )?reseau|network video/.test(t) ? 'NVR (IP)' : /\b(disque|hdd)\b/.test(t) ? 'Disque dur' : undefined;
     const c = t.match(/\b(\d{1,2})\s?(?:canaux|ch|voies|channels?)\b/); if (c) out.res = +c[1];
   }
   return out;
@@ -199,7 +252,7 @@ export function titleOf(g: Group): string | undefined {
     // Le nom du produit d'abord (plus fiable), la description ensuite
     const nm = tn(`${g.name} ${p.model ?? ''}`);
     const first = /^(back-?up )?(batterie|battery)|batterie de secours|internal battery/.test(nm) ? 'Batterie de secours'
-      : /\b(pass|tag)\b|carte d.acces|\bbadges?\b/.test(nm) && !/clavier|keypad/.test(nm.split(',')[0]) ? 'Badge d’accès' : undefined;
+      : /^(?:ajax )?(carte|cartes|badges?|pass|tag|batch of)\b|carte d.acces/.test(nm) ? 'Badge d’accès' : undefined;
     const type = first ?? ALARM_TYPES.find(([re]) => re.test(nm))?.[1] ?? ALARM_TYPES.find(([re]) => re.test(t))?.[1];
     if (!type) return undefined;
     // Nom commercial du modèle (Ajax : MotionProtect Plus, Hub 2…) quand il est lisible
@@ -227,3 +280,112 @@ export function titleOf(g: Group): string | undefined {
 
 
 for (const g of GROUPS) g.title = titleOf(g) ?? g.name;
+
+/** Filtre principal (choix rapide en tête de liste) par catégorie, avec une explication pour chaque choix. */
+export const QUICK: Record<string, { key: keyof Facets | 'cat'; question: string; help?: Record<string, string>; order?: string[] }> = {
+  cameras: { key: 'techno', question: 'Quelle technologie ?', order: ['IP', 'Analogique HD', 'Wi-Fi', '4G'], help: {
+    IP: 'Câble réseau (RJ45) : image HD, le choix le plus courant.', 'Analogique HD': 'Câble coaxial : pour remplacer d’anciennes caméras sans recâbler.',
+    'Wi-Fi': 'Sans câble réseau, une prise électrique suffit.', '4G': 'Avec carte SIM : sans internet sur place (chantier, site isolé).' } },
+  enregistreurs: { key: 'forme', question: 'Pour quelles caméras ?', order: ['NVR (IP)', 'XVR / DVR (analogique)', 'Disque dur'], help: {
+    'NVR (IP)': 'Pour caméras IP (câble réseau).', 'XVR / DVR (analogique)': 'Pour caméras analogiques (câble coaxial).', 'Disque dur': 'Le stockage des vidéos, à mettre dans l’enregistreur.' } },
+  interphones: { key: 'techno', question: 'Quel type d’installation ?', order: ['IP', 'Analogique (2 fils)'], help: {
+    IP: 'Sur le réseau : réponse depuis le téléphone, câble RJ45.', 'Analogique (2 fils)': 'Sur 2 fils : idéal pour remplacer un ancien interphone.' } },
+  alarmes: { key: 'type', question: 'Que cherchez-vous ?', order: ['Kits alarme', 'Centrales', 'Détecteurs de mouvement', 'Détecteurs d’ouverture', 'Détecteurs avec photo', 'Capteurs (fumée, eau, chocs…)', 'Claviers et badges', 'Sirènes', 'Télécommandes et boutons', 'Répéteurs, modules, domotique', 'Autres'] },
+  'controle-acces': { key: 'type', question: 'Que cherchez-vous ?', order: ['Kits', 'Centrales et contrôleurs', 'Lecteurs et claviers', 'Gâches électriques', 'Ventouses', 'DM (bris de glace)', 'Boutons poussoirs', 'Badges et télécommandes', 'Ferme-portes', 'Alimentations', 'Autres'] },
+  cablage: { key: 'type', question: 'Que cherchez-vous ?' },
+  reseau: { key: 'type', question: 'Que cherchez-vous ?' },
+  accessoires: { key: 'type', question: 'Que cherchez-vous ?' },
+};
+
+// --- Marques -------------------------------------------------------------------------------
+export const BRANDS = brandsOf(GROUPS).map((name) => ({ name, slug: slugify(name), groups: GROUPS.filter((g) => g.brand === name) }));
+
+// --- Accessoires compatibles et compléments d'installation (fiches caméra) -----------------
+const FORME_RE: Record<string, RegExp> = {
+  Bullet: /\b(bullet|bulletcam|tubulaire)\b|\btube\b(?! d.extension)/, 'Dôme': /\b(dome|domes)\b/, Tourelle: /\b(turret|tourelle|eyeball)\b/,
+  PTZ: /\b(ptz|speed ?dome|dome rapide)\b/, Fisheye: /\b(fisheye|fish-eye|panovu)\b/,
+};
+const modelFamilies = (t: string) => [...t.matchAll(/\b(?:dhi?-)?(ipc-[a-z]+\d{3,4}[a-z]?\d?[a-z]*|hac-[a-z]+\d{3,4}[a-z]*|ds-2c[de]\d[\dx]{2,4}[a-z]*\d?)/g)].map((m) => m[1]);
+
+export function compatibleAccessories(g: Group, limit = 8): Group[] {
+  if (g.category !== 'cameras') return [];
+  const f = facetsOf(g);
+  const camText = n(`${g.name} ${g.main.description ?? ''}`);
+  const camModels = g.variants.map((v) => n(v.model ?? '').replace(/^dhi?-/, ''));
+  const mini = /\bmini\b/.test(camText);
+  const scored: [number, Group][] = [];
+  for (const a of GROUPS) {
+    if (a.category !== 'accessoires' || a.brand !== g.brand) continue;
+    const type = facetsOf(a).type;
+    if (type !== 'Boîtiers de dérivation' && type !== 'Supports de caméra') continue;
+    const t = n(`${a.name} ${a.main.description ?? ''}`);
+    let s = 0;
+    // Série citée dans la description de l'accessoire (DS-2CD17xx, IPC-HDBW2449F…)
+    if (modelFamilies(t).some((fam) => { const re = new RegExp('^' + fam.replace(/x+/g, '\\w*').replace(/[-]/g, '-?')); return camModels.some((m) => re.test(m)); })) s += 10;
+    // Forme : l'accessoire doit correspondre à la forme de la caméra et ne pas viser une autre forme
+    const formes = Object.entries(FORME_RE).filter(([, re]) => re.test(t)).map(([k]) => k);
+    if (!formes.length && /tube d.extension|suspendu|pendant|plafond/.test(t)) formes.push('Dôme', 'PTZ');
+    const otherForm = formes.length > 0 && f.forme && !formes.includes(f.forme) && !(f.forme === 'Tourelle' && formes.includes('Dôme') && /turret|tourelle|eyeball/.test(t));
+    if (otherForm && s < 10) continue;
+    if (f.forme && formes.includes(f.forme)) s += 5;
+    if (/\bmini ?dome\b/.test(t)) s += mini ? 2 : -4;
+    if (!formes.length && s < 10) s += /universel|toutes? (les )?cameras?/.test(t) ? 3 : /\b(cameras?|cam)\b/.test(t) ? (g.brand === 'Ajax' ? 5 : 3) : 0;
+    if (s >= 5) scored.push([s + (type === 'Boîtiers de dérivation' ? 1 : 0), a]);
+  }
+  return uniqByTitle(scored.sort((x, y) => y[0] - x[0] || x[1].minPrice - y[1].minPrice).map((x) => x[1])).slice(0, limit);
+}
+/** Un seul exemplaire par titre affiché (variantes blanc / noir vendues sous des références séparées). */
+const uniqByTitle = (list: Group[]) => { const seen = new Set<string>(); return list.filter((g) => { const k = n(g.title); if (seen.has(k)) return false; seen.add(k); return true; }); };
+
+/** Ce qu'il faut en plus pour faire fonctionner la caméra : enregistreur, switch, câble, disque. */
+export function installComplements(g: Group): { label: string; groups: Group[] }[] {
+  if (g.category !== 'cameras') return [];
+  const f = facetsOf(g);
+  const analog = f.techno === 'Analogique HD';
+  if (f.techno === '4G' || f.techno === 'Wi-Fi') return [];
+  const byPrice = (list: Group[]) => [...list].sort((a, b) => a.minPrice - b.minPrice);
+  const rec = byPrice(GROUPS.filter((x) => x.category === 'enregistreurs' && x.brand === g.brand && facetsOf(x).forme === (analog ? 'XVR / DVR (analogique)' : 'NVR (IP)')));
+  // un petit, un moyen : 4 et 8 caméras de préférence
+  const pickRec = [rec.find((x) => (facetsOf(x).res ?? 0) <= 4), rec.find((x) => (facetsOf(x).res ?? 0) === 8)].filter(Boolean) as Group[];
+  const hdd = byPrice(GROUPS.filter((x) => facetsOf(x).forme === 'Disque dur')).slice(0, 1);
+  const out = [{ label: analog ? 'Enregistreur pour caméras analogiques' : 'Enregistreur pour caméras IP', groups: (pickRec.length ? pickRec : rec.slice(0, 2)) }];
+  if (!analog) {
+    const sw = uniqByTitle(byPrice(GROUPS.filter((x) => x.category === 'reseau' && facetsOf(x).type === 'Switchs' && /poe/.test(n(`${x.name} ${x.main.description ?? ''}`)) && !/sans (ports? )?poe|non[- ]poe/.test(n(`${x.name} ${x.main.description ?? ''}`))))).slice(0, 2);
+    if (sw.length) out.push({ label: 'Switch PoE (si l’enregistreur n’a pas assez de prises)', groups: sw });
+  }
+  const cable = uniqByTitle(byPrice(GROUPS.filter((x) => x.category === 'cablage' && facetsOf(x).type === (analog ? 'Câble coaxial et BNC' : 'Câble réseau (RJ45)')))).slice(0, 2);
+  if (cable.length) out.push({ label: analog ? 'Câble coaxial et connecteurs BNC' : 'Câble réseau', groups: cable });
+  if (hdd.length) out.push({ label: 'Disque dur pour l’enregistreur', groups: hdd });
+  return out.filter((x) => x.groups.length);
+}
+
+// --- Données de l'assistant « Projet sur mesure » ------------------------------------------
+/** Produits candidats par usage, calculés au build. Chaque entrée : fiche principale (la moins chère). */
+export function projectData() {
+  const it = (g: Group) => ({ ref: g.main.ref, t: g.title, p: g.main.price, u: groupUrl(g), i: g.main.image ?? g.variants.find((v) => v.image)?.image });
+  const sp = (g: Group) => Object.fromEntries(specsOf(g.main).map((x) => [x.key, x.value]));
+  const num = (v?: string) => (v ? parseFloat(v.replace(',', '.').match(/\d+(?:\.\d+)?/)?.[0] ?? '0') : 0);
+  const cams = GROUPS.filter((g) => g.category === 'cameras').map((g) => {
+    const f = facetsOf(g), s = sp(g);
+    const box = compatibleAccessories(g, 6).find((a) => facetsOf(a).type === 'Boîtiers de dérivation');
+    return { ...it(g), b: g.brand, forme: f.forme ?? '', techno: f.techno ?? '', res: f.res ?? 0,
+      color: /couleur|lumiere blanche/.test(n(s.nuit ?? '')) ? 1 : 0, ext: s.ip ? 1 : 0, ia: s.ia ? 1 : 0, box: box ? it(box) : null };
+  }).filter((c) => c.forme && c.forme !== 'PTZ' && c.forme !== 'Fisheye');
+  const recs = GROUPS.filter((g) => g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '')).map((g) => {
+    const s = sp(g); return { ...it(g), b: g.brand, ip: facetsOf(g).forme === 'NVR (IP)' ? 1 : 0, ch: facetsOf(g).res ?? 0, poe: num(s.poeports) };
+  }).filter((r) => r.ch > 0);
+  const hdds = GROUPS.filter((g) => facetsOf(g).forme === 'Disque dur').map((g) => ({ ...it(g), to: num(sp(g).capacite) })).filter((h) => h.to > 0);
+  const switches = GROUPS.filter((g) => g.category === 'reseau' && facetsOf(g).type === 'Switchs' && /poe/.test(n(`${g.name} ${g.main.description ?? ''}`)) && !/sans (ports? )?poe/.test(n(`${g.name} ${g.main.description ?? ''}`)))
+    .map((g) => ({ ...it(g), ports: num(sp(g).ports) || num(sp(g).poeports) })).filter((x) => x.ports > 0);
+  const cab = (type: string, re?: RegExp) => GROUPS.filter((g) => g.category === 'cablage' && facetsOf(g).type === type && (!re || re.test(n(`${g.name} ${g.main.description ?? ''}`))))
+    .map((g) => { const d = n(`${g.name} ${g.main.description ?? ''}`); const m = d.match(/(?:bobine|rouleau|touret|carton|box|longueur)[^.]{0,40}?(\d{2,4})\s?m\b/) ?? d.match(/\b(100|200|250|300|305|500)\s?m\b/); return { ...it(g), len: m ? +m[1] : 0, pro: /cat ?6a|cat ?7|650 ?mhz/.test(d) ? 1 : 0 }; })
+    .sort((a, b) => a.p - b.p);
+  const byType = (cat: string, type: string, extra?: (g: Group) => boolean) => GROUPS.filter((g) => g.category === cat && facetsOf(g).type === type && (!extra || extra(g)))
+    .map((g) => ({ ...it(g), b: g.brand, ext: /exterieur|outdoor|externe|street/.test(n(`${g.name} ${g.main.description ?? ''}`)) ? 1 : 0, wl: /sans fil|wireless|jeweller|868|airshield/.test(n(`${g.name} ${g.main.description ?? ''}`)) ? 1 : 0 }))
+    .sort((a, b) => a.p - b.p);
+  const alarm = Object.fromEntries((['Kits alarme', 'Centrales', 'Détecteurs de mouvement', 'Détecteurs d’ouverture', 'Sirènes', 'Claviers et badges', 'Télécommandes et boutons'] as const).map((t) => [t, byType('alarmes', t)]));
+  const inter = GROUPS.filter((g) => g.category === 'interphones').map((g) => ({ ...it(g), b: g.brand, techno: facetsOf(g).techno ?? '', kit: facetsOf(g).kit === 'Kit complet' ? 1 : 0, type: facetsOf(g).type ?? '' })).sort((a, b) => a.p - b.p);
+  const access = Object.fromEntries((['Lecteurs et claviers', 'Ventouses', 'Gâches électriques', 'Boutons poussoirs', 'Centrales et contrôleurs', 'Alimentations'] as const).map((t) => [t, byType('controle-acces', t)]));
+  const accAlim = byType('accessoires', 'Alimentations', (g) => /12 ?v/.test(n(`${g.name} ${g.main.description ?? ''}`)));
+  return { cams, recs, hdds, switches, cables: { rj45: cab('Câble réseau (RJ45)'), coax: cab('Câble coaxial et BNC', /cable|coax/), bnc: cab('Câble coaxial et BNC', /connecteur|bnc/) }, alarm, inter, access, accAlim };
+}

@@ -49,7 +49,8 @@ export const CATEGORIES = [
   { slug: 'alarmes', name: 'Alarmes', blurb: 'Centrales, détecteurs, sirènes.', image: 'alarmes' },
   { slug: 'controle-acces', name: "Contrôle d'accès", blurb: 'Lecteurs de badge, claviers, ventouses.', image: 'acces' },
   { slug: 'interphones', name: 'Interphonie', blurb: 'Visiophones, platines, sonnettes vidéo.', image: 'interphones' },
-  { slug: 'reseau', name: 'Réseau', blurb: 'Switchs PoE, câbles, baies.', image: 'reseau' },
+  { slug: 'reseau', name: 'Réseau', blurb: 'Switchs PoE, routeurs, baies.', image: 'reseau' },
+  { slug: 'cablage', name: 'Câblage', blurb: 'Câbles réseau et coaxiaux, connecteurs, cordons.', image: 'reseau' },
   { slug: 'accessoires', name: 'Accessoires', blurb: 'Supports, alimentations, signalétique.', image: 'reseau' },
 ] as const;
 

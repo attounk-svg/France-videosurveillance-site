@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { BRANDS } from '../lib/catalog';
+import { categoryName } from '../data/site';
+const rows = BRANDS.map((b) => ({ ...b, cats: [...new Set(b.groups.map((g) => categoryName(g.category)))].slice(0, 4).join(', '), img: b.groups.find((g) => g.main.image)?.main.image }));
+---
+<Base title="Nos marques | France Vidéosurveillance" description="Toutes les marques de matériel de sécurité en vente : Hikvision, Dahua, Ajax, Risco, Sewosy…">
+  <div class="bg-light">
+    <div class="container-wide page-head"><h1>Nos marques.</h1><p class="sub">Tous les produits d’une marque, sans passer par les catégories.</p></div>
+    <div class="container-wide grid-wrap">
+      <div class="brands">
+        {rows.map((b) => (
+          <a class="brand" href={`/marque/${b.slug}`}>
+            <span class="img">{b.img && <img class="pimg" src={b.img} alt="" loading="lazy" />}</span>
+            <span class="txt"><strong>{b.name}</strong><small>{b.groups.length} produits · {b.cats}</small></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</Base>
+<style>
+  .grid-wrap { padding-bottom: 100px; }
+  .brands { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .brand { background: var(--white); border-radius: var(--r-card); padding: 18px; display: flex; gap: 16px; align-items: center; text-decoration: none; color: var(--ink); transition: transform .2s ease; }
+  .brand:hover { transform: translateY(-3px); color: var(--ink); }
+  .img { width: 72px; height: 72px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .txt { display: flex; flex-direction: column; gap: 4px; }
+  .txt strong { font-size: 19px; }
+  .txt small { font-size: 13px; color: var(--text-2-light); }
+</style>

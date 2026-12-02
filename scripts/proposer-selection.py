@@ -27,8 +27,8 @@ rep = list(csv.DictReader(open(f'{ROOT}/data/fournisseur/rapport-import.csv', en
 
 # --- Gammes qui se vendent le plus (+3) -------------------------------------------------
 PLUS = {
- 'Hikvision': [r'ds-2cd1', r'ds-2cd2[01345]\d', r'colorvu', r'acusense', r'\blite\b', r'ds-76(04|08|16)ni', r'ds-71(04|08|16)', r'ds-7[12]\d\dhqhi', r'ax ?pro', r'ds-pd', r'ds-pw', r'ds-pk', r'ds-ps', r'ds-kis', r'ds-kv6113', r'ds-kh6', r'ds-kd8003', r'villa', r'ds-kv', r'ds-3e0[35]', r'ds-3e1[35]', r'ds-k1t3', r'ds-k1t6', r'ds-k1a', r'ds-2ce1', r'ds-2ce7', r'turbo hd', r'ezviz'],
- 'Dahua': [r'\blite\b', r'wizsense', r'ipc-hfw1', r'ipc-hfw2', r'ipc-hdw1', r'ipc-hdw2', r'ipc-hdbw2', r'ipc-hdbw1', r'ipc-hdw3', r'ipc-hfw3', r'nvr21', r'nvr41\d\d', r'nvr2104', r'nvr4104', r'nvr4108', r'nvr4116', r'nvr4208', r'nvr4216', r'xvr1b', r'xvr51', r'xvr41', r'hac-hfw1', r'hac-hdw1', r'hac-hfw2', r'hac-hdw2', r'vto2', r'vth2', r'ktp', r'kit', r'pfs30', r'pfs31', r'pfs32', r'asi1', r'asr1', r'airshield', r'arc', r'dhi-arm'],
+ 'Hikvision': [r'ds-7[1-7]\d\dn', r'\bnvr\b', r'\bdvr\b', r'ds-2cd1', r'ds-2cd2[01345]\d', r'colorvu', r'acusense', r'\blite\b', r'ds-76(04|08|16)ni', r'ds-71(04|08|16)', r'ds-7[12]\d\dhqhi', r'ax ?pro', r'ds-pd', r'ds-pw', r'ds-pk', r'ds-ps', r'ds-kis', r'ds-kv6113', r'ds-kh6', r'ds-kd8003', r'villa', r'ds-kv', r'ds-3e0[35]', r'ds-3e1[35]', r'ds-k1t3', r'ds-k1t6', r'ds-k1a', r'ds-2ce1', r'ds-2ce7', r'turbo hd', r'ezviz'],
+ 'Dahua': [r'\bnvr\b', r'\bxvr\b', r'\blite\b', r'wizsense', r'ipc-hfw1', r'ipc-hfw2', r'ipc-hdw1', r'ipc-hdw2', r'ipc-hdbw2', r'ipc-hdbw1', r'ipc-hdw3', r'ipc-hfw3', r'nvr21', r'nvr41\d\d', r'nvr2104', r'nvr4104', r'nvr4108', r'nvr4116', r'nvr4208', r'nvr4216', r'xvr1b', r'xvr51', r'xvr41', r'hac-hfw1', r'hac-hdw1', r'hac-hfw2', r'hac-hdw2', r'vto2', r'vth2', r'ktp', r'kit', r'pfs30', r'pfs31', r'pfs32', r'asi1', r'asr1', r'airshield', r'arc', r'dhi-arm'],
  'Ajax': [r'\bhub\b', r'hub 2', r'hub plus', r'motionprotect', r'motioncam', r'doorprotect', r'glassprotect', r'combiprotect', r'streetsiren', r'homesiren', r'keypad', r'spacecontrol', r'button', r'fireprotect', r'leaksprotect', r'socket', r'relay', r'wallswitch', r'starterkit', r'kit', r'rex', r'bulletcam', r'turretcam', r'domecam', r'indoorcam', r'tag', r'pass', r'doorbell', r'\bnvr\b'],
  'Risco': [r'lightsys', r'agility', r'wicomm', r'kit', r'iwise', r'wireless', r'sans fil', r'bware', r'watchout', r'clavier', r'sirene', r'detecteur'],
  'Sewosy': [r'ventouse', r'\bef\d{3}', r'gache', r'bouton (poussoir|de sortie)', r'boitier bris de glace', r'bris de glace', r'ferme-porte', r'alimentation'],
@@ -41,11 +41,12 @@ PLUS = {
 }
 # --- Signes « pro / niche » (-4) -------------------------------------------------------
 MOINS = [r'thermique', r'thermal', r'\batex\b', r'antideflagrant', r'explosion', r'anpr', r'\blpr\b', r'lecture de plaque', r'trafic', r'\bitc\b', r'radar',
-         r'\bmobile\b', r'vehicul', r'\bbus\b', r'body ?cam', r'\bmdvr\b', r'ascenseur', r'elevator', r'pcb', r'carte (electronique|mere|d.extension)', r'\bmodule\b',
+         r'\bmdvr\b', r'embarque', r'(camera|nvr|dvr|enregistreur) (pour |de )?vehicule', r'\bbus\b', r'body ?cam', r'\bmdvr\b', r'ascenseur', r'elevator', r'pcb', r'carte (electronique|mere|d.extension)', r'\bmodule\b',
          r'piece de rechange', r'rechange', r'remplacement', r'extension (de )?(zone|bus)', r'expander', r'\bblack ?box', r'serveur', r'\b(42|47)u\b', r'\b(24|48) ports?\b',
-         r'\b(32|64|128) (canaux|ch)\b', r'\bivss\b', r'\bevs\b', r'decodeur', r'video ?wall', r'mur d.images', r'speed ?dome', r'dome rapide', r'\bptz\b.*(2[5-9]|[3-9]\d)x', r'zoom (2[5-9]|[3-9]\d)x', r'\bfibre\b',
+         r'\b(64|128) (canaux|ch)\b', r'\bivss\b', r'\bevs\b', r'decodeur', r'video ?wall', r'mur d.images', r'speed ?dome', r'dome rapide', r'\bptz\b.*(2[5-9]|[3-9]\d)x', r'zoom (2[5-9]|[3-9]\d)x', r'\bfibre\b',
          r'\bsfp\b', r'anticorrosion', r'anti-corrosion', r'inox 316', r'marine', r'solaire.*kit|kit.*solaire', r'\bfibra\b', r'\btesteur\b', r'kit de test', r'\bdemo\b', r'outil', r'echantillon',
-         r'manageable l3', r'\bl3\b', r'industriel', r'industrial', r'din rail', r'rail din', r'12 ?mp', r'16 ?mp', r'32 ?mp', r'multi-?capteur', r'multi-?sensor', r'panoramique 180']
+         r'manageable l3', r'\bl3\b', r'industriel', r'industrial', r'din rail', r'rail din', r'multi-?capteur', r'multi-?sensor', r'panoramique 180']
+MOINS_CAM = [r'\b12 ?mp', r'\b16 ?mp', r'\b32 ?mp']
 
 def score(r):
     b, cat, d = r['marque'], r['categorie'], norm(f"{r['modele']} {r['nom']} {r['description']}")
@@ -53,16 +54,19 @@ def score(r):
     except ValueError: p = 0
     s, why = 0, []
     if cat in ('exclure', ''): return -99, 'licence/logiciel'
-    base = {'cameras': 2, 'enregistreurs': 2, 'alarmes': 2, 'interphones': 1, 'controle-acces': 1, 'reseau': 1, 'accessoires': -1}[cat]
+    base = {'cameras': 2, 'enregistreurs': 2, 'alarmes': 2, 'interphones': 1, 'controle-acces': 1, 'reseau': 1, 'cablage': 1, 'accessoires': -1}[cat]
     s += base
     hits = [k for k in PLUS.get(b, []) if re.search(k, d)]
     if hits: s += 3; why.append('gamme courante')
-    bad = [k for k in MOINS if re.search(k, d)]
+    bad = [k for k in MOINS + (MOINS_CAM if cat == 'cameras' else []) if re.search(k, d)]
     if bad: s -= 4; why.append('pro / niche')
     if p < 8: s -= 3; why.append('prix trop bas pour l\'envoi')
-    elif p > 1500: s -= 4; why.append('prix élevé (chantier pro)')
-    elif p > 700: s -= 2; why.append('prix élevé')
+    elif p > (2000 if cat == 'enregistreurs' else 1500): s -= 4; why.append('prix élevé (chantier pro)')
+    elif p > 700 and cat != 'enregistreurs': s -= 2; why.append('prix élevé')
     # Accessoires utiles et simples : supports de caméra, alimentations, disques, câbles RJ45
+    # Accessoires de pose des caméras Ajax / Dahua / Hikvision (proposés sur les fiches caméra)
+    if cat == 'accessoires' and b in ('Ajax', 'Dahua', 'Hikvision') and re.search(r'support|boitier|boite|bracket|mount|adaptateur|poteau|plafond|jonction|derivation|tube d.extension', d) and not re.search(r'moniteur|monitor|ecran|sirene|siren|keypad|clavier', d):
+        s += 6; why.append('accessoire de pose caméra')
     if cat == 'accessoires' and re.search(r'support (mural|de montage|plafond|poteau|d.angle)|boite de jonction|alimentation 12|microsd|carte sd|cable (rj45|reseau)|ecran|moniteur', d):
         s += 2; why.append('accessoire courant')
     # Marques dont le cœur de gamme est classé en accessoires / réseau (alimentations, câbles, écrans, disques…)

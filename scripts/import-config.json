@@ -100,6 +100,28 @@
         "video recorder",
         "penta-?brid",
         "\\b\\d+ ?ch\\b.*\\b(hdd|sata)\\b"
+      ],
+      "sauf": [
+        "^(?:[a-z0-9&. -]{0,25}, ?)?(12 ?v )?(psu|bloc d.alimentation|alimentation)\\b",
+        "^(?!.*\\b(enregistreur|recorder|nvr|dvr|xvr|disque|hdd|drive|skyhawk|purple)\\b).*\\b(camera|dome|bullet|turret|tourelle)\\b",
+        "\\b(eoc|converter|convertisseur|extender|transceiver)\\b"
+      ]
+    },
+    {
+      "categorie": "cablage",
+      "si": [
+        "^(?:[a-z0-9&. -]{0,25}, ?)?(cables?|connecteurs?|bobine|cordons?|fiches?|patch|jarretieres?|keystone|rallonges?|panneau de brassage|gaine|connecteur a sertir|prise rj45|embouts?)\\b",
+        "\\bcable (reseau|coaxial|coax|d.alarme|alarme|incendie|patch|utp|ftp|s/ftp|cat ?\\d)",
+        "\\bbobine\\b.*\\b\\d{2,3} ?m\\b",
+        "\\bcat ?(5e|6a?|7)\\b.*\\b(u/utp|f/utp|s/ftp|utp|ftp)\\b",
+        "\\bconnecteurs? (rj45|bnc|a sertir)\\b"
+      ],
+      "sauf": [
+        "\\bcamera\\b",
+        "\\bswitch\\b",
+        "\\bnvr\\b",
+        "\\bkit\\b.*\\b(camera|alarme)",
+        "testeur"
       ]
     },
     {
@@ -168,20 +190,20 @@
         "colorvu"
       ],
       "sauf": [
-        "support",
-        "fixation",
-        "boitier de (connexion|jonction)",
-        "adaptateur de montage",
-        "bras mural",
-        "\\bmat\\b",
-        "junction box",
         "motioncam",
         "detecteur (de mouvement|ir|pir)",
         "\\bdetecteur\\b.*\\bphoto",
         "alarm hub",
         "airshield",
         "\\bhub ?2?\\b",
-        "centrale"
+        "centrale",
+        "\\bbracket\\b",
+        "mountcam",
+        "tube d.extension",
+        "derivation",
+        "junction ?box",
+        "boitier de montage",
+        "^(?:[a-z0-9&. -]{0,25}, ?)?(support|bracket|boitier|boite|adaptateur|tube|fixation|mountcam|junction|equerre|plaque|capot|casquette)\\b"
       ]
     },
     {
@@ -357,5 +379,11 @@
     "prixMinTTC": 0,
     "categories": []
   },
-  "_selection": "data/selection.csv : ref;prix_ttc;categorie — une ligne par produit à vendre (ref = Numéro de référence Smart SD). prix_ttc et categorie facultatifs (pour imposer un prix ou corriger la catégorie). Fichier vide = tous les produits classés sont importés."
+  "_selection": "data/selection.csv : ref;prix_ttc;categorie — une ligne par produit à vendre (ref = Numéro de référence Smart SD). prix_ttc et categorie facultatifs (pour imposer un prix ou corriger la catégorie). Fichier vide = tous les produits classés sont importés.",
+  "camerasMarques": [
+    "Ajax",
+    "Dahua",
+    "Hikvision"
+  ],
+  "_camerasMarques": "Seules ces marques peuvent être dans « Caméras » ; les autres produits classés caméra partent en accessoires."
 }

@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductList from '../../components/ProductList.astro';
+import { BRANDS } from '../../lib/catalog';
+export function getStaticPaths() { return BRANDS.map((b) => ({ params: { slug: b.slug }, props: { b } })); }
+const { b } = Astro.props;
+---
+<Base title={`${b.name} — tous les produits | France Vidéosurveillance`} description={`Tous les produits ${b.name} en vente : caméras, alarmes, accessoires… Paiement sécurisé, livraison en France.`}>
+  <div class="bg-light">
+    <div class="container-wide page-head">
+      <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/marques">Marques</a> › {b.name}</nav>
+      <h1>{b.name}</h1>
+      <p class="sub">{b.groups.length} produit{b.groups.length > 1 ? 's' : ''}, toutes catégories.</p>
+      <nav class="cat-chips" aria-label="Autres marques">
+        {BRANDS.map((x) => <a class="chip" href={`/marque/${x.slug}`} aria-current={x.slug === b.slug ? 'page' : undefined}>{x.name}</a>)}
+      </nav>
+    </div>
+    <div class="container-wide list-wrap"><ProductList groups={b.groups} src={`/marque/${b.slug}.json`} byBrand /></div>
+  </div>
+</Base>
+<style>.list-wrap { padding-bottom: 100px; }</style>

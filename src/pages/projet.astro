@@ -1,0 +1,298 @@
+---
+// « Votre projet sur mesure » : quelques questions simples → liste de matériel complète, à ajouter au panier.
+import Base from '../layouts/Base.astro';
+import { projectData } from '../lib/catalog';
+import { CAMEPRO_URL } from '../data/site';
+const data = projectData();
+const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b))].sort();
+---
+<Base title="Votre projet sur mesure | France Vidéosurveillance" description="Répondez à quelques questions : nous composons la liste complète du matériel (caméras, enregistreur, alarme, interphone, contrôle d'accès), prête à commander." active="projet">
+  <div class="bg-light">
+    <div class="container page-head">
+      <p class="eyebrow">Projet sur mesure</p>
+      <h1>On compose votre installation, de A à Z.</h1>
+      <p class="sub">Répondez à quelques questions : nous choisissons le matériel compatible et vous l’ajoutez au panier en un clic. Tout reste modifiable.</p>
+    </div>
+    <div class="container wizard" data-wizard>
+      <form class="steps" data-form>
+        <fieldset class="step">
+          <legend><span class="n">1</span> Que voulez-vous équiper ?</legend>
+          <div class="choices">
+            {['Maison', 'Appartement', 'Commerce', 'Bureaux', 'Entrepôt / atelier', 'Chantier'].map((v, i) => <label class="ch"><input type="radio" name="lieu" value={v} checked={i === 0} /><span>{v}</span></label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="n">2</span> De quoi avez-vous besoin ?</legend>
+          <div class="choices">
+            <label class="ch"><input type="checkbox" name="besoin" value="video" checked /><span>Vidéosurveillance<small>Caméras et enregistrement</small></span></label>
+            <label class="ch"><input type="checkbox" name="besoin" value="alarme" /><span>Alarme<small>Détection d’intrusion et sirène</small></span></label>
+            <label class="ch"><input type="checkbox" name="besoin" value="interphone" /><span>Interphone vidéo<small>Voir et parler à qui sonne</small></span></label>
+            <label class="ch"><input type="checkbox" name="besoin" value="acces" /><span>Contrôle d’accès<small>Ouvrir une porte par badge ou code</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-when="video">
+          <legend><span class="n">3</span> Vidéosurveillance</legend>
+          <div class="grid2">
+            <label class="field">Caméras à l’extérieur<input class="input" type="number" name="camExt" min="0" max="32" value="2" /></label>
+            <label class="field">Caméras à l’intérieur<input class="input" type="number" name="camInt" min="0" max="32" value="1" /></label>
+          </div>
+          <p class="q">Technologie</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="techno" value="IP" checked /><span>IP (recommandé)<small>Câble réseau, la plus fiable</small></span></label>
+            <label class="ch"><input type="radio" name="techno" value="Analogique HD" /><span>Analogique HD<small>Je remplace d’anciennes caméras en coaxial</small></span></label>
+            <label class="ch"><input type="radio" name="techno" value="Wi-Fi" /><span>Wi-Fi<small>Sans câble réseau</small></span></label>
+          </div>
+          <p class="q">Niveau de gamme</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="gamme" value="essentiel" /><span>Essentiel<small>Bonne image, petit budget</small></span></label>
+            <label class="ch"><input type="radio" name="gamme" value="confort" checked /><span>Confort<small>Image nette, couleur la nuit</small></span></label>
+            <label class="ch"><input type="radio" name="gamme" value="premium" /><span>Premium<small>Très haute définition, détection intelligente</small></span></label>
+          </div>
+          <p class="q">Marque</p>
+          <div class="choices">
+            {['Peu importe', 'Hikvision', 'Dahua', 'Ajax'].map((v, i) => <label class="ch"><input type="radio" name="marqueVideo" value={v} checked={i === 0} /><span>{v}</span></label>)}
+          </div>
+          <p class="q">Combien de temps garder les vidéos ?</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="stockage" value="2" /><span>Standard<small>Disque 2 To</small></span></label>
+            <label class="ch"><input type="radio" name="stockage" value="4" checked /><span>Longue durée<small>Disque 4 To</small></span></label>
+            <label class="ch"><input type="radio" name="stockage" value="8" /><span>Très longue durée<small>Disque 8 To</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-when="alarme">
+          <legend><span class="n">4</span> Alarme</legend>
+          <div class="grid2">
+            <label class="field">Pièces à surveiller (détecteurs de mouvement)<input class="input" type="number" name="pieces" min="0" max="30" value="2" /></label>
+            <label class="field">Portes et fenêtres à protéger (détecteurs d’ouverture)<input class="input" type="number" name="acces" min="0" max="30" value="2" /></label>
+            <label class="field">Télécommandes<input class="input" type="number" name="telecommandes" min="0" max="10" value="1" /></label>
+          </div>
+          <div class="choices">
+            <label class="ch"><input type="checkbox" name="sireneExt" checked /><span>Sirène extérieure<small>Dissuasive, visible de la rue</small></span></label>
+            <label class="ch"><input type="checkbox" name="clavier" checked /><span>Clavier<small>Pour armer / désarmer à l’entrée</small></span></label>
+          </div>
+          <p class="q">Marque</p>
+          <div class="choices">
+            {alarmBrands.map((v, i) => <label class="ch"><input type="radio" name="marqueAlarme" value={v} checked={v === 'Ajax' || (i === 0 && !alarmBrands.includes('Ajax'))} /><span>{v}</span></label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-when="interphone">
+          <legend><span class="n">5</span> Interphone vidéo</legend>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="interTechno" value="IP" checked /><span>IP<small>Réponse depuis le téléphone</small></span></label>
+            <label class="ch"><input type="radio" name="interTechno" value="Analogique (2 fils)" /><span>2 fils<small>Je remplace un ancien interphone</small></span></label>
+          </div>
+          <div class="grid2"><label class="field">Écrans à l’intérieur<input class="input" type="number" name="ecrans" min="1" max="6" value="1" /></label></div>
+        </fieldset>
+
+        <fieldset class="step" data-when="acces">
+          <legend><span class="n">6</span> Contrôle d’accès</legend>
+          <div class="grid2"><label class="field">Nombre de portes<input class="input" type="number" name="portes" min="1" max="10" value="1" /></label></div>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="verrou" value="Ventouses" checked /><span>Ventouse<small>Aimant en haut de porte, très solide</small></span></label>
+            <label class="ch"><input type="radio" name="verrou" value="Gâches électriques" /><span>Gâche électrique<small>Dans l’encadrement, discrète</small></span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="result" aria-live="polite">
+        <h2>Votre liste de matériel</h2>
+        <div data-result></div>
+        <div class="total"><span>Total TTC</span><strong data-total>0,00 €</strong></div>
+        <button type="button" class="btn btn-primary btn-block" data-addall>Tout ajouter au panier</button>
+        <p class="note">Les quantités se modifient ligne par ligne. Besoin d’aide ou d’une pose par un technicien ? <a href={`${CAMEPRO_URL}/#contact`} rel="noopener">Camepro installe en Île-de-France</a>.</p>
+        <p class="note" data-warn hidden></p>
+      </aside>
+    </div>
+  </div>
+  <script type="application/json" id="project-data" set:html={JSON.stringify(data)} />
+</Base>
+
+<script>
+  import { add, fmt, toast } from '../lib/cart';
+  type I = { ref: string; t: string; p: number; u: string; i?: string; [k: string]: unknown };
+  const D = JSON.parse(document.getElementById('project-data')!.textContent!);
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const out = document.querySelector<HTMLElement>('[data-result]')!;
+  const warn = document.querySelector<HTMLElement>('[data-warn]')!;
+  let lines: { section: string; item: I; qty: number; why: string }[] = [];
+
+  const val = (n: string) => (form.elements.namedItem(n) as RadioNodeList | HTMLInputElement | null);
+  const radio = (n: string) => (form.querySelector<HTMLInputElement>(`[name=${n}]:checked`)?.value ?? '');
+  const int = (n: string) => Math.max(0, parseInt((val(n) as HTMLInputElement)?.value ?? '0', 10) || 0);
+  const checked = (n: string) => !!form.querySelector<HTMLInputElement>(`[name=${n}]:checked`);
+  const besoins = () => [...form.querySelectorAll<HTMLInputElement>('[name=besoin]:checked')].map((i) => i.value);
+  const cheapest = <T extends I>(l: T[]) => [...l].sort((a, b) => a.p - b.p)[0];
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  function pickCam(brand: string, techno: string, formes: string[], ext: boolean, gamme: string): I | undefined {
+    let l = D.cams.filter((c: I) => c.b === brand && c.techno === techno && formes.includes(c.forme as string) && (!ext || c.ext));
+    if (!l.length) l = D.cams.filter((c: I) => c.b === brand && c.techno === techno && (!ext || c.ext));
+    const tiers: Record<string, (c: I) => boolean> = {
+      essentiel: (c) => (c.res as number) >= 2 && (c.res as number) <= 4,
+      confort: (c) => (c.res as number) >= 4 && (c.res as number) <= 6 && !!c.color,
+      premium: (c) => (c.res as number) >= 6 && !!c.ia,
+    };
+    return cheapest(l.filter(tiers[gamme])) ?? cheapest(l.filter((c: I) => gamme === 'premium' ? (c.res as number) >= 5 : (c.res as number) >= 4)) ?? cheapest(l);
+  }
+
+  function compute() {
+    lines = []; const notes: string[] = [];
+    const push = (section: string, item: I | undefined, qty: number, why: string) => { if (item && qty > 0) lines.push({ section, item, qty, why }); };
+    const b = besoins();
+    for (const s of document.querySelectorAll<HTMLElement>('[data-when]')) s.hidden = !b.includes(s.dataset.when!);
+
+    if (b.includes('video')) {
+      const ext = int('camExt'), inn = int('camInt'), total = ext + inn;
+      const techno = radio('techno'), gamme = radio('gamme');
+      const brands = radio('marqueVideo') === 'Peu importe' ? ['Hikvision', 'Dahua'] : [radio('marqueVideo')];
+      // Marque la moins chère pour l'ensemble caméras + enregistreur
+      let best: { brand: string; cExt?: I; cInt?: I; cost: number } | null = null;
+      for (const br of brands) {
+        const cExt = ext ? pickCam(br, techno, ['Bullet', 'Tourelle'], true, gamme) : undefined;
+        const cInt = inn ? pickCam(br, techno, ['Dôme', 'Tourelle', 'Intérieure'], false, gamme) : undefined;
+        if ((ext && !cExt) || (inn && !cInt)) continue;
+        const cost = (cExt?.p ?? 0) * ext + (cInt?.p ?? 0) * inn;
+        if (!best || cost < best.cost) best = { brand: br, cExt, cInt, cost };
+      }
+      if (!best && total) notes.push(`Pas de caméra ${techno} ${radio('marqueVideo')} dans cette gamme : essayez une autre marque ou technologie.`);
+      if (best) {
+        push('Caméras', best.cExt, ext, 'Extérieur : étanche, vision de nuit');
+        push('Caméras', best.cInt, inn, 'Intérieur');
+        if (ext && best.cExt?.box) push('Caméras', best.cExt.box as I, ext, 'Boîtier de dérivation : cache et protège les branchements');
+        if (techno !== 'Wi-Fi' && total) {
+          const ip = techno === 'IP' ? 1 : 0;
+          const recBrand = best.brand;
+          const recs = D.recs.filter((r: I) => r.b === recBrand && r.ip === ip && (r.ch as number) >= total);
+          // Option la moins chère au total : enregistreur + switch PoE éventuel (si ses prises PoE ne suffisent pas)
+          const swFor = (need: number) => cheapest(D.switches.filter((s: I) => (s.ports as number) >= need + 1)) ?? cheapest(D.switches);
+          const costOf = (r: I) => r.p + (ip && (r.poe as number) < total ? (swFor(total - (r.poe as number))?.p ?? 0) : 0);
+          const rec = [...recs].sort((a: I, c: I) => costOf(a) - costOf(c) || (a.ch as number) - (c.ch as number))[0];
+          if (!rec) notes.push(`Aucun enregistreur ${recBrand} pour ${total} caméras dans le catalogue : contactez-nous.`);
+          push('Enregistrement', rec, 1, ip ? (rec && (rec.poe as number) >= total ? 'Les caméras se branchent directement dessus (PoE intégré)' : 'Enregistreur pour caméras IP') : 'Enregistreur pour caméras analogiques');
+          if (ip && rec && (rec.poe as number) < total) {
+            const need = total - (rec.poe as number);
+            push('Enregistrement', swFor(need), 1, 'Switch PoE : alimente les caméras par le câble réseau');
+          }
+          const to = +radio('stockage');
+          const hdd = cheapest(D.hdds.filter((h: I) => h.to === to)) ?? cheapest(D.hdds.filter((h: I) => (h.to as number) >= to));
+          push('Enregistrement', hdd, 1, 'Disque dur : garde les vidéos');
+          // Bobine la moins chère d'au moins 100 m (Cat5e / Cat6 standard, pas les câbles pro Cat6A)
+          const bob = (l: I[]) => cheapest(l.filter((c) => (c.len as number) >= 100 && !c.pro)) ?? cheapest(l.filter((c) => (c.len as number) >= 100)) ?? l[0];
+          if (ip) push('Câblage', bob(D.cables.rj45), Math.max(1, Math.ceil(total / 6)), 'Câble réseau pour relier les caméras');
+          else { push('Câblage', bob(D.cables.coax), Math.max(1, Math.ceil(total / 6)), 'Câble coaxial'); push('Câblage', D.cables.bnc[0], 1, 'Connecteurs BNC'); }
+        }
+        if (techno === 'Wi-Fi') notes.push('Caméras Wi-Fi : elles enregistrent sur carte microSD ou dans le cloud, sans enregistreur.');
+      }
+    }
+
+    if (b.includes('alarme')) {
+      const br = radio('marqueAlarme');
+      const A = (t: string) => (D.alarm[t] as I[]).filter((x) => x.b === br);
+      const kit = cheapest(A('Kits alarme'));
+      const centrale = kit ?? cheapest(A('Centrales').filter((x) => x.wl)) ?? cheapest(A('Centrales'));
+      push('Alarme', centrale, 1, kit ? 'Kit : centrale et premiers détecteurs inclus' : 'Centrale : le cerveau de l’alarme');
+      push('Alarme', cheapest(A('Détecteurs de mouvement').filter((x) => !x.ext)), int('pieces'), 'Un par pièce à surveiller');
+      push('Alarme', cheapest(A('Détecteurs d’ouverture')), int('acces'), 'Un par porte ou fenêtre');
+      if (checked('sireneExt')) push('Alarme', cheapest(A('Sirènes').filter((x) => x.ext)) ?? cheapest(A('Sirènes')), 1, 'Sirène extérieure dissuasive');
+      if (checked('clavier')) push('Alarme', cheapest(A('Claviers et badges').filter((x) => /^clavier/i.test(x.t))) ?? cheapest(A('Claviers et badges').filter((x) => /clavier|keypad/i.test(x.t) && !/badge|pass|tag|carte/i.test(x.t))), 1, 'Clavier à l’entrée');
+      push('Alarme', cheapest(A('Télécommandes et boutons').filter((x) => /telecommande|t[ée]l[ée]commande|spacecontrol|keyfob|remote/i.test(x.t))), int('telecommandes'), 'Armer / désarmer à distance');
+      if (kit) notes.push('Le kit contient déjà quelques détecteurs : vous pouvez réduire les quantités ci-dessous.');
+    }
+
+    if (b.includes('interphone')) {
+      const t = radio('interTechno');
+      const l = (D.inter as I[]).filter((x) => x.techno === t);
+      const kit = cheapest(l.filter((x) => x.kit));
+      if (kit) push('Interphone', kit, 1, 'Kit complet : platine de rue + écran');
+      else {
+        push('Interphone', cheapest(l.filter((x) => /Platines/.test(x.type as string))), 1, 'Platine de rue (côté portail)');
+        push('Interphone', cheapest(l.filter((x) => /Moniteurs/.test(x.type as string))), 1, 'Écran intérieur');
+      }
+      const extra = int('ecrans') - 1;
+      const brand = (kit ?? lines.at(-1)?.item)?.b;
+      push('Interphone', cheapest(l.filter((x) => /Moniteurs/.test(x.type as string) && (!brand || x.b === brand))), extra, 'Écran intérieur supplémentaire');
+    }
+
+    if (b.includes('acces')) {
+      const p = int('portes') || 1;
+      const A = (t: string) => D.access[t] as I[];
+      push('Contrôle d’accès', cheapest(A('Lecteurs et claviers').filter((x) => x.b !== 'Ajax' && !/badge d|carte d/i.test(x.t))) ?? cheapest(A('Lecteurs et claviers')), p, 'Lecteur de badge / clavier à code (autonome)');
+      push('Contrôle d’accès', cheapest(A(radio('verrou'))), p, radio('verrou') === 'Ventouses' ? 'Ventouse : verrouille la porte' : 'Gâche électrique : verrouille la porte');
+      push('Contrôle d’accès', cheapest(A('Boutons poussoirs')), p, 'Bouton de sortie côté intérieur');
+      push('Contrôle d’accès', cheapest(A('Alimentations')) ?? cheapest(D.accAlim), p, 'Alimentation 12 V');
+      if (p > 1) push('Contrôle d’accès', cheapest(A('Centrales et contrôleurs')), 1, 'Centrale : gère plusieurs portes et les badges');
+    }
+    warn.hidden = !notes.length; warn.textContent = notes.join(' ');
+    render();
+  }
+
+  function render() {
+    const sections = [...new Set(lines.map((l) => l.section))];
+    out.innerHTML = sections.length ? sections.map((s) => `<h3>${s}</h3><ul class="lines">${lines.map((l, i) => l.section !== s ? '' : `
+      <li class="line">
+        <a class="thumb" href="${l.item.u}" target="_blank" rel="noopener">${l.item.i ? `<img src="${esc(l.item.i)}" alt="">` : '<img class="ph" src="/symbole.png" alt="">'}</a>
+        <div class="txt"><a href="${l.item.u}" target="_blank" rel="noopener">${esc(l.item.t)}</a><small>${esc(l.why)} · ${fmt(l.item.p)} l’unité</small></div>
+        <input class="input qty" type="number" min="0" max="99" value="${l.qty}" data-i="${i}" aria-label="Quantité">
+        <strong>${fmt(l.item.p * l.qty)}</strong>
+      </li>`).join('')}</ul>`).join('') : '<p class="empty-note">Choisissez au moins un besoin à gauche.</p>';
+    document.querySelector('[data-total]')!.textContent = fmt(lines.reduce((s, l) => s + l.item.p * l.qty, 0));
+    document.querySelector<HTMLButtonElement>('[data-addall]')!.disabled = !lines.some((l) => l.qty > 0);
+  }
+
+  form.addEventListener('input', compute);
+  out.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.dataset.i) { lines[+t.dataset.i].qty = Math.max(0, parseInt(t.value, 10) || 0); render(); }
+  });
+  document.querySelector('[data-addall]')!.addEventListener('click', () => {
+    let n = 0;
+    for (const l of lines) if (l.qty > 0) { add({ ref: l.item.ref, name: l.item.t, price: l.item.p, url: l.item.u, image: l.item.i, max: null }, l.qty); n += l.qty; }
+    toast(`${n} article${n > 1 ? 's' : ''} ajouté${n > 1 ? 's' : ''} au panier`);
+    setTimeout(() => (location.href = '/panier'), 900);
+  });
+  compute();
+</script>
+
+<style>
+  .wizard { display: grid; grid-template-columns: 1fr 440px; gap: 28px; align-items: start; padding-bottom: 100px; color: var(--ink); }
+  .steps { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .step { background: var(--white); border: 0; border-radius: var(--r-card); padding: 24px; margin: 0; min-width: 0; }
+  .step[hidden] { display: none; }
+  .step legend { font-size: 19px; font-weight: 700; padding: 0; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; float: left; width: 100%; }
+  .step legend + * { clear: both; }
+  .n { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--white); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .q { font-size: 15px; font-weight: 600; margin: 18px 0 10px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ch { cursor: pointer; }
+  .ch input { position: absolute; opacity: 0; pointer-events: none; }
+  .ch span { display: flex; flex-direction: column; gap: 2px; border: 1.5px solid #d2d2d7; border-radius: 14px; padding: 11px 16px; font-size: 15px; font-weight: 500; }
+  .ch small { font-size: 12px; font-weight: 400; color: var(--text-2-light); }
+  .ch:hover span { border-color: var(--ink); }
+  .ch input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #fafafa; }
+  .ch input:focus-visible + span { outline: 2px solid var(--blue-text); outline-offset: 2px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text-2-light); }
+  .field .input { width: 110px; }
+  .result { background: var(--white); border-radius: var(--r-card); padding: 24px; position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .result h2 { font-size: 21px; }
+  .result :global(h3) { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2-light); margin: 12px 0 4px; }
+  .result :global(.lines) { list-style: none; margin: 0; padding: 0; }
+  .result :global(.line) { display: grid; grid-template-columns: 52px 1fr 60px 84px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-light-2); }
+  .result :global(.thumb) { width: 52px; height: 52px; border-radius: 10px; background: var(--gray-light); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .result :global(.thumb img) { width: 100%; height: 100%; object-fit: contain; }
+  .result :global(.thumb .ph) { width: 40%; height: auto; opacity: .35; }
+  .result :global(.txt a) { font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; display: block; line-height: 1.3; }
+  .result :global(.txt small) { font-size: 12px; color: var(--text-2-light); }
+  .result :global(.qty) { width: 60px; padding: 8px; text-align: center; }
+  .result :global(strong) { text-align: right; font-size: 14px; }
+  .total { display: flex; justify-content: space-between; font-size: 19px; font-weight: 700; padding-top: 10px; }
+  .note { font-size: 13px; color: var(--text-2-light); }
+  .note a { color: var(--blue-text); }
+  .result :global(.empty-note) { color: var(--text-2-light); font-size: 15px; }
+  [data-warn] { background: #fff4d6; color: #5c4300; border-radius: 10px; padding: 10px 12px; }
+  @media (max-width: 960px) { .wizard { grid-template-columns: 1fr; } .result { position: static; max-height: none; } }
+</style>

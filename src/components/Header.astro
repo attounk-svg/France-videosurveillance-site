@@ -16,6 +16,8 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'c
       {menu.map((c) => (
         <a href={`/categorie/${c.slug}`} class:list={{ on: active === c.slug }} aria-current={active === c.slug ? 'page' : undefined}>{c.name}</a>
       ))}
+      <a href="/marques" class:list={{ on: active === 'marques' }}>Marques</a>
+      <a href="/projet" class="projet" class:list={{ on: active === 'projet' }}>Projet sur mesure</a>
     </nav>
     <div class="actions">
       <a href="/recherche" class="icon-link" aria-label="Rechercher un produit"><Icon name="search" size={18} /></a>
@@ -36,6 +38,8 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'c
       {CATEGORIES.map((c) => (
         <li><a href={`/categorie/${c.slug}`} aria-current={active === c.slug ? 'page' : undefined}>{c.name}</a></li>
       ))}
+      <li><a href="/marques">Marques</a></li>
+      <li><a href="/projet" class="menu-alt">Projet sur mesure</a></li>
       <li><a href="/recherche" class="menu-alt">Rechercher un produit</a></li>
     </ul>
   </nav>
@@ -59,7 +63,7 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'c
     };
     btn.addEventListener('click', () => set(menu.hidden));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
-    matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) set(false); });
+    matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matches) set(false); });
   }
 </script>
 
@@ -72,7 +76,8 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'c
     border-bottom: 1px solid var(--line-dark);
   }
   .bar { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .links { display: flex; gap: 24px; font-size: 13px; }
+  .links { display: flex; gap: 20px; font-size: 13px; }
+  .links .projet { color: var(--blue); }
   .links a { color: var(--nav-link); text-decoration: none; transition: color .2s ease; white-space: nowrap; }
   .links a:hover, .links a.on { color: var(--white); }
   .actions { display: flex; align-items: center; gap: 8px; }
@@ -88,7 +93,7 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'c
   .cart-count[hidden] { display: none; }
   .burger, .menu-mobile { display: none; }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1180px) {
     .links { display: none; }
     .burger {
       display: inline-flex; align-items: center; justify-content: center;

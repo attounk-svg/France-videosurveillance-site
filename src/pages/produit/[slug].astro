@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import ProductMedia from '../../components/ProductMedia.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import InstallBanner from '../../components/InstallBanner.astro';
-import { GROUPS, type Group, type Product, type OptionKey, OPTION_LABELS, groupUrl, groupsByCategory, fmtPrice, fmtHT, discount, IS_DEMO } from '../../lib/catalog';
+import { GROUPS, type Group, type Product, type OptionKey, OPTION_LABELS, groupUrl, groupsByCategory, fmtPrice, fmtHT, discount, IS_DEMO, compatibleAccessories, installComplements } from '../../lib/catalog';
 import { categoryName, SHIPPING, SITE_URL, SITE_NAME } from '../../data/site';
 import { specsOf, glossaryOf, compareVersions } from '../../lib/specs';
 
@@ -18,6 +18,8 @@ const multi = g.variants.length > 1;
 const off = discount(p);
 const image = p.image ?? g.variants.find((x) => x.image)?.image;
 const related = groupsByCategory(g.category).filter((x) => x.key !== g.key && x.main.image).slice(0, 4);
+const accessories = compatibleAccessories(g);
+const complements = installComplements(g);
 
 const stockOf = (x: Product) => x.stock === 0 ? ['Épuisé', 'out'] : x.stock == null ? ['Disponible sur commande', 'low'] : x.stock <= 5 ? [`Plus que ${x.stock} en stock`, 'low'] : ['En stock', 'ok'];
 const [stockLabel, stockClass] = stockOf(p);
@@ -139,6 +141,26 @@ const jsonLd = {
         <section class="block glossary">
           <h2 class="h2 small">En clair.</h2>
           <dl>{glossary.map((x) => <div><dt>{x.term}</dt><dd>{x.plain}</dd></div>)}</dl>
+        </section>
+      )}
+
+      {accessories.length > 0 && (
+        <section class="block">
+          <h2 class="h2 small">Accessoires compatibles.</h2>
+          <p class="lead-note">Pour fixer et protéger cette caméra. Le <strong>boîtier de dérivation</strong> se pose sous la caméra : il cache les branchements et les protège de la pluie. Les <strong>supports</strong> permettent de la fixer au mur, au plafond, sur un poteau ou dans un angle.</p>
+          <div class="products">{accessories.map((x) => <ProductCard group={x} />)}</div>
+        </section>
+      )}
+      {complements.length > 0 && (
+        <section class="block">
+          <h2 class="h2 small">Pour compléter l’installation.</h2>
+          <p class="lead-note">Une caméra {complements[0].label.includes('analogique') ? 'analogique se branche en câble coaxial sur un enregistreur XVR' : 'IP se branche en câble réseau sur un enregistreur NVR (ou un switch PoE)'}, qui garde les vidéos sur son disque dur et les envoie sur votre téléphone.</p>
+          {complements.map((c) => (
+            <div class="comp">
+              <h3>{c.label}</h3>
+              <div class="products">{c.groups.map((x) => <ProductCard group={x} />)}</div>
+            </div>
+          ))}
         </section>
       )}
 
@@ -288,6 +310,9 @@ const jsonLd = {
   .specs th, .specs td { text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--gray-light-2); vertical-align: top; }
   .specs th { width: 42%; color: var(--text-2-light); font-weight: 500; }
   .block { padding-top: 72px; }
+  .lead-note { font-size: 16px; color: #424245; max-width: 80ch; margin: -12px 0 24px; }
+  .comp + .comp { margin-top: 28px; }
+  .comp h3 { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
   .block:last-child { padding-bottom: 100px; }
   .h2.small { font-size: clamp(26px, 4vw, 34px); color: var(--ink); margin-bottom: 28px; }
   @media (max-width: 520px) { .keyspecs :global(li) { grid-template-columns: 1fr; } .keyspecs :global(.p) { grid-column: 1; } }

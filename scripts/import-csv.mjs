@@ -110,7 +110,8 @@ for (const r of rows) {
   const brand = brandName(col(r, 'marque'));
   const model = col(r, 'modele');
   const description = col(r, 'description') || col(r, 'descriptionSecours');
-  const category = (sel?.categorie || '').trim() || classify(`${description} ${model}`);
+  let category = (sel?.categorie || '').trim() || classify(`${description} ${model}`);
+  if (category === 'cameras' && cfg.camerasMarques && !cfg.camerasMarques.includes(brand)) category = 'accessoires';
   const buy = num(col(r, 'prixAchatHT'));
   const publicHT = num(col(r, 'prixPublicHT'));
   const coef = cfg.coefficientsParMarque?.[brand] ?? cfg.coefficient;

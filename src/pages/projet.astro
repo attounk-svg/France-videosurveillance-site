@@ -74,7 +74,7 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
             {['Peu importe', 'Hikvision', 'Dahua', 'Ajax'].map((v, i) => <label class="ch"><input type="radio" name="marqueVideo" value={v} checked={i === 0} /><span>{v}</span></label>)}
           </div>
           <p class="q">Switch PoE en plus ?</p>
-          <p class="help">PoE : le câble réseau apporte aussi le courant aux caméras, pas besoin de prise électrique à côté. Nous choisissons un enregistreur avec PoE intégré : le switch n’est utile que pour brancher des caméras loin de l’enregistreur.</p>
+          <p class="help">PoE : le câble réseau apporte aussi le courant aux caméras, pas besoin de prise électrique à côté. Nous choisissons un enregistreur avec PoE intégré : le switch n’est utile que pour brancher des caméras loin de l’enregistreur. <a href="/poe" target="_blank">Le PoE expliqué →</a></p>
           <div class="choices">
             <label class="ch"><input type="radio" name="switch" value="non" checked /><span>Non<small>L’enregistreur suffit</small></span></label>
             <label class="ch"><input type="radio" name="switch" value="oui" /><span>Oui<small>Des caméras sont loin de l’enregistreur</small></span></label>

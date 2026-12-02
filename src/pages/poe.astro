@@ -1,0 +1,42 @@
+---
+import Legal from '../layouts/Legal.astro';
+---
+<Legal title="Le PoE expliqué simplement" description="PoE (Power over Ethernet) : un seul câble réseau pour alimenter une caméra IP et transmettre l'image. Enregistreur PoE, switch PoE, injecteur : comment choisir.">
+  <p><strong>PoE</strong> veut dire <em>Power over Ethernet</em>, « le courant par le câble réseau ». Avec le PoE, <strong>un seul câble réseau (RJ45)</strong> apporte à la fois l’électricité et l’image : pas besoin de prise électrique à côté de chaque caméra.</p>
+
+  <h2>Pourquoi c’est pratique</h2>
+  <ul>
+    <li><strong>Un seul câble par caméra</strong> : moins de travaux, une installation plus propre.</li>
+    <li><strong>Pas de prise près de la caméra</strong> : idéal en façade, sous un toit ou au plafond.</li>
+    <li><strong>Tout est alimenté depuis un seul endroit</strong> (l’enregistreur ou le switch) : plus simple à protéger, par exemple avec un onduleur.</li>
+  </ul>
+
+  <h2>Trois façons d’avoir du PoE</h2>
+  <ul>
+    <li><strong>Enregistreur avec PoE intégré</strong> : les caméras se branchent directement derrière l’enregistreur. C’est la solution la plus simple pour une maison ou un commerce. Vérifiez qu’il a autant de prises PoE que de caméras.</li>
+    <li><strong>Switch PoE</strong> : un boîtier qui ajoute des prises PoE. Utile si l’enregistreur n’a pas de PoE (indiqué « non PoE » sur le site) ou pas assez de prises.</li>
+    <li><strong>Injecteur PoE</strong> : pour alimenter une seule caméra, quand on n’a ni enregistreur ni switch PoE.</li>
+  </ul>
+
+  <h2>« Non PoE », ça veut dire quoi ?</h2>
+  <p>Un enregistreur ou un switch <strong>non PoE</strong> transmet l’image mais n’alimente pas les caméras. Il faut alors ajouter un switch PoE, ou une alimentation séparée pour chaque caméra.</p>
+
+  <h2>Ce qu’il faut vérifier</h2>
+  <ul>
+    <li><strong>Le nombre de prises PoE</strong> : au moins une par caméra.</li>
+    <li><strong>La puissance PoE totale</strong> (en watts, indiquée sur la fiche quand le fabricant la donne) : elle est partagée entre les caméras. Les caméras avec projecteur ou vision de nuit couleur consomment un peu plus.</li>
+    <li><strong>La longueur du câble</strong> : la norme réseau Ethernet prévoit jusqu’à 100 mètres par câble entre la caméra et l’enregistreur ou le switch.</li>
+    <li><strong>Le câble</strong> : un câble réseau Cat5e ou Cat6 en cuivre.</li>
+  </ul>
+
+  <h2>Et les autres caméras ?</h2>
+  <p>Les caméras <strong>analogiques HD</strong> utilisent un câble coaxial et une alimentation à part. Les caméras <strong>Wi-Fi</strong> et <strong>4G</strong> n’ont pas de câble réseau : elles se branchent sur une prise électrique (ou fonctionnent sur batterie).</p>
+
+  <h2>Pour aller plus loin</h2>
+  <ul>
+    <li><a href="/categorie/enregistreurs">Enregistreurs</a> (avec ou sans PoE intégré)</li>
+    <li><a href="/categorie/reseau">Switchs PoE et réseau</a></li>
+    <li><a href="/categorie/cablage">Câbles réseau</a></li>
+    <li><a href="/projet">Projet sur mesure</a> : répondez à quelques questions, nous composons la liste du matériel, PoE compris.</li>
+  </ul>
+</Legal>

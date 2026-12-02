@@ -53,7 +53,9 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
 - Enregistreurs : titre = voies + « avec PoE intégré » / « (non PoE) » (switchs aussi) + différences lues dans la référence
   (IA WizSense / recherche IA AcuSeek, nombre de disques durs, SSD inclus). Versions PoE et non PoE = fiches séparées
   (`variantes.mjs`). Doublons : `exclureRefs` dans import-config.json (avec la raison) ; Dahua « HS » retiré quand la version
-  normale existe (règle de Kellian). Ajax rouge (Type4 Hub 4G Red, ReX Red…) = catégorie Incendie.
+  normale existe (règle de Kellian). Disque dur : « pour N disques durs (non inclus) » dans le titre, encadré « Disque dur non
+  inclus » sur la fiche + disques 2 / 4 / 8 To proposés (`needsHdd`, `installComplements`). Page `/poe` (PoE expliqué) : lien
+  sur toute fiche qui parle de PoE (`mentionsPoe`) et dans le projet sur mesure. Ajax rouge (Type4 Hub 4G Red, ReX Red…) = catégorie Incendie.
 - Pages marques : `/marques`, `/marque/<slug>`. Catégorie Incendie à part (détecteurs de fumée, Type4 Fire, EN 54…).
   Ajax = alarme, incendie et vidéo uniquement, jamais en contrôle d'accès (`categoriesParMarque`).
 - Projet sur mesure (consignes de Kellian) : gamme « Confort » par défaut = caméras 2 series (Dahua IPC-H…W2xxx hors Lite,

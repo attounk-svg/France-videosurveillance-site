@@ -286,7 +286,7 @@ export function titleOf(g: Group): string | undefined {
       // Hikvision : K1 / I2 / M4… = nombre de disques durs ; SSD inclus si indiqué dans le modèle
       const hdd = g.brand === 'Dahua' ? m.match(/NVR\d(\d)\d{2}/)?.[1] : g.brand === 'Hikvision' ? m.match(/-(?:K|I|M|Q)(\d)\b/)?.[1] : undefined;
       const ssd = m.match(/SSD ?(\d+) ?T/i)?.[1];
-      const plus = [/wizsense/.test(t) ? 'IA WizSense' : '', /acuseek/.test(t) ? 'recherche IA AcuSeek' : '', ssd ? `SSD ${ssd} To inclus` : hdd ? `${hdd} disque${+hdd > 1 ? 's durs' : ' dur'}` : ''].filter(Boolean).join(', ');
+      const plus = [/wizsense/.test(t) ? 'IA WizSense' : '', /acuseek/.test(t) ? 'recherche IA AcuSeek' : '', ssd ? `SSD ${ssd} To inclus` : hdd ? `pour ${hdd} disque${+hdd > 1 ? 's durs' : ' dur'} (non inclus)` : 'disque dur non inclus'].filter(Boolean).join(', ');
       return `Enregistreur ${g.brand} ${voies} caméras IP${poe ? ' avec PoE intégré' : ' (non PoE)'}${plus ? ` – ${plus}` : ''}`;
     }
     if (f.forme === 'XVR / DVR (analogique)') return `Enregistreur ${g.brand} ${voies} caméras analogiques HD`;
@@ -407,7 +407,29 @@ export function compatibleAccessories(g: Group, limit = 8): Group[] {
 const uniqByTitle = (list: Group[]) => { const seen = new Set<string>(); return list.filter((g) => { const k = n(g.title); if (seen.has(k)) return false; seen.add(k); return true; }); };
 
 /** Ce qu'il faut en plus pour faire fonctionner la caméra : enregistreur, switch, câble, disque. */
+/** Enregistreur vendu avec son disque dur / SSD (rare : la plupart sont livrés sans). */
+export function hddIncluded(g: Group): boolean {
+  return /ssd ?\d|disque dur (inclus|installe|integre|fourni)|hdd (inclus|included|installed|integre)|avec disque dur|with hdd/.test(n(`${g.main.model ?? ''} ${g.main.description ?? ''}`));
+}
+/** Le disque dur est-il à acheter à part ? (enregistreurs NVR / XVR) */
+export function needsHdd(g: Group): boolean {
+  return g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '') && !hddIncluded(g);
+}
+/** Le produit parle de PoE (nom, référence, description, type) : lien vers la page d'explication. */
+export function mentionsPoe(g: Group): boolean {
+  return g.variants.some((v) => /\bpoe\b|\d{1,2}pac\b/.test(n(`${v.name} ${v.model ?? ''} ${v.description ?? ''}`))) || /\bPoE\b/.test(g.title);
+}
+
 export function installComplements(g: Group): { label: string; groups: Group[] }[] {
+  if (needsHdd(g)) {
+    // Disques durs vidéosurveillance : le moins cher par capacité (2, 4, 8 To de préférence)
+    const hdds = GROUPS.filter((x) => facetsOf(x).forme === 'Disque dur').sort((a, b) => a.minPrice - b.minPrice);
+    const byCap = new Map<number, Group>();
+    for (const h of hdds) { const c = parseFloat(specsOf(h.main).find((x) => x.key === 'capacite')?.value ?? '') || 0; if (c && !byCap.has(c)) byCap.set(c, h); }
+    const pick = [2, 4, 8].map((c) => byCap.get(c)).filter(Boolean) as Group[];
+    const list = pick.length ? pick : hdds.slice(0, 3);
+    return list.length ? [{ label: 'Disque dur (non inclus avec l’enregistreur)', groups: list }] : [];
+  }
   if (g.category !== 'cameras') return [];
   const f = facetsOf(g);
   const analog = f.techno === 'Analogique HD';

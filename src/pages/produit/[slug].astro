@@ -7,6 +7,7 @@ import InstallBanner from '../../components/InstallBanner.astro';
 import { facetsOf, GROUPS, type Group, type Product, type OptionKey, OPTION_LABELS, groupUrl, groupsByCategory, fmtPrice, fmtHT, discount, IS_DEMO, compatibleAccessories, installComplements } from '../../lib/catalog';
 import { categoryName, SHIPPING, SITE_URL, SITE_NAME } from '../../data/site';
 import { specsOf, glossaryOf, compareVersions } from '../../lib/specs';
+import { needsHdd, mentionsPoe } from '../../lib/catalog';
 
 export function getStaticPaths() {
   return GROUPS.map((g) => ({ params: { slug: g.slug }, props: { g } }));
@@ -89,6 +90,13 @@ const jsonLd = {
             </ul>
           )}
 
+          {(needsHdd(g) || mentionsPoe(g)) && (
+            <div class="pnotes">
+              {needsHdd(g) && <p class="pnote"><b>Disque dur non inclus.</b> L’enregistreur est livré sans disque : ajoutez-en un pour garder les vidéos. <a href="#completer">Voir les disques durs</a></p>}
+              {mentionsPoe(g) && <p class="pnote"><a href="/poe"><b>PoE</b> : qu’est-ce que c’est ? Un seul câble pour le courant et l’image →</a></p>}
+            </div>
+          )}
+
           {multi && g.options.map((k) => (
             <fieldset class="opt" data-opt={k}>
               <legend>{OPTION_LABELS[k]} : <b data-current={k}>{p.variant?.[k] ?? ''}</b></legend>
@@ -160,9 +168,9 @@ const jsonLd = {
         </section>
       )}
       {complements.length > 0 && (
-        <section class="block">
+        <section class="block" id="completer">
           <h2 class="h2 small">Pour compléter l’installation.</h2>
-          <p class="lead-note">Une caméra {complements[0].label.includes('analogique') ? 'analogique se branche en câble coaxial sur un enregistreur XVR' : 'IP se branche en câble réseau sur un enregistreur NVR (ou un switch PoE)'}, qui garde les vidéos sur son disque dur et les envoie sur votre téléphone.</p>
+          {g.category === 'enregistreurs' ? <p class="lead-note">La plupart des enregistreurs sont vendus sans disque dur. Plus le disque est grand, plus vous gardez de jours de vidéo.</p> : <p class="lead-note">Une caméra {complements[0].label.includes('analogique') ? 'analogique se branche en câble coaxial sur un enregistreur XVR' : 'IP se branche en câble réseau sur un enregistreur NVR (ou un switch PoE)'}, qui garde les vidéos sur son disque dur et les envoie sur votre téléphone.</p>}
           {complements.map((c) => (
             <div class="comp">
               <h3>{c.label}</h3>
@@ -261,6 +269,9 @@ const jsonLd = {
   .media { position: relative; background: var(--white); border-radius: var(--r-card-lg); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 8%; position: sticky; top: 80px; }
   .media [data-media] { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   .media :global(.pimg) { width: 100%; height: 100%; object-fit: contain; }
+  .pnotes { display: grid; gap: 8px; margin: 0 0 18px; }
+  .pnote { margin: 0; padding: 12px 16px; background: var(--white); border-radius: 14px; font-size: 14px; color: var(--ink); line-height: 1.45; }
+  .pnote a { color: var(--blue-text); }
   .photo-note { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 13px; color: var(--text-2-light); padding: 0 16px; }
   .info { display: flex; flex-direction: column; gap: 12px; color: var(--ink); min-width: 0; }
   .info h1 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.12; font-weight: 700; }

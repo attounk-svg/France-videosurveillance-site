@@ -20,7 +20,7 @@ export function card(p: Item): string {
     <div class="pcard-media">${off ? `<span class="badge-promo">-${off} %</span>` : ''}
       ${p.image ? `<img class="pimg" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="noimg"><img src="/symbole.png" alt=""></div>`}</div>
     <div class="pcard-body">
-      <span class="pcard-brand">${esc(p.brand || p.cat || '')}${p.model && !p.opts ? `<span class="pcard-ref"> · ${esc(p.model)}</span>` : ''}</span>
+      <span class="pcard-brand">${esc(p.brand || p.cat || '')}${p.model ? `<span class="pcard-ref"> · ${esc(p.model)}</span>` : ''}</span>
       <h3><a href="${p.url}">${esc(p.name)}</a></h3>
       ${p.serie ? `<span class="pcard-serie${p.gamme === 'Pro Series' ? ' pro' : ''}">${esc(p.gamme ?? '')} · ${esc(p.serie)}</span>` : ''}
       ${p.opts ? `<span class="pcard-opts">${esc(p.opts)}</span>` : ''}

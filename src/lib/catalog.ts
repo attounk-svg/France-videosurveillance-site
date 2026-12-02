@@ -125,7 +125,7 @@ export const toItem = (g: Group) => {
   const p = g.main;
   const multi = g.variants.length > 1;
   return {
-    ref: p.ref, name: g.title, brand: g.brand, model: p.model, price: g.minPrice, oldPrice: p.oldPrice,
+    ref: p.ref, name: g.title, brand: g.brand, model: multi ? (() => { const ms = g.variants.map((v) => v.model ?? ''); let pre = ms[0]; for (const m of ms) while (!m.startsWith(pre)) pre = pre.slice(0, -1); return pre.replace(/[-(/\s]+$/, '') || p.model; })() : p.model, price: g.minPrice, oldPrice: p.oldPrice,
     short: p.short && p.short !== p.name ? p.short.slice(0, 110) : undefined,
     image: p.image ?? g.variants.find((x) => x.image)?.image, url: groupUrl(g), stock: p.stock ?? null,
     ...(multi && { from: g.variants.some((x) => x.price !== g.minPrice), opts: optionSummary(g), models: g.variants.map((x) => x.model).join(' ') }),

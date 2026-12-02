@@ -59,7 +59,9 @@ export function variantInfo(brand, model, name) {
     const r = m.replace(/^DHI-/i, 'DH-').match(/^(DH-[A-Z]+-[0-9A-Z]+?)(?:-(.+))?$/i);
     if (r) { base = r[1]; version = r[2]?.replace(/-?S\d$/i, '').replace(/^-|-$/g, '') || undefined; }
   }
-  return { group: `${brand}|${norm(base).replace(/[^a-z0-9]+/g, '')}`, couleur, objectif, version };
+  // Objectif fixe et zoom motorisé / varifocal : deux fiches distinctes (prix et usage très différents)
+  const zoom = /–|\+|-z[a-z]*s?\b|-z-|zoom|motoris|varifocal|\bvf\b/i.test(`${objectif ?? ''} ${model}`) && !/^Double/.test(objectif ?? '');
+  return { group: `${brand}|${norm(base).replace(/[^a-z0-9]+/g, '')}${zoom ? '|zoom' : ''}`, couleur, objectif, version };
 }
 
 // --- Seconde passe : nettoyage des groupes ----------------------------------------------

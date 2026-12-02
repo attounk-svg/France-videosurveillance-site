@@ -9,6 +9,8 @@ const multi = g.variants.length > 1;
 const from = multi && g.variants.some((x) => x.price !== g.minPrice);
 const off = discount(p);
 const kb = keypadBadge(g);
+// Référence commune aux déclinaisons (ex. DH-IPC-HDW2441TP) : on coupe au premier écart
+const baseModel = (gr: Group) => { const ms = gr.variants.map((v) => v.model ?? ''); let pre = ms[0]; for (const m of ms) while (!m.startsWith(pre)) pre = pre.slice(0, -1); return (pre.replace(/[-(/\s]+$/, '') || ms[0]); };
 const sr = g.category === 'cameras' ? seriesOf(g) : undefined;
 const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, name: g.title };
 ---
@@ -18,7 +20,7 @@ const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, 
     <ProductMedia product={shown} />
   </div>
   <div class="pcard-body">
-    <span class="pcard-brand">{g.brand}{p.model && !multi && <span class="pcard-ref"> · {p.model}</span>}</span>
+    <span class="pcard-brand">{g.brand}{p.model && <span class="pcard-ref"> · {multi ? baseModel(g) : p.model}</span>}</span>
     <h3><a href={url}>{g.title}</a></h3>
     {sr && <span class:list={['pcard-serie', { pro: sr.gamme === 'Pro Series' }]}>{sr.gamme} · {sr.label}</span>}
     {multi && <span class="pcard-opts">{optionSummary(g)}</span>}

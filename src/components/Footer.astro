@@ -7,6 +7,7 @@ import Logo from './Logo.astro';
 const CATEGORIES = ALL.filter((c) => byCategory(c.slug).length > 0);
 const year = new Date().getFullYear();
 const infos = [
+  { label: 'Conseils', href: '/conseils' },
   { label: 'Livraison et retours', href: '/livraison-retours' },
   { label: 'Conditions générales de vente', href: '/cgv' },
   { label: 'Mentions légales', href: '/mentions-legales' },

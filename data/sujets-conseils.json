@@ -1,0 +1,33 @@
+{
+  "_note": "File d'attente des articles « Conseils ». La tâche programmée prend le premier sujet au statut « a-faire », écrit src/content/conseils/<slug>.md, puis passe le sujet à « publie » avec la date. On peut ajouter, retirer ou réordonner des sujets.",
+  "sujets": [
+    { "slug": "comment-choisir-sa-camera-de-surveillance", "titre": "Comment choisir sa caméra de surveillance", "rubrique": "Vidéosurveillance", "statut": "publie", "date": "2026-12-02" },
+    { "slug": "camera-ip-analogique-ou-wifi", "titre": "Caméra IP, analogique ou Wi-Fi : quelles différences ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "combien-de-megapixels-pour-une-camera", "titre": "2, 4 ou 8 mégapixels : quelle résolution choisir pour une caméra ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "quel-disque-dur-pour-enregistreur", "titre": "Quel disque dur pour un enregistreur de vidéosurveillance ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "videosurveillance-ce-que-dit-la-loi", "titre": "Vidéosurveillance chez soi ou dans un commerce : ce que dit la loi", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "choisir-une-alarme-sans-fil", "titre": "Comment choisir une alarme sans fil pour sa maison", "rubrique": "Alarme", "statut": "a-faire" },
+    { "slug": "ou-placer-detecteurs-alarme", "titre": "Où placer les détecteurs d'une alarme ?", "rubrique": "Alarme", "statut": "a-faire" },
+    { "slug": "installer-ses-cameras-soi-meme", "titre": "Installer ses caméras de surveillance soi-même : le matériel à prévoir", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "nvr-ou-dvr-quel-enregistreur", "titre": "NVR ou DVR : quel enregistreur choisir ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "vision-de-nuit-infrarouge-couleur", "titre": "Vision de nuit : infrarouge, couleur ou éclairage hybride ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "detection-intelligente-personnes-vehicules", "titre": "Détection des personnes et des véhicules : fini les fausses alertes", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "choisir-un-interphone-video", "titre": "Comment choisir un interphone vidéo (visiophone)", "rubrique": "Interphonie", "statut": "a-faire" },
+    { "slug": "interphone-2-fils-ou-ip", "titre": "Interphone 2 fils ou IP : lequel installer ?", "rubrique": "Interphonie", "statut": "a-faire" },
+    { "slug": "controle-acces-badge-code-empreinte", "titre": "Contrôle d'accès : badge, code ou empreinte ?", "rubrique": "Contrôle d'accès", "statut": "a-faire" },
+    { "slug": "ventouse-ou-gache-electrique", "titre": "Ventouse électromagnétique ou gâche électrique : que choisir ?", "rubrique": "Contrôle d'accès", "statut": "a-faire" },
+    { "slug": "detecteur-de-fumee-obligatoire", "titre": "Détecteur de fumée : obligations et bons emplacements", "rubrique": "Incendie", "statut": "a-faire" },
+    { "slug": "switch-poe-comment-choisir", "titre": "Switch PoE : comment le choisir pour ses caméras", "rubrique": "Réseau", "statut": "a-faire" },
+    { "slug": "quel-cable-reseau-pour-cameras", "titre": "Quel câble réseau pour des caméras IP : Cat5e, Cat6, intérieur ou extérieur ?", "rubrique": "Réseau", "statut": "a-faire" },
+    { "slug": "voir-ses-cameras-sur-son-telephone", "titre": "Voir ses caméras à distance sur son téléphone : comment ça marche ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "camera-4g-sans-internet", "titre": "Caméra 4G : surveiller un lieu sans Internet ni électricité fixe", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "videosurveillance-commerce", "titre": "Vidéosurveillance d'un commerce : le guide pratique", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "alarme-et-cameras-ensemble", "titre": "Alarme et caméras : pourquoi les associer ?", "rubrique": "Alarme", "statut": "a-faire" },
+    { "slug": "camera-ptz-a-quoi-ca-sert", "titre": "Caméra PTZ motorisée : à quoi ça sert et pour qui ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "indice-ip-ik-camera", "titre": "IP66, IP67, IK10 : comprendre les indices de protection", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "combien-de-jours-enregistrement", "titre": "Combien de jours d'enregistrement garder et comment les calculer ?", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "securiser-un-garage-ou-entrepot", "titre": "Sécuriser un garage, un local ou un entrepôt", "rubrique": "Vidéosurveillance", "statut": "a-faire" },
+    { "slug": "alarme-centrale-4g-ou-ethernet", "titre": "Centrale d'alarme : Ethernet, Wi-Fi ou 4G ?", "rubrique": "Alarme", "statut": "a-faire" },
+    { "slug": "entretien-systeme-videosurveillance", "titre": "Entretenir son système de vidéosurveillance : les bons gestes", "rubrique": "Vidéosurveillance", "statut": "a-faire" }
+  ]
+}

@@ -48,6 +48,7 @@ const shopActive = CATEGORIES.some((c) => c.slug === active);
       </div>
       <a href="/marques" class:list={{ on: active === 'marques' }}>Marques</a>
       <a href="/projet" class="projet" class:list={{ on: active === 'projet' }}>Projet sur mesure</a>
+      <a href="/conseils" class:list={{ on: active === 'conseils' }}>Conseils</a>
       <a href={CAMEPRO_URL} rel="noopener">Installation</a>
     </nav>
     <div class="actions">
@@ -74,6 +75,7 @@ const shopActive = CATEGORIES.some((c) => c.slug === active);
       ))}
       <li><a href="/marques">Marques</a></li>
       <li><a href="/projet" class="menu-alt">Projet sur mesure</a></li>
+      <li><a href="/conseils">Conseils</a></li>
       <li><a href={CAMEPRO_URL} rel="noopener">Installation par Camepro</a></li>
       <li><a href="/recherche" class="menu-alt">Rechercher un produit</a></li>
     </ul>

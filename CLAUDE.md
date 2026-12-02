@@ -87,6 +87,16 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   Les faits lus dans ces PDF sont dans fiches-officielles.json avec `source` = « Fiche technique <Marque> <fichier.pdf> » (pas de lien
   sur la fiche produit, le PDF n'étant pas public). En cas d'écart entre datasheet et description Smart SD sur un point important
   (alimentation, modèle), la fiche est laissée de côté ; jamais de garantie reprise des datasheets.
+- **Conseils (blog)** : `/conseils` (liste) et `/conseils/<slug>` ; un article = `src/content/conseils/<slug>.md` (schéma dans
+  `src/content.config.ts` : title, description ≈150 car., chapo, date, visuel = image de `src/assets/categories/`, rubrique,
+  `selection` = produits mis en avant choisis au build par `pick()` de `src/lib/conseils.ts` — le moins cher qui correspond aux
+  filtres `facetsOf` (ex. `{ forme: "Tourelle", techno: "IP", res: 4 }`), `faq` (balisage FAQPage)). Modèle validé par Kellian :
+  `comment-choisir-sa-camera-de-surveillance.md` (6 questions, tableau, encadrés « Bon à savoir », liens internes vers catégories,
+  /poe et /projet, résumé, FAQ). File d'attente des sujets : `data/sujets-conseils.json` (statut a-faire / publie).
+  **3 articles par semaine publiés automatiquement** (tâche programmée lun/mer/ven, publication directe, choix laissé à Claude) :
+  prendre le premier sujet « a-faire », écrire l'article (vouvoiement, simple, 1 000 à 1 500 mots, sans prix ni chiffres
+  inventés, sans recopier d'autres sites), vérifier que chaque `selection` trouve un produit, `npm run build`, passer le sujet à
+  « publie » avec la date, commit + push sur la branche de production. Quand la liste est vide, ajouter de nouveaux sujets utiles.
 - Clients non spécialistes : tout doit être expliqué simplement. `src/lib/specs.ts` lit les caractéristiques clés dans la
   description (`specsOf`, chaque ligne avec une phrase « en clair »), compare les versions d'une fiche (`compareVersions` →
   libellé des boutons + tableau « Quelle version choisir ? ») et explique les termes techniques (`GLOSSAIRE`, rubrique « En clair »).

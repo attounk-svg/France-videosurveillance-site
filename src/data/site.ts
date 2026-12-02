@@ -1,7 +1,7 @@
 // Réglages partagés par toute la boutique. Les valeurs marquées [À CONFIRMER] sont à valider par Kellian.
 
 /** Adresse définitive du site (logo : FRANCE VIDEOSURVEILLANCE.FR). */
-export const SITE_URL = 'https://francevideosurveillance.fr';
+export const SITE_URL = 'https://www.francevideosurveillance.fr';
 export const SITE_NAME = 'France Vidéosurveillance';
 
 /** false = boutique en préparation : bandeau d'avertissement et pages exclues de Google.

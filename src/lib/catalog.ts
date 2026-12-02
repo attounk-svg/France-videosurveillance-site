@@ -142,7 +142,7 @@ export interface Facets { res?: number; forme?: string; techno?: string; type?: 
 const TYPES: Record<string, [RegExp, string][]> = {
   alarmes: [
     [/^(?:[a-z0-9 ]{0,12})?(bracket|support|batterie|battery|back-?up|psu|alimentation|antenne|antenna|ext antenna|plaque|boitier|case|cadre|smartbracket|casing)\b|^(?:ajax )?(12-24v|12v|6v|220v)\b/, 'Accessoires d’alarme'],
-    [/^(?:ajax |airshield )?(carte|cartes|badge|badges|pass|tag|batch of|cles? de mifare|mifare card|desfire card|lot de \d+ (badges|cartes))\b|^(?:dahua )?(ic-sm|mw-desfire)|^ds-k7m/, 'Claviers et badges'], [/\bkit\b/, 'Kits alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b/, 'Centrales'],
+    [/^(?:ajax |airshield )?(carte|cartes|badge|badges|pass|tag|batch of|cles? de mifare|mifare card|desfire card|lot de \d+ (badges|cartes))\b|^(?:dahua )?(ic-sm|mw-desfire)|^ds-k7m/, 'Claviers et badges'], [/\bkit\b/, 'Kits alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b|^ax pro avec|^ds-pwa\d/, 'Centrales'],
     [/motioncam|camera irp|pir-?cam/, 'Détecteurs avec photo'], [/mouvement|motion|\bpir\b|\birp\b|infrarouge passif|double technologie|rideau|curtain|barriere/, 'Détecteurs de mouvement'],
     [/contact|ouverture|doorprotect|magnetique|magnet\b/, 'Détecteurs d’ouverture'],
     [/fumee|smoke|fireprotect|chaleur|incendie|\bco\b|monoxyde|fuite|leak|inondation|bris de (vitre|glace)|glassprotect|choc|vibration|shock|temperature/, 'Capteurs (fumée, eau, chocs…)'],
@@ -253,7 +253,7 @@ export function facetsOf(g: Group): Facets {
 // si le type n'est pas reconnu, on garde la désignation du fabricant.
 const FORME_TITRE: Record<string, string> = { Bullet: 'bullet', 'Dôme': 'dôme', Tourelle: 'tourelle', PTZ: 'motorisée PTZ', Fisheye: 'fisheye 360°', 'Intérieure': 'intérieure' };
 const ALARM_TYPES: [RegExp, string][] = [
-  [/\bkit\b/, 'Kit alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b/, 'Centrale d’alarme'], [/clavier|keypad/, 'Clavier d’alarme'],
+  [/\bkit\b/, 'Kit alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b|^ax pro avec|^ds-pwa\d/, 'Centrale d’alarme'], [/clavier|keypad/, 'Clavier d’alarme'],
   [/telecommande|spacecontrol|keyfob|porte-?cles|remote/, 'Télécommande'], [/sirene|siren/, 'Sirène'], [/fumee|smoke|fireprotect|chaleur/, 'Détecteur de fumée'],
   [/fuite|leak|inondation/, 'Détecteur de fuite d’eau'], [/bris de (vitre|glace)|glassprotect|glass break/, 'Détecteur de bris de vitre'],
   [/contact|ouverture|doorprotect|door contact|magnetique/, 'Détecteur d’ouverture'], [/motioncam/, 'Détecteur de mouvement avec photo'],
@@ -441,7 +441,7 @@ export function projectData() {
       color: /couleur|lumiere blanche|hybride/.test(n(`${s.nuit ?? ''} ${g.main.description ?? ''}`)) ? 1 : 0, ext: outdoor ? 1 : 0, ia: s.ia || /\bia\b|intelligence artificielle|alimentee par ia/.test(n(g.main.description ?? '')) ? 1 : 0, ik: s.ik ? 1 : 0, box };
   }).filter((c) => c.forme && c.forme !== 'PTZ' && c.forme !== 'Fisheye');
   const recs = GROUPS.filter((g) => g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '')).map((g) => {
-    const s = sp(g); const mp = (g.main.model ?? '').match(/[-/](\d{1,2})P\b/i);
+    const s = sp(g); const mp = (g.main.model ?? '').match(/[-/](\d{1,2})P\b/i) ?? (g.main.model ?? '').match(/\b[A-Z0-9]*?(\d{1,2})PAC\b/);
     const ch = facetsOf(g).res ?? 0;
     // Dahua : « -P » sans chiffre (NVR4104-P, NVR4104HS-P) = une prise PoE par caméra
     const allPoe = g.brand === 'Dahua' && /-P(-|$)/i.test(g.main.model ?? '');
@@ -454,11 +454,14 @@ export function projectData() {
     .map((g) => { const d = n(`${g.name} ${g.main.description ?? ''}`); const m = d.match(/(?:bobine|rouleau|touret|carton|box|longueur)[^.]{0,40}?(\d{2,4})\s?(?:m|metres?|meters?)\b/) ?? d.match(/\b(100|200|250|300|305|500)\s?(?:m|metres?|meters?)\b/); return { ...it(g), b: g.brand, len: m ? +m[1] : 0, pro: /cat ?6a|cat ?7|650 ?mhz/.test(d) ? 1 : 0 }; })
     .sort((a, b) => a.p - b.p);
   const byType = (cat: string, type: string, extra?: (g: Group) => boolean) => GROUPS.filter((g) => g.category === cat && facetsOf(g).type === type && (!extra || extra(g)))
-    .map((g) => { const d = n(`${g.name} ${g.main.description ?? ''} ${g.main.model ?? ''}`); return { ...it(g), b: g.brand,
+    .map((g) => { const d = n(`${g.name} ${g.main.description ?? ''} ${g.main.model ?? ''}`); return { ...(itW(g) ?? it(g)), b: g.brand,
       ext: /exterieur|outdoor|externe|street/.test(d) ? 1 : 0, wl: g.brand === 'Ajax' || /sans fil|wireless|jeweller|868|airshield/.test(d) ? 1 : 0,
       g4: /\b(4g|lte)\b/.test(d) ? 1 : 0, rfid: keypadBadge(g) === 'Compatible badge' ? 1 : 0,
       badge: /^(?:ajax )?(carte|cartes|badges?|pass|tag|batch of)\b|^badge/.test(n(g.title)) || /^(carte|badge|pass|tag|batch)/.test(n(g.main.model ?? '')) ? 1 : 0,
-      pro: /type4|superior|fire hub|incendie|hybrid/.test(d) ? 1 : 0, pack: +(d.match(/\((\d+) ?(?:pcs|pieces)\)|lot de (\d+)/)?.slice(1).find(Boolean) ?? 1) }; })
+      pro: /type4|superior|fire hub|incendie|hybrid/.test(d) ? 1 : 0,
+      // détecteur « mural » classique : ni plafond, ni rideau, ni caméra, ni bris de vitre
+      mural: /plafond|ceiling|360 ?°|rideau|curtain|camera|\bcam\b|brise? de vitre|glass/.test(d) ? 0 : 1,
+      carte: /\bpass\b|carte|card/.test(n(`${g.title} ${g.main.model ?? ''}`)) ? 1 : 0, pack: +(d.match(/\((\d+) ?(?:pcs|pieces)\)|lot de (\d+)/)?.slice(1).find(Boolean) ?? 1) }; })
     .sort((a, b) => a.p - b.p);
   const alarm = Object.fromEntries((['Kits alarme', 'Centrales', 'Détecteurs de mouvement', 'Détecteurs d’ouverture', 'Sirènes', 'Claviers et badges', 'Télécommandes et boutons'] as const).map((t) => [t, byType('alarmes', t)]));
   const inter = GROUPS.filter((g) => g.category === 'interphones').map((g) => ({ ...it(g), b: g.brand, techno: facetsOf(g).techno ?? '', kit: facetsOf(g).kit === 'Kit complet' ? 1 : 0, type: facetsOf(g).type ?? '' })).sort((a, b) => a.p - b.p);

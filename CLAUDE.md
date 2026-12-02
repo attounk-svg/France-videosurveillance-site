@@ -58,7 +58,12 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   boîtiers de dérivation au choix ; enregistreur avec PoE intégré en priorité, switch PoE en option (obligatoire seulement si
   l'enregistreur n'a pas assez de prises PoE) ; touret de câble de la même marque que les caméras ; alarme : centrale 4G par
   défaut, clavier avec ou sans lecteur de badge + badges (par lots) ; contrôle d'accès : centrale Dahua ou Hikvision, lecteur
-  (badge, code, empreinte, QR) de la même marque, ventouse ou gâche, bouton de sortie, alimentation 12 V Sewosy, câble SYT.
+  (badge, code, empreinte, QR) de la même marque, ventouse ou gâche (gâche Sewosy SER2M-203 de préférence), bouton de sortie,
+  alimentation 12 V Sewosy, câble SYT. Caméras : toujours la moins chère de la gamme ; enregistreur PoE au plus juste
+  (≤4 caméras → 4 voies, ≤8 → 8, ≤16 → 16…). Alarme : badges porte-clés blancs (Ajax Tag, pas les cartes Pass) ; détecteurs
+  de mouvement muraux (pas plafond / rideau / caméra) ; Hikvision 4G = centrale AX Pro DS-PWA96-M-WE. Interphone : choix de la
+  marque (Dahua / Hikvision), écran de la même marque que la platine. Versions blanches : jamais de photo noire
+  (`data/images-similaires.json` → photo d'un modèle similaire en blanc).
 - Fiche caméra : `compatibleAccessories()` (supports / boîtiers de même marque citant la série ou la forme de la caméra) et
   `installComplements()` (enregistreur, switch PoE, câble, disque).
 - « Projet sur mesure » : `/projet` (questionnaire → liste de vrais produits du catalogue, quantités modifiables, tout au panier) ;

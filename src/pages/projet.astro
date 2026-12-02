@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import { projectData } from '../lib/catalog';
 import { CAMEPRO_URL } from '../data/site';
 const data = projectData();
+// Marques qui ont un vrai interphone (kit ou platine), pas seulement une sonnette
+const interBrands = [...new Set(data.inter.filter((x) => x.techno && (x.kit || /Platines/.test(x.type))).map((x) => x.b))].sort();
 const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b))].sort();
 ---
 <Base title="Votre projet sur mesure | France Vidéosurveillance" description="Répondez à quelques questions : nous composons la liste complète du matériel (caméras, enregistreur, alarme, interphone, contrôle d'accès), prête à commander." active="projet">
@@ -118,6 +120,11 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
           <div class="choices">
             <label class="ch"><input type="radio" name="interTechno" value="IP" checked /><span>IP<small>Réponse depuis le téléphone</small></span></label>
             <label class="ch"><input type="radio" name="interTechno" value="Analogique (2 fils)" /><span>2 fils<small>Je remplace un ancien interphone</small></span></label>
+          </div>
+          <p class="q">Marque</p>
+          <div class="choices">
+            <label class="ch"><input type="radio" name="marqueInter" value="Peu importe" checked /><span>Peu importe<small>La moins chère</small></span></label>
+            {interBrands.map((v) => <label class="ch"><input type="radio" name="marqueInter" value={v} /><span>{v}</span></label>)}
           </div>
           <div class="grid2"><label class="field">Écrans à l’intérieur<input class="input" type="number" name="ecrans" min="1" max="6" value="1" /></label></div>
         </fieldset>
@@ -273,7 +280,9 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
       if (!centrale && g4) notes.push(`Pas de centrale 4G ${br} dans le catalogue : choisissez une autre marque ou « Internet seulement ».`);
       push('Alarme', centrale, 1, (kit ? 'Kit : centrale et premiers détecteurs inclus' : 'Centrale : le cerveau de l’alarme') + (g4 ? ' — connexion 4G (carte SIM)' : ''));
       const sf = <T extends I>(l: T[]) => cheapest(l.filter((x) => x.wl)) ?? cheapest(l);
-      push('Alarme', sf(A('Détecteurs de mouvement').filter((x) => !x.ext && !x.pro)), int('pieces'), 'Un par pièce à surveiller');
+      // Détecteur mural classique (pas de modèle plafond, rideau ou à caméra)
+      const mvt = A('Détecteurs de mouvement').filter((x) => !x.ext && !x.pro);
+      push('Alarme', sf(mvt.filter((x) => x.mural)) ?? sf(mvt), int('pieces'), 'Un par pièce à surveiller (détecteur mural)');
       push('Alarme', sf(A('Détecteurs d’ouverture').filter((x) => !x.pro)), int('acces'), 'Un par porte ou fenêtre');
       if (checked('sireneExt')) push('Alarme', sf(A('Sirènes').filter((x) => x.ext && !x.pro)) ?? sf(A('Sirènes')), 1, 'Sirène extérieure dissuasive');
       const cl = radio('clavier');
@@ -282,7 +291,9 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
         push('Alarme', cheapest(claviers.filter((x) => x.rfid && !x.ext)) ?? cheapest(claviers.filter((x) => x.rfid)) ?? cheapest(claviers), 1, 'Clavier avec lecteur de badge : code ou badge');
         // Badges vendus par lots (3, 10, 100) : le lot le plus économique pour le nombre demandé
         const nb = int('badges');
-        const lots = A('Claviers et badges').filter((x) => x.badge && !x.pro).map((x) => ({ x, n: Math.ceil(nb / ((x.pack as number) || 1)) })).sort((a, c) => a.n * a.x.p - c.n * c.x.p);
+        // Badges porte-clés plutôt que cartes (consigne de Kellian), en blanc
+        const tous = A('Claviers et badges').filter((x) => x.badge && !x.pro);
+        const lots = (tous.some((x) => !x.carte) ? tous.filter((x) => !x.carte) : tous).map((x) => ({ x, n: Math.ceil(nb / ((x.pack as number) || 1)) })).sort((a, c) => a.n * a.x.p - c.n * c.x.p);
         if (nb && lots[0]) push('Alarme', lots[0].x, lots[0].n, (lots[0].x.pack as number) > 1 ? `Badges : lot de ${lots[0].x.pack} (${lots[0].n * (lots[0].x.pack as number)} badges pour ${nb} personnes)` : 'Badge : un par personne');
       } else if (cl === 'simple') push('Alarme', cheapest(claviers.filter((x) => !x.rfid)) ?? cheapest(claviers), 1, 'Clavier à code');
       push('Alarme', cheapest(A('Télécommandes et boutons').filter((x) => !x.pro && /t[ée]l[ée]commande|spacecontrol|keyfob|porte-cl|remote/i.test(x.t))), int('telecommandes'), 'Télécommande porte-clés : armer / désarmer');
@@ -291,12 +302,15 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
 
     if (b.includes('interphone')) {
       const t = radio('interTechno');
-      const l = (D.inter as I[]).filter((x) => x.techno === t);
+      const mi = radio('marqueInter');
+      const l = (D.inter as I[]).filter((x) => x.techno === t && (mi === 'Peu importe' || x.b === mi));
+      if (!l.length) notes.push(`Pas d’interphone ${mi} en ${t === 'IP' ? 'IP' : '2 fils'} dans le catalogue : essayez une autre marque.`);
       const kit = cheapest(l.filter((x) => x.kit));
       if (kit) push('Interphone', kit, 1, 'Kit complet : platine de rue + écran');
       else {
-        push('Interphone', cheapest(l.filter((x) => /Platines/.test(x.type as string))), 1, 'Platine de rue (côté portail)');
-        push('Interphone', cheapest(l.filter((x) => /Moniteurs/.test(x.type as string))), 1, 'Écran intérieur');
+        const pl = cheapest(l.filter((x) => /Platines/.test(x.type as string)));
+        push('Interphone', pl, 1, 'Platine de rue (côté portail)');
+        push('Interphone', cheapest(l.filter((x) => /Moniteurs/.test(x.type as string) && (!pl || x.b === pl.b))), 1, 'Écran intérieur (même marque que la platine)');
       }
       const extra = int('ecrans') - 1;
       const brand = (kit ?? lines.at(-1)?.item)?.b;
@@ -313,7 +327,9 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
       if (!lect) notes.push(`Pas de lecteur ${br} de ce type : essayez l’autre marque ou un autre mode d’ouverture.`);
       push('Contrôle d’accès', lect ?? cheapest(L), p, { badge: 'Lecteur de badge', code: 'Lecteur clavier + badge', emp: 'Lecteur d’empreinte digitale', qr: 'Lecteur QR code' }[mode] + ' (un par porte)');
       if (mode !== 'emp' && mode !== 'qr') push('Contrôle d’accès', cheapest(AC.badges.filter((x: I) => x.b === br)) ?? cheapest(AC.badges), int('acBadges'), 'Badge : un par personne');
-      push('Contrôle d’accès', cheapest(D.access[radio('verrou')]), p, radio('verrou') === 'Ventouses' ? 'Ventouse : verrouille la porte' : 'Gâche électrique : verrouille la porte');
+      // Gâche : la Sewosy SER2M-203 (choix de Kellian) si elle est au catalogue
+      const verrou = radio('verrou') === 'Gâches électriques' ? (D.access['Gâches électriques'].find((x: I) => x.ref === '40009642') ?? cheapest(D.access['Gâches électriques'])) : cheapest(D.access[radio('verrou')]);
+      push('Contrôle d’accès', verrou, p, radio('verrou') === 'Ventouses' ? 'Ventouse : verrouille la porte' : 'Gâche électrique : verrouille la porte');
       push('Contrôle d’accès', cheapest(D.access['Boutons poussoirs'].filter((x: I) => /sortie/i.test(x.t))) ?? cheapest(D.access['Boutons poussoirs']), p, 'Bouton de sortie côté intérieur');
       push('Contrôle d’accès', cheapest(AC.alims.filter((x: I) => x.boitier && (x.amp as number) >= 3)) ?? cheapest(AC.alims.filter((x: I) => x.boitier)) ?? cheapest(AC.alims), p, 'Alimentation stabilisée 12 V Sewosy en boîtier métallique (lecteur, ventouse ou gâche)');
       push('Câblage', cheapest(AC.syt.filter((x: I) => (x.paires as number) >= 3)) ?? cheapest(AC.syt), Math.max(1, Math.ceil(p / 2)), 'Câble SYT (3 paires) : relie lecteur, ventouse et bouton à la centrale');

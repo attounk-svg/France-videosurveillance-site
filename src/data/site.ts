@@ -33,7 +33,7 @@ export const SHIPPING = {
   ],
   /** Code enseigne Mondial Relay pour le choix du point relais.
    *  « BDTEST  » = code de test public ; à remplacer par le code de Camepro (compte Mondial Relay / Boxtal) avant l'ouverture. */
-  mondialRelayBrand: 'BDTEST  ',
+  mondialRelayBrand: 'CC246A5W',
 } as const;
 export type ShippingId = (typeof SHIPPING.methods)[number]['id'];
 export const shippingPrice = (id: string, subtotal: number) => {

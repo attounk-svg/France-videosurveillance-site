@@ -27,7 +27,7 @@ const cat = groups[0]?.category;
 const sideAll = [
   { k: 'cat', label: 'Catégorie' }, { k: 'gamme', label: 'Gamme' }, { k: 'type', label: 'Type' }, { k: 'forme', label: cat === 'enregistreurs' ? 'Type' : 'Forme' },
   { k: 'res', label: cat === 'enregistreurs' ? 'Nombre de caméras' : 'Résolution', unit: cat === 'enregistreurs' ? ' caméras' : ' MP' },
-  { k: 'techno', label: 'Technologie' }, { k: 'kit', label: 'Kit' }, { k: 'badge', label: 'Badge' },
+  { k: 'techno', label: 'Technologie' }, { k: 'zoom', label: 'Objectif' }, { k: 'poe', label: 'PoE' }, { k: 'kit', label: 'Kit' }, { k: 'badge', label: 'Badge' },
 ] as { k: string; label: string; unit?: string; order?: string[] }[];
 const firstKeys = [quickCfg?.key, q2?.key].filter(Boolean) as string[];
 const side = [...firstKeys.map((k) => sideAll.find((x) => x.k === k)!).filter(Boolean), ...sideAll.filter((x) => !firstKeys.includes(x.k))]

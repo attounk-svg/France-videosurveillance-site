@@ -137,7 +137,7 @@ export const toItem = (g: Group) => {
 
 // --- Caractéristiques déduites du texte (filtres de catégorie) ---------------------------
 const n = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-export interface Facets { res?: number; forme?: string; techno?: string; type?: string; kit?: string; badge?: string; gamme?: string; serie?: string }
+export interface Facets { res?: number; forme?: string; techno?: string; type?: string; kit?: string; badge?: string; gamme?: string; serie?: string; zoom?: string; poe?: string }
 /** Type de produit par catégorie (choix rapide en tête de liste) : on lit le nom d'abord, puis la description. */
 const TYPES: Record<string, [RegExp, string][]> = {
   alarmes: [
@@ -237,6 +237,13 @@ export function facetsOf(g: Group): Facets {
       : /\b(cube|interieure? wi-?fi|pan[- ]?tilt)\b/.test(t) ? 'Intérieure' : undefined;
     out.techno = /\b(hdcvi|hdtvi|hd-?tvi|hd-?cvi|turbo hd|analogique|ahd|poc)\b/.test(t) ? 'Analogique HD'
       : /\b(4g|lte)\b/.test(t) ? '4G' : /\bwi-?fi\b/.test(t) ? 'Wi-Fi' : 'IP';
+    // Objectif : les zooms sont des fiches à part (variantes.mjs ajoute « |zoom » au groupe)
+    out.zoom = g.key.includes('|zoom') || out.forme === 'PTZ' ? 'Zoom motorisé' : 'Objectif fixe';
+    // PoE : caméras IP filaires (alimentées par le câble réseau) ; analogiques, Wi-Fi et 4G : non PoE
+    out.poe = /\bpoe\b/.test(t) && !/sans poe|non[- ]poe/.test(t) ? 'PoE' : out.techno === 'IP' ? 'PoE' : 'Non PoE';
+  }
+  if (g.category === 'reseau' && out.type === 'Switchs') {
+    out.poe = /\bpoe\b/.test(t) && !/sans (ports? )?poe|non[- ]poe/.test(t) ? 'PoE' : 'Non PoE';
   }
   if (g.category === 'enregistreurs') {
     out.forme = /\b(psu|alimentation|bloc d.alimentation|converter|convertisseur|eoc|extender|transceiver)\b/.test(nm) ? undefined
@@ -244,6 +251,8 @@ export function facetsOf(g: Group): Facets {
       : /\b(xvr|dvr|penta-?brid|turbo ?hd|hdtvi|hdcvi|analogique)\b/.test(t) || (/\bvideo recorder\b/.test(t) && !/network video recorder|\bnvr\b/.test(t)) ? 'XVR / DVR (analogique)'
       : /\bnvr\b|enregistreur (video )?reseau|network video/.test(t) ? 'NVR (IP)' : /\b(disque|hdd)\b/.test(t) ? 'Disque dur' : undefined;
     const c = t.match(/\b(\d{1,2})\s?(?:canaux|ch|voies|channels?)\b/); if (c) out.res = +c[1];
+    if (out.forme === 'NVR (IP)') { const m = g.main.model ?? '';
+      out.poe = /[-/]\d{0,2}H?P(-|\b)/i.test(m) || /\d{1,2}PAC\b/.test(m) || /\d\s?(x\s?)?(ports? )?poe\b|avec poe|poe integre/.test(t) ? 'PoE' : 'Non PoE'; }
   }
   return out;
 }
@@ -270,10 +279,13 @@ export function titleOf(g: Group): string | undefined {
   const res = f.res ? ` ${String(f.res).replace('.', ',')} MP` : '';
   if (g.category === 'cameras' && /camera|dome|bullet|turret|tourelle|ptz/.test(t) && !/support|boitier|adaptateur/.test(tn(g.name))) {
     const plus = s.dissuasion ? 'dissuasion lumière et son' : /couleur/.test(s.nuit ?? '') && !/infrarouge/.test(s.nuit ?? '') ? 'vision de nuit couleur'
-      : /lumiere blanche/.test(tn(s.nuit ?? '')) ? 'vision de nuit hybride' : /motorise/.test(tn(s.objectif ?? '')) ? 'zoom motorisé'
+      : /lumiere blanche/.test(tn(s.nuit ?? '')) ? 'vision de nuit hybride'
       : f.techno === '4G' ? '4G autonome' : f.techno === 'Wi-Fi' ? 'Wi-Fi' : '';
+    // Zoom toujours indiqué (même info que le filtre « Objectif ») ; une PTZ est motorisée par définition
+    const zoom = f.zoom === 'Zoom motorisé' && f.forme !== 'PTZ' ? 'zoom motorisé' : '';
     const kind = f.techno === 'Analogique HD' ? ' analogique HD' : '';
-    return `Caméra ${f.forme ? `${FORME_TITRE[f.forme]} ` : ''}${g.brand}${res}${kind}${plus ? ` – ${plus}` : ''}`;
+    const extra = [zoom, plus].filter(Boolean).join(', ');
+    return `Caméra ${f.forme ? `${FORME_TITRE[f.forme]} ` : ''}${g.brand}${res}${kind}${extra ? ` – ${extra}` : ''}`;
   }
   if (g.category === 'enregistreurs') {
     if (f.forme === 'Disque dur') return s.capacite ? `Disque dur vidéosurveillance ${g.brand} ${s.capacite}` : undefined;

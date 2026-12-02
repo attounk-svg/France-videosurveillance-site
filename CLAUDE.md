@@ -43,7 +43,9 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
 - Filtres de catégorie déduits du texte : `facetsOf()` (forme, résolution, technologie, nb de voies, type, kit) ; choix rapide en
   tête de liste défini par catégorie dans `QUICK` (caméras : IP / analogique / Wi-Fi ; enregistreurs : NVR / DVR / disque ;
   alarmes, contrôle d'accès, câblage… : par type), repris aussi en cases à cocher dans la colonne de gauche (synchronisés).
-  Composant `ProductList.astro`, partagé par catégories et pages marques.
+  Composant `ProductList.astro`, partagé par catégories et pages marques. Filtres « Objectif » (`zoom` : objectif fixe / zoom
+  motorisé, d'après le groupe `|zoom`) et « PoE » (`poe` : caméras IP filaires = PoE ; analogiques, Wi-Fi, 4G = non PoE ;
+  enregistreurs NVR et switchs d'après la référence / la description).
 - Gamme des caméras (`seriesOf()`, 2e choix rapide `QUICK2`) : Light Series = Hikvision Value (DS-2C*1), Dahua Lite (série 1 /
   « lite »), Ajax gamme standard ; Pro Series = Hikvision Pro (AcuSense / ColorVu), Dahua WizSense 2-3 / WizMind, Ajax Superior.
   Projet sur mesure Ajax : jamais Superior ni zoom motorisé ; 4-5 MP la moins chère, 8 MP la moins chère en Premium.

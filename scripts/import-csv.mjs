@@ -95,7 +95,10 @@ if (missing.length) {
 }
 
 // Photos Smart SD (npm run images) : { ref: url | null }
-const IMAGES = existsSync(new URL('data/images-smartsd.json', root)) ? JSON.parse(readFileSync(new URL('data/images-smartsd.json', root), 'utf8')) : {};
+const readJson = (f) => (existsSync(new URL(f, root)) ? JSON.parse(readFileSync(new URL(f, root), 'utf8')) : {});
+const IMAGES = readJson('data/images-smartsd.json');
+// Photos reprises des sites fabricants quand Smart SD n'en a pas (fichiers dans public/produits/)
+const FABRICANTS = readJson('data/images-fabricants.json');
 
 const selection = new Map();
 if (cfg.selection && existsSync(cfg.selection)) for (const r of parseCsv(readText(cfg.selection))) if (r.ref) selection.set(r.ref.trim(), r);
@@ -134,13 +137,20 @@ for (const r of rows) {
     stock: null,
     short: description.split(/(?<=[a-z0-9)])\.\s/i)[0].slice(0, 160),
     description,
-    ...((IMAGES[ref] || col(r, 'image')) && { image: IMAGES[ref] || col(r, 'image') }),
+    ...((IMAGES[ref] || FABRICANTS[ref] || col(r, 'image')) && { image: IMAGES[ref] || FABRICANTS[ref] || col(r, 'image') }),
   });
 }
 
 // Déclinaisons (couleur, objectif, version) regroupées sous une même fiche ; doublons d'emballage retirés
 const before = out.length;
-const final = buildVariants(out);
+let final = buildVariants(out);
+// Règle de Kellian : aucun produit sans photo. Une fiche dont aucune déclinaison n'a de photo n'est pas mise en vente.
+const sansPhoto = [];
+if (cfg.exigerPhoto !== false) {
+  const avecPhoto = new Set(final.filter((p) => p.image).map((p) => p.group));
+  for (const p of final) if (!avecPhoto.has(p.group)) sansPhoto.push(p);
+  final = final.filter((p) => avecPhoto.has(p.group));
+}
 const nGroups = new Set(final.map((p) => p.group)).size;
 writeFileSync(new URL('src/data/catalog.json', root), JSON.stringify({ demo: false, source: src.split('/').pop(), generatedAt: new Date().toISOString(), products: final }) + '\n');
 if (cfg.rapport) {
@@ -150,5 +160,6 @@ if (cfg.rapport) {
 const byCat = final.reduce((m, p) => ((m[p.category] = (m[p.category] ?? 0) + 1), m), {});
 console.log(`${stats.total} produits lus dans ${src}`);
 console.log(`→ ${final.length} importés dans src/data/catalog.json (${nGroups} fiches produit, ${before - final.length} doublons retirés)`, byCat);
+if (sansPhoto.length) console.log(`Sans photo, retirés de la vente (${sansPhoto.length}) :`, sansPhoto.map((p) => `${p.ref} ${p.brand} ${p.model}`).join(' · '));
 console.log(`Écartés : ${stats.exclus} (licences, logiciels…), ${stats.sansPrix} (sans prix), ${stats.horsSelection} (hors sélection / filtres)`);
 if (cfg.rapport) console.log(`Rapport complet (avec prix d'achat, ne pas publier) : ${cfg.rapport}`);

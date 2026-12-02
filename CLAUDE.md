@@ -31,7 +31,11 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   `python3 scripts/proposer-selection.py --lire <fichier.xlsx>` écrit `data/selection.csv`, puis `npm run import-csv`.
 - Photos : autorisation de Smart SD pour reprendre leurs photos. `npm run images` (dans le cloud : `NODE_USE_ENV_PROXY=1`) lit la fiche
   smartsd.com/fr/produit/<ref>/… de chaque produit et garde l'URL `cdn.smartsd.com/...` dans `data/images-smartsd.json` ;
-  l'import les reprend. Sans photo chez Smart SD : visuel de remplacement (symbole).
+  l'import les reprend. Sans photo chez Smart SD : photo du site du fabricant (autorisé par Kellian), réduite et hébergée dans
+  `public/produits/`, liste `data/images-fabricants.json` (ref → chemin). Ajax : API publique `ajax.systems/api/products/get-products`
+  (photos 251 px, souvent en noir seulement). **Aucun produit sans photo** (règle de Kellian) : l'import retire toute fiche dont
+  aucune déclinaison n'a de photo (`exigerPhoto` dans import-config.json, liste affichée à l'import). Une déclinaison sans photo
+  reprend celle d'une autre ; si la couleur diffère, la fiche l'indique (« Photo du coloris noir : le produit livré est blanc »).
 - Déclinaisons : `scripts/variantes.mjs` regroupe à l'import les références d'un même produit (couleur, objectif, version :
   préfixe de modèle Hikvision `DS-xxxx` / Dahua `DH-XXX-xxxx`, modèle sans couleur pour les autres marques ; garde-fou sur la
   ressemblance des noms ; doublons d'emballage retirés). Une fiche = un groupe (`group` dans catalog.json) → une page
@@ -59,7 +63,6 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   `installComplements()` (enregistreur, switch PoE, câble, disque).
 - « Projet sur mesure » : `/projet` (questionnaire → liste de vrais produits du catalogue, quantités modifiables, tout au panier) ;
   pools de produits calculés au build par `projectData()`.
-- Produits sans photo : liste dans `data/fournisseur/produits-sans-photo.xlsx` (à compléter par Kellian).
 - Clients non spécialistes : tout doit être expliqué simplement. `src/lib/specs.ts` lit les caractéristiques clés dans la
   description (`specsOf`, chaque ligne avec une phrase « en clair »), compare les versions d'une fiche (`compareVersions` →
   libellé des boutons + tableau « Quelle version choisir ? ») et explique les termes techniques (`GLOSSAIRE`, rubrique « En clair »).

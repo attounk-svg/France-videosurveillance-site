@@ -39,6 +39,9 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
 - Filtres de catégorie déduits du texte : `facetsOf()` (forme, résolution, technologie, nb de voies, type, kit) ; choix rapide en
   tête de liste défini par catégorie dans `QUICK` (caméras : IP / analogique / Wi-Fi ; enregistreurs : NVR / DVR / disque ;
   alarmes, contrôle d'accès, câblage… : par type). Composant `ProductList.astro`, partagé par catégories et pages marques.
+- Gamme des caméras (`seriesOf()`, 2e choix rapide `QUICK2`) : Light Series = Hikvision Value (DS-2C*1), Dahua Lite (série 1 /
+  « lite »), Ajax gamme standard ; Pro Series = Hikvision Pro (AcuSense / ColorVu), Dahua WizSense 2-3 / WizMind, Ajax Superior.
+  Projet sur mesure Ajax : jamais Superior ni zoom motorisé ; 4-5 MP la moins chère, 8 MP la moins chère en Premium.
 - Catégorie Caméras réservée à Ajax / Dahua / Hikvision (`camerasMarques`) ; catégorie Câblage (câbles, connecteurs, cordons).
 - Claviers : `keypadBadge()` (catalog.ts) indique « Compatible badge » / « Code uniquement » (texte de la description, ou badge du
   catalogue qui cite la référence du clavier) → titre, carte produit, ligne de la fiche, filtre « Badge », projet sur mesure.

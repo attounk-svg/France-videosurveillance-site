@@ -188,6 +188,12 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
       confort: (c) => (c.res as number) >= 4 && (c.res as number) <= 6 && !!c.color,
       premium: (c) => (c.res as number) >= 6 && !!c.ia,
     };
+    // Ajax : jamais la gamme Superior ni les zooms motorisés ; la moins chère en 4-5 MP (Essentiel / Confort) ou en 8 MP (Premium)
+    if (brand === 'Ajax') {
+      const base = l.filter((c: I) => !c.pro && !c.moto);
+      const pick = gamme === 'premium' ? cheapest(base.filter((c: I) => (c.res as number) >= 8)) : cheapest(base.filter((c: I) => (c.res as number) >= 4 && (c.res as number) <= 5));
+      return pick ?? cheapest(base) ?? cheapest(l.filter((c: I) => !c.pro)) ?? cheapest(l);
+    }
     // Confort (choix par défaut) : caméras « 2 series » en priorité (Dahua WizSense 2 series, Hikvision DS-2CD2)
     if (gamme === 'confort') { const l2 = l.filter((c: I) => c.s2); const p2 = cheapest(l2.filter((c: I) => (c.res as number) >= 4 && (c.res as number) <= 6 && !!c.color)) ?? cheapest(l2.filter((c: I) => (c.res as number) >= 4)) ?? cheapest(l2); if (p2) return p2; }
     return cheapest(l.filter(tiers[gamme])) ?? cheapest(l.filter((c: I) => gamme === 'premium' ? (c.res as number) >= 5 : (c.res as number) >= 4)) ?? cheapest(l);

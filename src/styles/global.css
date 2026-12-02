@@ -227,3 +227,5 @@ a:hover { color: var(--blue-hover); }
 
 .pcard-kb { font-size: 13px; font-weight: 600; color: #1d7a3a; }
 .pcard-kb.no { color: var(--text-2-light); font-weight: 500; }
+.pcard-serie { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: var(--r-pill); background: var(--gray-light); color: var(--text-2-light); }
+.pcard-serie.pro { background: var(--ink); color: var(--white); }

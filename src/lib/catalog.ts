@@ -129,13 +129,13 @@ export const toItem = (g: Group) => {
     short: p.short && p.short !== p.name ? p.short.slice(0, 110) : undefined,
     image: p.image ?? g.variants.find((x) => x.image)?.image, url: groupUrl(g), stock: p.stock ?? null,
     ...(multi && { from: g.variants.some((x) => x.price !== g.minPrice), opts: optionSummary(g), models: g.variants.map((x) => x.model).join(' ') }),
-    designation: g.name, kb: keypadBadge(g),
+    designation: g.name, kb: keypadBadge(g), serie: g.category === 'cameras' ? seriesOf(g)?.label : undefined, gamme: g.category === 'cameras' ? seriesOf(g)?.gamme : undefined,
   };
 };
 
 // --- Caractéristiques déduites du texte (filtres de catégorie) ---------------------------
 const n = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-export interface Facets { res?: number; forme?: string; techno?: string; type?: string; kit?: string; badge?: string }
+export interface Facets { res?: number; forme?: string; techno?: string; type?: string; kit?: string; badge?: string; gamme?: string; serie?: string }
 /** Type de produit par catégorie (choix rapide en tête de liste) : on lit le nom d'abord, puis la description. */
 const TYPES: Record<string, [RegExp, string][]> = {
   alarmes: [
@@ -183,6 +183,16 @@ const TYPES: Record<string, [RegExp, string][]> = {
   ],
 };
 const memo = new Map<string, Facets>();
+/** Gamme des caméras : Light Series (entrée de gamme) ou Pro Series, avec le nom propre à chaque marque. */
+export function seriesOf(g: Group): { gamme: 'Light Series' | 'Pro Series'; label: string } | undefined {
+  const t = n(`${g.name} ${g.main.description ?? ''} ${g.variants.map((v) => v.model).join(' ')}`);
+  if (g.brand === 'Hikvision') return /\bds-2c[de]1|value series|hiwatch/.test(t) ? { gamme: 'Light Series', label: 'Value Series' }
+    : { gamme: 'Pro Series', label: /colorvu/.test(t) ? 'Pro Series ColorVu' : /acusense/.test(t) ? 'Pro Series AcuSense' : 'Pro Series' };
+  if (g.brand === 'Dahua') return /lite series|\blite\b|\b(?:dhi?-)?(ipc|hac)-h[a-z]*w1\d/.test(t) ? { gamme: 'Light Series', label: 'Lite Series' }
+    : { gamme: 'Pro Series', label: /wizmind/.test(t) ? 'WizMind' : /\b(ipc|hac)-h[a-z]*w3\d|3 series/.test(t) ? 'WizSense 3 Series' : /\b(ipc|hac)-h[a-z]*w2\d|2 ?series/.test(t) ? 'WizSense 2 Series' : 'Pro Series' };
+  if (g.brand === 'Ajax') return /superior/.test(t) ? { gamme: 'Pro Series', label: 'Superior' } : { gamme: 'Light Series', label: 'Gamme standard' };
+  return undefined;
+}
 // Claviers : compatibles badge si la description le dit, ou si un badge du catalogue cite la référence du clavier
 const BADGE_TEXT = () => (BADGE_TEXT_CACHE ??= PRODUCTS.filter((p) => /^(carte|cartes|badge|badges|tag|pass|cles? de mifare)|\b(card|carte de proximite)\b/.test(n(`${p.name} ${p.model ?? ''}`).slice(0, 60))).map((p) => n(`${p.name} ${p.description ?? ''} ${p.model ?? ''}`)).join(' | '));
 let BADGE_TEXT_CACHE: string | undefined;
@@ -216,6 +226,7 @@ export function facetsOf(g: Group): Facets {
     else if (/\b4k\b/.test(t)) out.res = 8; else if (/\b3k\b/.test(t)) out.res = 5;
   }
   if (g.category === 'cameras') {
+    const sr = seriesOf(g); if (sr) { out.gamme = sr.gamme; out.serie = sr.label; }
     out.forme = /\b(ptz|speed ?dome|dome rapide|motorisee? pan)/.test(t) ? 'PTZ'
       : /fisheye|fish-eye|\b360 ?°|panoramique 360/.test(t) ? 'Fisheye'
       : /\b(turret|tourelle|eyeball|turretcam)\b/.test(t) ? 'Tourelle'
@@ -320,6 +331,12 @@ export function titleOf(g: Group): string | undefined {
 
 for (const g of GROUPS) g.title = titleOf(g) ?? g.name;
 
+/** Deuxième choix rapide (sous le premier). */
+export const QUICK2: Record<string, { key: keyof Facets; question: string; help?: Record<string, string>; order?: string[] }> = {
+  cameras: { key: 'gamme', question: 'Quelle gamme ?', order: ['Light Series', 'Pro Series'], help: {
+    'Light Series': 'Entrée de gamme, le meilleur prix : Hikvision Value, Dahua Lite, Ajax gamme standard.',
+    'Pro Series': 'Haut de gamme, détection et image supérieures : Hikvision Pro (AcuSense, ColorVu), Dahua WizSense / WizMind, Ajax Superior.' } },
+};
 /** Filtre principal (choix rapide en tête de liste) par catégorie, avec une explication pour chaque choix. */
 export const QUICK: Record<string, { key: keyof Facets | 'cat'; question: string; help?: Record<string, string>; order?: string[] }> = {
   cameras: { key: 'techno', question: 'Quelle technologie ?', order: ['IP', 'Analogique HD', 'Wi-Fi', '4G'], help: {
@@ -417,7 +434,8 @@ export function projectData() {
     // « 2 series » : gamme conseillée par Camepro pour les kits (Dahua WizSense 2 series, Hikvision DS-2CD2…)
     const tx = n(`${g.name} ${g.main.description ?? ''} ${g.variants.map((v) => v.model).join(' ')}`);
     const s2 = g.brand === 'Dahua' ? /\bipc-h[a-z]*w2\d{3}/.test(tx) && !/lite series|\blite\b/.test(tx) : g.brand === 'Hikvision' ? /\bds-2cd2/.test(tx) : false;
-    return { ...itW(g)!, b: g.brand, s2: s2 ? 1 : 0, forme: f.forme ?? '', techno: f.techno ?? '', res: f.res ?? 0,
+    const sr = seriesOf(g); const moto = /motoris|varifocal|\bhlvf\b|\bvf\b|zoom/.test(tx);
+    return { ...itW(g)!, b: g.brand, s2: s2 ? 1 : 0, pro: sr?.gamme === 'Pro Series' ? 1 : 0, moto: moto ? 1 : 0, forme: f.forme ?? '', techno: f.techno ?? '', res: f.res ?? 0,
       color: /couleur|lumiere blanche|hybride/.test(n(`${s.nuit ?? ''} ${g.main.description ?? ''}`)) ? 1 : 0, ext: outdoor ? 1 : 0, ia: s.ia || /\bia\b|intelligence artificielle|alimentee par ia/.test(n(g.main.description ?? '')) ? 1 : 0, ik: s.ik ? 1 : 0, box };
   }).filter((c) => c.forme && c.forme !== 'PTZ' && c.forme !== 'Fisheye');
   const recs = GROUPS.filter((g) => g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '')).map((g) => {

@@ -3,7 +3,7 @@ import { fmt } from './cart';
 export type Item = {
   ref: string; name: string; brand: string; model?: string; cat?: string; price: number; oldPrice?: number; short?: string;
   image?: string; url: string; stock: number | null; from?: boolean; opts?: string; models?: string;
-  res?: number; forme?: string; techno?: string; designation?: string; kb?: string;
+  res?: number; forme?: string; techno?: string; designation?: string; kb?: string; serie?: string; gamme?: string;
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -22,6 +22,7 @@ export function card(p: Item): string {
     <div class="pcard-body">
       <span class="pcard-brand">${esc(p.brand || p.cat || '')}${p.model && !p.opts ? `<span class="pcard-ref"> · ${esc(p.model)}</span>` : ''}</span>
       <h3><a href="${p.url}">${esc(p.name)}</a></h3>
+      ${p.serie ? `<span class="pcard-serie${p.gamme === 'Pro Series' ? ' pro' : ''}">${esc(p.gamme ?? '')} · ${esc(p.serie)}</span>` : ''}
       ${p.opts ? `<span class="pcard-opts">${esc(p.opts)}</span>` : ''}
       ${p.kb ? `<span class="pcard-kb${p.kb === 'Compatible badge' ? '' : ' no'}">${p.kb === 'Compatible badge' ? '✓ Compatible badge' : 'Code uniquement (sans badge)'}</span>` : ''}
       ${p.designation && p.designation !== p.name ? `<p>${esc(p.designation)}</p>` : p.short ? `<p>${esc(p.short)}</p>` : ''}

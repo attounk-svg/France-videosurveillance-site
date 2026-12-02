@@ -174,7 +174,9 @@ const jsonLd = {
             </div>
           </div>
         ))}
-        {mainCopy.source && <p class="src">Caractéristiques complétées d’après la <a href={mainCopy.source} target="_blank" rel="noopener">fiche officielle du fabricant</a>.</p>}
+        {mainCopy.source && (/^https?:/.test(mainCopy.source)
+          ? <p class="src">Caractéristiques complétées d’après la <a href={mainCopy.source} target="_blank" rel="noopener">fiche officielle du fabricant</a>.</p>
+          : <p class="src">Caractéristiques complétées d’après la fiche technique officielle du fabricant.</p>)}
         <details class="maker">
           <summary>Description du fabricant</summary>
           <p class="desc" data-desc>{p.description}</p>

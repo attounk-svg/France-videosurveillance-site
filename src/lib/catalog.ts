@@ -249,7 +249,7 @@ export function facetsOf(g: Group): Facets {
     out.forme = /\b(psu|alimentation|bloc d.alimentation|converter|convertisseur|eoc|extender|transceiver)\b/.test(nm) ? undefined
       : /\b(disque dur|disque de surveillance|hdd|purple|skyhawk|drive)\b/.test(nm) ? 'Disque dur'
       : /\b(xvr|dvr|penta-?brid|turbo ?hd|hdtvi|hdcvi|analogique)\b/.test(t) || (/\bvideo recorder\b/.test(t) && !/network video recorder|\bnvr\b/.test(t)) ? 'XVR / DVR (analogique)'
-      : /\bnvr\b|enregistreur (video )?reseau|network video/.test(t) ? 'NVR (IP)' : /\b(disque|hdd)\b/.test(t) ? 'Disque dur' : undefined;
+      : /\bnvr\b|enregistreur (video )?reseau|network video|netwerk|\bds-\d{2}\d{2}n[a-z]*i\b|\bds-76\d{2}ni|\bnxi\b/.test(t) || /^(i?ds-7\d{3}n|ds-e\d{2}ni)/i.test(g.main.model ?? '') ? 'NVR (IP)' : /\b(disque|hdd)\b/.test(t) ? 'Disque dur' : undefined;
     const c = t.match(/\b(\d{1,2})\s?(?:canaux|ch|voies|channels?)\b/); if (c) out.res = +c[1];
     if (out.forme === 'NVR (IP)') { const m = g.main.model ?? '';
       out.poe = /[-/]\d{0,2}H?P(-|\b)/i.test(m) || /\d{1,2}PAC\b/.test(m) || /\d\s?(x\s?)?(ports? )?poe\b|avec poe|poe integre/.test(t) ? 'PoE' : 'Non PoE'; }

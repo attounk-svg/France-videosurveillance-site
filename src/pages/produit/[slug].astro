@@ -8,6 +8,7 @@ import { facetsOf, GROUPS, type Group, type Product, type OptionKey, OPTION_LABE
 import { categoryName, SHIPPING, SITE_URL, SITE_NAME } from '../../data/site';
 import { specsOf, glossaryOf, compareVersions } from '../../lib/specs';
 import { needsHdd, mentionsPoe } from '../../lib/catalog';
+import { salesCopyOf } from '../../lib/describe';
 
 export function getStaticPaths() {
   return GROUPS.map((g) => ({ params: { slug: g.slug }, props: { g } }));
@@ -41,7 +42,13 @@ const SWATCH: Record<string, string> = { Blanc: '#ffffff', Noir: '#1d1d1f', Gris
 const photoNote = (x: typeof p) => { if (x.photoSimilaire) return 'Photo d’un modèle similaire de la même marque.';
   const src = x.image ? x : g.variants.find((y) => y.image); const c = src?.variant?.couleur, mine = x.variant?.couleur;
   return c && mine && c !== mine ? `Photo du coloris ${c.toLowerCase()} : le produit livré est ${mine.toLowerCase()}.` : ''; };
+// Description de vente par version (on ne garde des blocs distincts que si le texte change d'une version à l'autre)
+const copies = g.variants.map((x) => ({ ref: x.ref, c: salesCopyOf(g, x) }));
+const copyBlocks = copies.filter((x, i) => i === copies.findIndex((y) => JSON.stringify(y.c) === JSON.stringify(x.c)));
+const copyOf = Object.fromEntries(copies.map((x) => [x.ref, copyBlocks.find((y) => JSON.stringify(y.c) === JSON.stringify(x.c))!.ref]));
+const mainCopy = salesCopyOf(g, p);
 const variantsData = g.variants.map((x) => ({
+  copy: copyOf[x.ref],
   ref: x.ref, model: x.model, price: x.price, oldPrice: x.oldPrice, stock: x.stock ?? null, image: x.image, note: photoNote(x),
   description: x.description, couleur: x.variant?.couleur, objectif: x.variant?.objectif, version: x.variant?.version,
   label: [x.variant?.couleur, x.variant?.objectif, x.variant?.version].filter(Boolean).join(', '),
@@ -60,7 +67,7 @@ const jsonLd = {
 ---
 <Base
   title={`${g.title} | France Vidéosurveillance`.slice(0, 120)}
-  description={(p.short || p.description || g.name).slice(0, 155)}
+  description={mainCopy.accroche.slice(0, 158)}
   active={g.category}
   whatsappMessage={`Bonjour, j'ai une question sur le produit ${g.brand} ${p.model ?? g.name}.`}
 >
@@ -142,8 +149,7 @@ const jsonLd = {
             <p class="note">Les versions de ce produit se distinguent par des détails techniques que la fiche du fabricant ne précise pas. Une question ? Écrivez-nous sur WhatsApp, on vous conseille.</p>
           )}
 
-          <h2>Description</h2>
-          <p class="desc" data-desc>{p.description}</p>
+          <p class="accroche" data-accroche>{mainCopy.accroche}</p>
           {p.specs && Object.keys(p.specs).length > 0 && (
             <>
               <h2>Caractéristiques</h2>
@@ -152,6 +158,28 @@ const jsonLd = {
           )}
         </div>
       </div>
+
+      <section class="block sales">
+        <h2 class="h2 small">Pourquoi choisir ce produit.</h2>
+        {copyBlocks.map(({ ref, c }) => (
+          <div class="copy" data-copy={ref} hidden={ref !== copyOf[p.ref]}>
+            <p class="lead">{c.accroche}</p>
+            {c.intro.map((x) => <p>{x}</p>)}
+            {c.points.length > 0 && (
+              <div class="points">{c.points.map((x) => <div class="point"><b>{x.t}</b>{x.d && <span>{x.d}</span>}</div>)}</div>
+            )}
+            <div class="sidecols">
+              {c.usages.length > 0 && <div><h3>Idéal pour</h3><ul class="chips">{c.usages.map((u) => <li>{u}</li>)}</ul></div>}
+              {c.notes.length > 0 && <div><h3>Bon à savoir</h3><ul class="notes">{c.notes.map((x) => <li>{x.text}{x.href && <> <a href={x.href}>{x.link} →</a></>}</li>)}</ul></div>}
+            </div>
+          </div>
+        ))}
+        {mainCopy.source && <p class="src">Caractéristiques complétées d’après la <a href={mainCopy.source} target="_blank" rel="noopener">fiche officielle du fabricant</a>.</p>}
+        <details class="maker">
+          <summary>Description du fabricant</summary>
+          <p class="desc" data-desc>{p.description}</p>
+        </details>
+      </section>
 
       {glossary.length > 0 && (
         <section class="block glossary">
@@ -196,7 +224,7 @@ const jsonLd = {
 <script>
   import { add, fmt } from '../../lib/cart';
   type S = { label: string; value: string; plain?: string };
-  type V = { specs: S[]; ref: string; model?: string; price: number; oldPrice?: number; stock: number | null; image?: string; note: string; description?: string; label: string; couleur?: string; objectif?: string; version?: string };
+  type V = { specs: S[]; ref: string; model?: string; price: number; oldPrice?: number; stock: number | null; image?: string; note: string; copy: string; description?: string; label: string; couleur?: string; objectif?: string; version?: string };
   const root = document.querySelector<HTMLElement>('[data-product]')!;
   const data = JSON.parse(document.getElementById('variants')!.textContent!) as { name: string; url: string; delay: string; options: ('couleur' | 'objectif' | 'version')[]; variants: V[]; image?: string };
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s);
@@ -217,6 +245,8 @@ const jsonLd = {
     const [label, cls] = stockText(v); const st = $('[data-stock]')!;
     st.className = `stock ${cls}`; st.textContent = `● ${label}${v.stock !== 0 ? ` · ${data.delay}` : ''}`;
     if (v.description) $('[data-desc]')!.textContent = v.description;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-copy]')) el.hidden = el.dataset.copy !== v.copy;
+    const cur = document.querySelector<HTMLElement>(`[data-copy="${v.copy}"] .lead`); if (cur) $('[data-accroche]')!.textContent = cur.textContent;
     const sp = $('[data-specs]');
     if (sp) { const e = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
       sp.innerHTML = v.specs.slice(0, 8).map((x) => `<li><span class="k">${e(x.label)}</span><span class="v">${e(x.value)}</span>${x.plain ? `<span class="p">${e(x.plain)}</span>` : ''}</li>`).join(''); }
@@ -269,6 +299,26 @@ const jsonLd = {
   .media { position: relative; background: var(--white); border-radius: var(--r-card-lg); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 8%; position: sticky; top: 80px; }
   .media [data-media] { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   .media :global(.pimg) { width: 100%; height: 100%; object-fit: contain; }
+  .accroche { font-size: 16px; line-height: 1.55; color: var(--ink); margin: 0 0 18px; }
+  .sales .lead { font-size: 20px; line-height: 1.45; font-weight: 600; color: var(--ink); max-width: 860px; margin: 0 0 14px; }
+  .sales .copy > p { font-size: 16px; line-height: 1.65; color: #424245; max-width: 860px; margin: 0 0 12px; }
+  .points { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 22px 0; }
+  .point { background: var(--white); border-radius: 18px; padding: 16px 18px; display: grid; gap: 4px; }
+  .point b { font-size: 15px; color: var(--ink); }
+  .point b::before { content: '✓ '; color: var(--blue-text); }
+  .point span { font-size: 14px; color: var(--text-2-light); line-height: 1.45; }
+  .sidecols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 8px; }
+  .sidecols h3 { font-size: 16px; margin: 0 0 10px; }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { background: var(--white); border-radius: 980px; padding: 6px 14px; font-size: 14px; }
+  .notes { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .notes li { font-size: 14px; line-height: 1.5; color: #424245; }
+  .notes a { color: var(--blue-text); }
+  .src { font-size: 13px; color: var(--text-2-light); margin: 16px 0 0; }
+  .src a { color: var(--blue-text); }
+  .maker { margin-top: 24px; background: var(--white); border-radius: 18px; padding: 14px 18px; }
+  .maker summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  .maker .desc { margin: 12px 0 0; }
   .pnotes { display: grid; gap: 8px; margin: 0 0 18px; }
   .pnote { margin: 0; padding: 12px 16px; background: var(--white); border-radius: 14px; font-size: 14px; color: var(--ink); line-height: 1.45; }
   .pnote a { color: var(--blue-text); }

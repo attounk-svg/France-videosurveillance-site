@@ -77,6 +77,10 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   `installComplements()` (enregistreur, switch PoE, câble, disque).
 - « Projet sur mesure » : `/projet` (questionnaire → liste de vrais produits du catalogue, quantités modifiables, tout au panier) ;
   pools de produits calculés au build par `projectData()`.
+- Descriptions de vente (`src/lib/describe.ts`, `salesCopyOf`) : accroche, présentation (gamme, format), points forts expliqués,
+  « Idéal pour », « Bon à savoir » ; section « Pourquoi choisir ce produit » de la fiche, description fabricant repliée dessous.
+  Uniquement des faits lus dans la description / la référence, ou vérifiés sur le site du fabricant et notés avec leur source
+  dans `src/data/fiches-officielles.json` (ref → ip, micro, sd, ia, angle, onvif, modes, source). Validé par Kellian.
 - Clients non spécialistes : tout doit être expliqué simplement. `src/lib/specs.ts` lit les caractéristiques clés dans la
   description (`specsOf`, chaque ligne avec une phrase « en clair »), compare les versions d'une fiche (`compareVersions` →
   libellé des boutons + tableau « Quelle version choisir ? ») et explique les termes techniques (`GLOSSAIRE`, rubrique « En clair »).

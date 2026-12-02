@@ -1,0 +1,13 @@
+{
+  "_note": "Informations vérifiées sur la fiche officielle du fabricant (lien dans « source ») : elles complètent la description courte de Smart SD. Ne rien ajouter sans source.",
+  "20321481": {
+    "source": "https://dahuasecurity.com/products/All-Products/Network-Cameras/WizSense-Series/2-Series/Smart-Dual-Light/IPC-HDW2449T-S-IL",
+    "ip": "IP67",
+    "micro": true,
+    "sd": 256,
+    "ia": "Classification des personnes et des véhicules par apprentissage profond",
+    "angle": 95,
+    "onvif": true,
+    "modes": "3 modes d’éclairage : infrarouge, lumière blanche ou intelligent"
+  }
+}

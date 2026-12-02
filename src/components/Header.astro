@@ -1,23 +1,54 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { CATEGORIES as ALL } from '../data/site';
+import { CATEGORIES as ALL, CAMEPRO_URL } from '../data/site';
 import { byCategory } from '../lib/catalog';
 const CATEGORIES = ALL.filter((c) => byCategory(c.slug).length > 0);
 
 interface Props { active?: string; }
 const { active } = Astro.props;
-const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'incendie', 'controle-acces', 'interphones', 'reseau'].includes(c.slug));
+// Menu « Boutique » : catégories regroupées par univers
+const UNIVERS = [
+  { titre: 'Vidéosurveillance', cats: ['cameras', 'enregistreurs', 'kits'] },
+  { titre: 'Alarme & incendie', cats: ['alarmes', 'incendie'] },
+  { titre: 'Accès & interphonie', cats: ['controle-acces', 'interphones'] },
+  { titre: 'Réseau & installation', cats: ['reseau', 'cablage', 'accessoires'] },
+].map((u) => ({ ...u, items: u.cats.map((s) => CATEGORIES.find((c) => c.slug === s)).filter((c) => c !== undefined).map((c) => ({ ...c, n: byCategory(c.slug).length })) }))
+  .filter((u) => u.items.length);
+const shopActive = CATEGORIES.some((c) => c.slug === active);
 ---
 <header class="site-header">
   <div class="bar container-wide">
     <Logo />
-    <nav class="links" aria-label="Catégories">
-      {menu.map((c) => (
-        <a href={`/categorie/${c.slug}`} class:list={{ on: active === c.slug }} aria-current={active === c.slug ? 'page' : undefined}>{c.name}</a>
-      ))}
+    <nav class="links" aria-label="Menu principal">
+      <div class="shopmenu">
+        <button type="button" class="shop-btn" class:list={{ on: shopActive }} aria-expanded="false" aria-controls="shop-panel">
+          Boutique
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <div id="shop-panel" class="shop-panel" hidden>
+          <div class="container-wide panel-in">
+            {UNIVERS.map((u) => (
+              <div class="col">
+                <p class="col-t">{u.titre}</p>
+                <ul>
+                  {u.items.map((c) => (
+                    <li><a href={`/categorie/${c.slug}`} aria-current={active === c.slug ? 'page' : undefined}><span>{c.name}</span><small>{c.blurb}</small></a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div class="col col-more">
+              <a href="/recherche" class="more-link">Tout le catalogue ›</a>
+              <a href="/marques" class="more-link">Toutes les marques ›</a>
+              <a href="/poe" class="more-link">Le PoE expliqué ›</a>
+            </div>
+          </div>
+        </div>
+      </div>
       <a href="/marques" class:list={{ on: active === 'marques' }}>Marques</a>
       <a href="/projet" class="projet" class:list={{ on: active === 'projet' }}>Projet sur mesure</a>
+      <a href={CAMEPRO_URL} rel="noopener">Installation</a>
     </nav>
     <div class="actions">
       <a href="/recherche" class="icon-link" aria-label="Rechercher un produit"><Icon name="search" size={18} /></a>
@@ -35,11 +66,15 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'i
   </div>
   <nav id="menu-mobile" class="menu-mobile" aria-label="Menu" hidden>
     <ul class="container">
-      {CATEGORIES.map((c) => (
-        <li><a href={`/categorie/${c.slug}`} aria-current={active === c.slug ? 'page' : undefined}>{c.name}</a></li>
+      {UNIVERS.map((u) => (
+        <li class="grp">
+          <p class="grp-t">{u.titre}</p>
+          {u.items.map((c) => <a href={`/categorie/${c.slug}`} aria-current={active === c.slug ? 'page' : undefined}>{c.name}</a>)}
+        </li>
       ))}
       <li><a href="/marques">Marques</a></li>
       <li><a href="/projet" class="menu-alt">Projet sur mesure</a></li>
+      <li><a href={CAMEPRO_URL} rel="noopener">Installation par Camepro</a></li>
       <li><a href="/recherche" class="menu-alt">Rechercher un produit</a></li>
     </ul>
   </nav>
@@ -65,6 +100,22 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'i
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
     matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matches) set(false); });
   }
+
+  // Menu déroulant « Boutique » (ordinateur) : clic, survol, Échap, clic à l'extérieur
+  const shop = document.querySelector<HTMLElement>(".shopmenu");
+  const shopBtn = document.querySelector<HTMLButtonElement>('.shop-btn');
+  const panel = document.getElementById('shop-panel');
+  if (shop && shopBtn && panel) {
+    let t: number | undefined;
+    let byHover = false; // ouvert par le survol : le clic qui suit ne doit pas le refermer
+    const open = (v: boolean) => { shopBtn.setAttribute('aria-expanded', String(v)); panel.hidden = !v; if (!v) byHover = false; };
+    shopBtn.addEventListener('click', () => { if (byHover) { byHover = false; return; } open(panel.hidden); });
+    const hover = matchMedia('(hover: hover)');
+    shop.addEventListener('mouseenter', () => { if (hover.matches) { clearTimeout(t); if (panel.hidden) { open(true); byHover = true; } } });
+    shop.addEventListener('mouseleave', () => { if (hover.matches) t = window.setTimeout(() => open(false), 180); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { open(false); shopBtn.focus(); } });
+    document.addEventListener('click', (e) => { if (!panel.hidden && !shop.contains(e.target as Node)) open(false); });
+  }
 </script>
 
 <style>
@@ -76,7 +127,24 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'i
     border-bottom: 1px solid var(--line-dark);
   }
   .bar { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .links { display: flex; gap: 20px; font-size: 13px; }
+  .links { display: flex; align-items: center; gap: 26px; font-size: 13px; }
+  .shopmenu { display: flex; align-items: center; }
+  .shop-btn { display: inline-flex; align-items: center; gap: 6px; height: 56px; padding: 0; background: none; border: 0; color: var(--nav-link); font: inherit; cursor: pointer; transition: color .2s ease; }
+  .shop-btn:hover, .shop-btn.on, .shop-btn[aria-expanded="true"] { color: var(--white); }
+  .shop-btn svg { transition: transform .2s ease; }
+  .shop-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .shop-panel { position: absolute; left: 0; right: 0; top: 100%; background: #0a0a0c; box-shadow: 0 24px 48px rgba(0,0,0,.5); border-bottom: 1px solid var(--line-dark); }
+  .shop-panel[hidden] { display: none; }
+  .panel-in { display: grid; grid-template-columns: repeat(4, 1fr) 0.8fr; gap: 32px; padding-top: 32px; padding-bottom: 40px; }
+  .col-t { font-size: 12px; color: var(--text-2-dark); margin: 0 0 12px; letter-spacing: 0.02em; }
+  .col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .col ul a { display: flex; flex-direction: column; gap: 2px; text-decoration: none; }
+  .col ul a span { color: var(--white); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .col ul a small { color: var(--text-2-dark); font-size: 12px; white-space: normal; }
+  .col ul a:hover span, .col ul a[aria-current="page"] span { color: var(--blue); }
+  .col-more { display: flex; flex-direction: column; gap: 12px; padding-top: 28px; }
+  .links .more-link { color: var(--blue); font-size: 14px; }
+  .links .more-link:hover { color: var(--white); }
   .links .projet { color: var(--blue); }
   .links a { color: var(--nav-link); text-decoration: none; transition: color .2s ease; white-space: nowrap; }
   .links a:hover, .links a.on { color: var(--white); }
@@ -112,6 +180,9 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'i
     .menu-mobile li + li { border-top: 1px solid var(--line-dark); }
     .menu-mobile a { display: block; padding: 16px 0; color: var(--white); text-decoration: none; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
     .menu-mobile a[aria-current="page"], .menu-mobile .menu-alt { color: var(--blue); }
+    .menu-mobile .grp { padding: 12px 0 6px; }
+    .menu-mobile .grp-t { margin: 0; font-size: 12px; color: var(--text-2-dark); letter-spacing: 0.02em; }
+    .menu-mobile .grp a { padding: 8px 0; font-size: 18px; }
   }
   @media (max-width: 520px) { .cart-label { display: none; } .cart { padding: 0 10px; } }
 </style>

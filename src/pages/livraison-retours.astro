@@ -7,7 +7,7 @@ import { EMAIL, SHIPPING } from '../data/site';
   <p>Livraison en France métropolitaine. {SHIPPING.delay}, puis remise au transporteur. Livraison offerte dès {SHIPPING.freeFrom} € d'achat.</p>
   <ul>{SHIPPING.methods.map((m) => <li><strong>{m.label}</strong> : {m.price.toFixed(2).replace('.', ',')} € TTC. {m.info}</li>)}</ul>
   <h2>Retours</h2>
-  <p>Vous avez 14 jours après réception pour changer d'avis. Écrivez-nous à {EMAIL} avec votre numéro de commande, nous vous indiquons l'adresse de retour.</p>
+  <p>Vous avez 14 jours après réception pour changer d'avis. Écrivez-nous à {EMAIL} avec votre numéro de commande, nous vous indiquons l'adresse de retour. Les frais de renvoi sont à votre charge ; le produit doit être complet, dans son emballage d'origine. Le droit de rétractation concerne les particuliers, pas les achats professionnels.</p>
   <h2>Produit défectueux</h2>
   <p>Contactez-nous : nous organisons l'échange ou le remboursement dans le cadre de la garantie légale de conformité.</p>
 </Legal>

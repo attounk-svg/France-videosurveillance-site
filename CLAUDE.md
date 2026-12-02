@@ -81,6 +81,12 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   « Idéal pour », « Bon à savoir » ; section « Pourquoi choisir ce produit » de la fiche, description fabricant repliée dessous.
   Uniquement des faits lus dans la description / la référence, ou vérifiés sur le site du fabricant et notés avec leur source
   dans `src/data/fiches-officielles.json` (ref → ip, micro, sd, ia, angle, onvif, modes, source). Validé par Kellian.
+- Fiches techniques Smart SD : `NODE_USE_ENV_PROXY=1 node scripts/recuperer-datasheets.mjs` télécharge la datasheet PDF de chaque
+  produit sans fiche officielle (visible seulement connecté : cookie Smart SD dans le secret réseau « smartsd.com » de l'environnement,
+  valable ~30 jours). PDF dans `data/fournisseur/datasheets/` (non versionné), liste dans `data/datasheets-smartsd.json`.
+  Les faits lus dans ces PDF sont dans fiches-officielles.json avec `source` = « Fiche technique <Marque> <fichier.pdf> » (pas de lien
+  sur la fiche produit, le PDF n'étant pas public). En cas d'écart entre datasheet et description Smart SD sur un point important
+  (alimentation, modèle), la fiche est laissée de côté ; jamais de garantie reprise des datasheets.
 - Clients non spécialistes : tout doit être expliqué simplement. `src/lib/specs.ts` lit les caractéristiques clés dans la
   description (`specsOf`, chaque ligne avec une phrase « en clair »), compare les versions d'une fiche (`compareVersions` →
   libellé des boutons + tableau « Quelle version choisir ? ») et explique les termes techniques (`GLOSSAIRE`, rubrique « En clair »).

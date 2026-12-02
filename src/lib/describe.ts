@@ -7,8 +7,8 @@ import { specsOf } from './specs';
 import OFFICIEL from '../data/fiches-officielles.json';
 
 /** Informations vérifiées sur le site du fabricant (src/data/fiches-officielles.json). */
-interface Officiel { source: string; ip?: string; ik?: string; micro?: boolean; sd?: number; ia?: string; angle?: number; onvif?: boolean; modes?: string }
-const officielOf = (ref: string) => (OFFICIEL as unknown as Record<string, Officiel>)[ref];
+interface Officiel { found?: boolean; source: string; ip?: string; ik?: string; micro?: boolean; hautParleur?: boolean; sd?: number; ia?: string; angle?: number; onvif?: boolean; modes?: string; faits?: Point[] }
+const officielOf = (ref: string) => { const o = (OFFICIEL as unknown as Record<string, Officiel>)[ref]; return o && o.found !== false && o.source ? o : undefined; };
 
 export interface Point { t: string; d: string }
 export interface Note { text: string; href?: string; link?: string }
@@ -68,8 +68,10 @@ export function salesCopyOf(g: Group, p: Product = g.main): SalesCopy {
   if (g.category === 'cameras' && (f.forme || /^Caméra/.test(g.title))) {
     // Compléments vérifiés sur le site du fabricant
     if (off?.ip && !sp.ip) sp.ip = { key: 'ip', label: 'Utilisation', value: `Intérieur et extérieur (${off.ip})`, plain: 'Étanche à la pluie et à la poussière.' };
-    if (off?.ia && !sp.ia) sp.ia = { key: 'ia', label: 'Détection intelligente', value: 'Personnes et véhicules', plain: 'Ignore les animaux, la pluie ou les branches : alertes beaucoup plus fiables.' };
-    if (off?.micro && !sp.audio) sp.audio = { key: 'audio', label: 'Audio', value: 'Micro intégré', plain: 'Enregistre le son avec l’image.' };
+    if (off?.ia) sp.ia = { key: 'ia', label: 'Détection intelligente', value: 'Personnes et véhicules', plain: `${off.ia.replace(/\.$/, '')} : des alertes fiables, sans fausse alarme à cause des animaux ou de la pluie.` };
+    if (off?.micro && off?.hautParleur && (!sp.audio || sp.audio.value === 'Micro intégré')) sp.audio = { key: 'audio', label: 'Audio', value: 'Micro et haut-parleur intégrés', plain: 'On peut écouter et parler à distance depuis le téléphone.' };
+    else if (off?.micro && !sp.audio) sp.audio = { key: 'audio', label: 'Audio', value: 'Micro intégré', plain: 'Enregistre le son avec l’image.' };
+    if (off?.ik && !sp.ik) sp.ik = { key: 'ik', label: 'Anti-vandale', value: `Oui (${off.ik})`, plain: 'Résiste aux coups.' };
     if (off?.sd && !sp.sd) sp.sd = { key: 'sd', label: 'Stockage intégré', value: `Carte microSD jusqu’à ${off.sd} Go`, plain: 'Peut enregistrer seule, sans enregistreur.' };
     const ext = !!sp.ip || f.forme === 'Bullet';
     const res = f.res ?? 0;
@@ -90,7 +92,7 @@ export function salesCopyOf(g: Group, p: Product = g.main): SalesCopy {
     pt('nuit', 'Vision de nuit : {v}');
     pt('ia', 'Détection intelligente des personnes et véhicules');
     pt('objectif', 'Objectif {v}');
-    if (off?.angle && sp.objectif) points[points.length - 1].d = `Grand angle : environ ${off.angle}° de champ horizontal, de quoi couvrir une entrée, une pièce ou une cour.`;
+    if (off?.angle && sp.objectif && /objectif/i.test(points.at(-1)?.t ?? '')) points[points.length - 1].d = off.angle >= 80 ? `Grand angle : environ ${off.angle}° de champ horizontal, de quoi couvrir une entrée, une pièce ou une cour.` : `Champ horizontal d’environ ${off.angle}° : une vue plus serrée, qui porte plus loin.`;
     if (off?.modes) points.push({ t: 'Éclairage au choix', d: `${off.modes} : vous choisissez entre discrétion et image en couleur.` });
     pt('dissuasion', 'Dissuasion active');
     pt('audio', '{v}');
@@ -378,7 +380,12 @@ export function salesCopyOf(g: Group, p: Product = g.main): SalesCopy {
     if (/boitier|boite|junction|jonction|support/.test(nm) && !notes.some((x) => /compatibilit/.test(x.text))) notes.push({ text: 'Vérifiez la compatibilité avec votre équipement dans la description du fabricant ci-dessous.' });
   }
   if (!accroche) accroche = `${g.title} : un produit ${g.brand} sélectionné par un installateur professionnel.`;
-  return { accroche, intro, points: points.filter((x) => x.t).slice(0, 9), usages, notes, source: off?.source };
+  // Points forts relevés sur la fiche officielle du fabricant (sans doublon avec ceux déjà présents)
+  for (const x of off?.faits ?? []) {
+    const k = n(x.t).split(' ').filter((w) => w.length > 3);
+    if (x.t && x.d && !points.some((y) => k.some((w) => n(y.t).includes(w)))) points.push(x);
+  }
+  return { accroche, intro, points: points.filter((x) => x.t).slice(0, 10), usages, notes, source: off?.source };
 }
 
 /** Accroche seule (meta description, cartes). */

@@ -440,7 +440,10 @@ export function projectData() {
   }).filter((c) => c.forme && c.forme !== 'PTZ' && c.forme !== 'Fisheye');
   const recs = GROUPS.filter((g) => g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '')).map((g) => {
     const s = sp(g); const mp = (g.main.model ?? '').match(/[-/](\d{1,2})P\b/i);
-    return { ...it(g), b: g.brand, ip: facetsOf(g).forme === 'NVR (IP)' ? 1 : 0, ch: facetsOf(g).res ?? 0, poe: num(s.poeports) || (mp ? +mp[1] : 0) };
+    const ch = facetsOf(g).res ?? 0;
+    // Dahua : « -P » sans chiffre (NVR4104-P, NVR4104HS-P) = une prise PoE par caméra
+    const allPoe = g.brand === 'Dahua' && /-P(-|$)/i.test(g.main.model ?? '');
+    return { ...it(g), b: g.brand, ip: facetsOf(g).forme === 'NVR (IP)' ? 1 : 0, ch, poe: num(s.poeports) || (mp ? +mp[1] : 0) || (allPoe ? ch : 0) };
   }).filter((r) => r.ch > 0);
   const hdds = GROUPS.filter((g) => facetsOf(g).forme === 'Disque dur').map((g) => ({ ...it(g), to: num(sp(g).capacite) })).filter((h) => h.to > 0);
   const switches = GROUPS.filter((g) => g.category === 'reseau' && facetsOf(g).type === 'Switchs' && /poe/.test(n(`${g.name} ${g.main.description ?? ''}`)) && !/sans (ports? )?poe/.test(n(`${g.name} ${g.main.description ?? ''}`)))

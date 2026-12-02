@@ -236,8 +236,12 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
           // Switch PoE de la même marque que les caméras, sinon Dahua ou Hikvision
           const swFor = (need: number) => { const ok = D.switches.filter((s: I) => (s.ports as number) >= need + 1);
             return cheapest(ok.filter((s: I) => s.b === best!.brand)) ?? cheapest(ok.filter((s: I) => s.b === 'Dahua' || s.b === 'Hikvision')) ?? cheapest(ok) ?? cheapest(D.switches); };
+          // Taille au plus juste (consigne de Kellian) : 4 caméras max → enregistreur 4 voies, 5 à 8 → 8 voies, 9 à 16 → 16 voies…
+          // En IP, toujours avec PoE intégré ; s'il n'en existe pas à cette taille, la plus petite taille au-dessus qui en a.
+          const smallest = (l: I[]) => { const m = Math.min(...l.map((r) => r.ch as number)); return cheapest(l.filter((r) => r.ch === m)); };
           const withPoe = recs.filter((r: I) => (r.poe as number) >= total);
-          const rec = ip ? (cheapest(withPoe) ?? cheapest(recs)) : cheapest(recs);
+          const partPoe = recs.filter((r: I) => (r.poe as number) > 0);
+          const rec = ip ? (withPoe.length ? smallest(withPoe) : partPoe.length ? smallest(partPoe) : smallest(recs)) : recs.length ? smallest(recs) : undefined;
           if (!rec) notes.push(`Aucun enregistreur ${recBrand} pour ${total} caméras dans le catalogue : contactez-nous.`);
           const poeOk = !!rec && (rec.poe as number) >= total;
           push('Enregistrement', rec, 1, ip ? (poeOk ? `PoE intégré (le câble réseau alimente aussi les caméras) : les ${total} caméras se branchent directement dessus` : 'Enregistreur pour caméras IP') : 'Enregistreur pour caméras analogiques');

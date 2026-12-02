@@ -462,5 +462,19 @@
     "Ajax": {
       "controle-acces": "alarmes"
     }
-  }
+  },
+  "exclureRefs": [
+    {
+      "ref": "20321092",
+      "pourquoi": "Dahua NVR4104HS-P-EI : quasi identique au NVR4104-P-EI, plus cher (consigne de Kellian)"
+    },
+    {
+      "ref": "20321375",
+      "pourquoi": "Dahua NVR4104HS-P-4KS3 : même logique, quasi identique au NVR4104-P-4KS3"
+    },
+    {
+      "ref": "20503092",
+      "pourquoi": "Hikvision DS-7604NXI-K1(E) : doublon du DS-7604NXI-K1(D), même prix"
+    }
+  ]
 }

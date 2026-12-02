@@ -12,6 +12,7 @@ export const GLOSSAIRE: { re: RegExp; term: string; plain: string }[] = [
   { re: /\bpoe\b/, term: 'PoE', plain: 'Un seul câble réseau (RJ45) apporte le courant et transmet l’image : pas de prise électrique à côté de la caméra.' },
   { re: /\bpoc\b/, term: 'PoC', plain: 'Le câble coaxial apporte à la fois le courant et l’image (caméras analogiques).' },
   { re: /acusense/, term: 'AcuSense', plain: 'Détection intelligente Hikvision : reconnaît les personnes et les véhicules, et ignore les animaux, les feuilles ou la pluie. Beaucoup moins de fausses alertes.' },
+  { re: /acuseek/, term: 'AcuSeek', plain: 'Recherche intelligente Hikvision : on retrouve vite un passage dans les enregistrements en tapant une description (« homme en rouge », « voiture blanche »…).' },
   { re: /wizsense/, term: 'WizSense', plain: 'Détection intelligente Dahua : distingue les personnes et les véhicules du reste pour éviter les fausses alertes.' },
   { re: /wizmind/, term: 'WizMind', plain: 'Gamme professionnelle Dahua à intelligence avancée (comptage, reconnaissance, analyse de scène).' },
   { re: /colorvu|full ?colou?r|wizcolor/, term: 'Couleur la nuit (ColorVu / Full Color)', plain: 'Image en couleur même la nuit grâce à une petite lumière blanche intégrée, au lieu du noir et blanc habituel.' },
@@ -98,8 +99,12 @@ export function specsOf(p: Product): Spec[] {
   if (p.category === 'enregistreurs' && ch) push('voies', 'Nombre de caméras', `Jusqu’à ${ch[1]} caméras`);
   const poePorts = t.match(/(\d{1,2})\s?(?:x\s?)?(?:ports? )?poe/);
   if ((p.category === 'enregistreurs' || p.category === 'reseau') && poePorts && +poePorts[1] > 1) push('poeports', 'Ports PoE', `${poePorts[1]} ports`, 'Les caméras se branchent directement dessus, sans switch ni alimentation en plus.');
-  const hdd = t.match(/(\d{1,2})\s?(?:x\s?)?(?:hdd|baies?|disques? durs?|sata)/);
-  if (p.category === 'enregistreurs' && hdd && !/disque dur de|drive/.test(t)) push('baies', 'Disques durs', `${hdd[1]} emplacement${+hdd[1] > 1 ? 's' : ''}`);
+  // Nombre de disques : lu dans la description, sinon dans la référence (Dahua NVR4104 → 1, NVR4204 → 2 ; Hikvision -K1, -I2, -M4…)
+  const mdl = p.model ?? '';
+  const hddN = t.match(/(\d{1,2})\s?(?:x\s?)?(?:hdd|baies?|disques? durs?|sata)/)?.[1]
+    ?? (/nvr|nxi|\bni-/i.test(mdl) ? (p.brand === 'Dahua' ? mdl.match(/NVR\d(\d)\d{2}/)?.[1] : p.brand === 'Hikvision' ? mdl.match(/-(?:K|I|M|Q)(\d)\b/)?.[1] : undefined) : undefined);
+  if (p.category === 'enregistreurs' && hddN && !/disque dur de|drive/.test(t)) push('baies', 'Disques durs', `${hddN} emplacement${+hddN > 1 ? 's' : ''}`,
+    +hddN > 1 ? 'Plusieurs disques : plus de jours d’enregistrement gardés (disques vendus à part).' : 'Un disque dur à ajouter (vendu à part) : suffit pour la plupart des petites installations.');
   const to = t.match(/(\d{1,2})\s?(?:to|tb)\b/);
   if (to && /disque|drive|hdd|purple|skyhawk/.test(t)) push('capacite', 'Capacité', `${to[1]} To`, 'Plus la capacité est grande, plus on garde de jours d’enregistrement.');
   if (p.category === 'reseau') {

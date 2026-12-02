@@ -61,7 +61,9 @@ export function variantInfo(brand, model, name) {
   }
   // Objectif fixe et zoom motorisé / varifocal : deux fiches distinctes (prix et usage très différents)
   const zoom = /–|\+|-z[a-z]*s?\b|-z-|zoom|motoris|varifocal|\bvf\b/i.test(`${objectif ?? ''} ${model}`) && !/^Double/.test(objectif ?? '');
-  return { group: `${brand}|${norm(base).replace(/[^a-z0-9]+/g, '')}${zoom ? '|zoom' : ''}`, couleur, objectif, version };
+  // Enregistreur avec PoE intégré (/4P, -8P, -P, 16PAC…) et sans PoE : deux fiches distinctes
+  const poe = /NVR|NXI|\bNI-|-E\d{2}NI/i.test(model) && /[-/]\d{0,2}H?P(\b|[-(/])|\d{1,2}PAC\b/i.test(model);
+  return { group: `${brand}|${norm(base).replace(/[^a-z0-9]+/g, '')}${zoom ? '|zoom' : ''}${poe ? '|poe' : ''}`, couleur, objectif, version };
 }
 
 // --- Seconde passe : nettoyage des groupes ----------------------------------------------

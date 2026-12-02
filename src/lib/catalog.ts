@@ -241,7 +241,7 @@ export function facetsOf(g: Group): Facets {
   if (g.category === 'enregistreurs') {
     out.forme = /\b(psu|alimentation|bloc d.alimentation|converter|convertisseur|eoc|extender|transceiver)\b/.test(nm) ? undefined
       : /\b(disque dur|disque de surveillance|hdd|purple|skyhawk|drive)\b/.test(nm) ? 'Disque dur'
-      : /\b(xvr|dvr|penta-?brid|video recorder|turbo ?hd|hdtvi|hdcvi|analogique)\b/.test(t) ? 'XVR / DVR (analogique)'
+      : /\b(xvr|dvr|penta-?brid|turbo ?hd|hdtvi|hdcvi|analogique)\b/.test(t) || (/\bvideo recorder\b/.test(t) && !/network video recorder|\bnvr\b/.test(t)) ? 'XVR / DVR (analogique)'
       : /\bnvr\b|enregistreur (video )?reseau|network video/.test(t) ? 'NVR (IP)' : /\b(disque|hdd)\b/.test(t) ? 'Disque dur' : undefined;
     const c = t.match(/\b(\d{1,2})\s?(?:canaux|ch|voies|channels?)\b/); if (c) out.res = +c[1];
   }
@@ -279,7 +279,16 @@ export function titleOf(g: Group): string | undefined {
     if (f.forme === 'Disque dur') return s.capacite ? `Disque dur vidéosurveillance ${g.brand} ${s.capacite}` : undefined;
     const voies = s.voies?.match(/\d+/)?.[0];
     if (!voies) return undefined;
-    if (f.forme === 'NVR (IP)') return `Enregistreur ${g.brand} ${voies} caméras IP${s.poeports || /[-/]\d{0,2}P(-|\b)/i.test(g.main.model ?? '') ? ' avec PoE intégré' : ''}`;
+    if (f.forme === 'NVR (IP)') {
+      const m = g.main.model ?? '';
+      const poe = s.poeports || /[-/]\d{0,2}H?P(-|\b)/i.test(m) || /\d{1,2}PAC\b/.test(m);
+      // Dahua : le 2e chiffre du modèle = nombre de disques durs (NVR4104 → 1, NVR4204 → 2) ; WizSense = détection IA humains / véhicules
+      // Hikvision : K1 / I2 / M4… = nombre de disques durs ; SSD inclus si indiqué dans le modèle
+      const hdd = g.brand === 'Dahua' ? m.match(/NVR\d(\d)\d{2}/)?.[1] : g.brand === 'Hikvision' ? m.match(/-(?:K|I|M|Q)(\d)\b/)?.[1] : undefined;
+      const ssd = m.match(/SSD ?(\d+) ?T/i)?.[1];
+      const plus = [/wizsense/.test(t) ? 'IA WizSense' : '', /acuseek/.test(t) ? 'recherche IA AcuSeek' : '', ssd ? `SSD ${ssd} To inclus` : hdd ? `${hdd} disque${+hdd > 1 ? 's durs' : ' dur'}` : ''].filter(Boolean).join(', ');
+      return `Enregistreur ${g.brand} ${voies} caméras IP${poe ? ' avec PoE intégré' : ' (non PoE)'}${plus ? ` – ${plus}` : ''}`;
+    }
     if (f.forme === 'XVR / DVR (analogique)') return `Enregistreur ${g.brand} ${voies} caméras analogiques HD`;
     return undefined;
   }
@@ -309,7 +318,8 @@ export function titleOf(g: Group): string | undefined {
   }
   if (g.category === 'reseau' && /switch|commutateur/.test(t)) {
     const ports = s.ports?.match(/\d+/)?.[0];
-    return ports ? `Switch ${s.budget || /poe/.test(t) ? 'PoE ' : ''}${ports} ports ${g.brand}${/gigabit|1000/.test(t) ? ' Gigabit' : ''}` : undefined;
+    const poe = s.budget || (/poe/.test(t) && !/sans (ports? )?poe|non[- ]poe/.test(t));
+    return ports ? `Switch ${poe ? 'PoE ' : ''}${ports} ports ${g.brand}${/gigabit|1000/.test(t) ? ' Gigabit' : ''}${poe ? '' : ' (non PoE)'}` : undefined;
   }
   if (g.category === 'controle-acces') {
     if (/ventouse|bandeau|cpreg|\bdan\b/.test(t)) return `Ventouse électromagnétique ${/bandeau|cpreg/.test(t) ? 'en bandeau ' : ''}${g.brand}${s.force ? ` ${s.force}` : ''}`;
@@ -441,7 +451,7 @@ export function projectData() {
       color: /couleur|lumiere blanche|hybride/.test(n(`${s.nuit ?? ''} ${g.main.description ?? ''}`)) ? 1 : 0, ext: outdoor ? 1 : 0, ia: s.ia || /\bia\b|intelligence artificielle|alimentee par ia/.test(n(g.main.description ?? '')) ? 1 : 0, ik: s.ik ? 1 : 0, box };
   }).filter((c) => c.forme && c.forme !== 'PTZ' && c.forme !== 'Fisheye');
   const recs = GROUPS.filter((g) => g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '')).map((g) => {
-    const s = sp(g); const mp = (g.main.model ?? '').match(/[-/](\d{1,2})P\b/i) ?? (g.main.model ?? '').match(/\b[A-Z0-9]*?(\d{1,2})PAC\b/);
+    const s = sp(g); const mp = (g.main.model ?? '').match(/[-/](\d{1,2})H?P\b/i) ?? (g.main.model ?? '').match(/\b[A-Z0-9]*?(\d{1,2})PAC\b/);
     const ch = facetsOf(g).res ?? 0;
     // Dahua : « -P » sans chiffre (NVR4104-P, NVR4104HS-P) = une prise PoE par caméra
     const allPoe = g.brand === 'Dahua' && /-P(-|$)/i.test(g.main.model ?? '');

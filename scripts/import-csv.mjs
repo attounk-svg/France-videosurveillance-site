@@ -118,6 +118,10 @@ for (const r of rows) {
   let category = (sel?.categorie || '').trim() || classify(`${description} ${model}`);
   if (category === 'cameras' && cfg.camerasMarques && !cfg.camerasMarques.includes(brand)) category = 'accessoires';
   if (cfg.categoriesParMarque?.[brand]?.[category]) category = cfg.categoriesParMarque[brand][category];
+  // Ajax : tout ce qui est rouge appartient à la gamme incendie (Type4 Hub 4G Red, ReX Red…)
+  if (brand === 'Ajax' && category && category !== 'exclure' && /\b(red|rouge)\b/i.test(`${model} ${description}`)) category = 'incendie';
+  // Références retirées à la main (doublons quasi identiques…), voir import-config.json
+  if (cfg.exclureRefs?.some((x) => x.ref === ref)) category = 'exclure';
   const buy = num(col(r, 'prixAchatHT'));
   const publicHT = num(col(r, 'prixPublicHT'));
   const coef = cfg.coefficientsParMarque?.[brand] ?? cfg.coefficient;
@@ -145,6 +149,11 @@ for (const r of rows) {
 
 // Déclinaisons (couleur, objectif, version) regroupées sous une même fiche ; doublons d'emballage retirés
 const before = out.length;
+// Dahua : la version « HS » (boîtier compact) d'un enregistreur est quasi identique à la version normale → on ne garde que la normale
+const modeles = new Set(out.map((p) => p.model));
+const hsRetires = out.filter((p) => p.brand === 'Dahua' && /^(DHI?-)?NVR\d{4}HS-/.test(p.model ?? '') && modeles.has(p.model.replace(/(NVR\d{4})HS-/, '$1-')));
+for (const p of hsRetires) out.splice(out.indexOf(p), 1);
+if (hsRetires.length) console.log(`Doublons « HS » Dahua retirés : ${hsRetires.map((p) => p.model).join(', ')}`);
 for (const p of out) {
   const de = SIMILAIRES[p.ref]; if (!de || p.image) continue;
   const src = out.find((x) => x.ref === de);

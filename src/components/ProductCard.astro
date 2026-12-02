@@ -1,6 +1,6 @@
 ---
 import ProductMedia from './ProductMedia.astro';
-import { type Group, groupUrl, fmtPrice, fmtHT, discount, optionSummary } from '../lib/catalog';
+import { type Group, groupUrl, fmtPrice, fmtHT, discount, optionSummary, keypadBadge } from '../lib/catalog';
 interface Props { group: Group; }
 const { group: g } = Astro.props;
 const p = g.main;
@@ -8,6 +8,7 @@ const url = groupUrl(g);
 const multi = g.variants.length > 1;
 const from = multi && g.variants.some((x) => x.price !== g.minPrice);
 const off = discount(p);
+const kb = keypadBadge(g);
 const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, name: g.title };
 ---
 <article class="pcard">
@@ -19,6 +20,7 @@ const shown = { ...p, image: p.image ?? g.variants.find((x) => x.image)?.image, 
     <span class="pcard-brand">{g.brand}{p.model && !multi && <span class="pcard-ref"> · {p.model}</span>}</span>
     <h3><a href={url}>{g.title}</a></h3>
     {multi && <span class="pcard-opts">{optionSummary(g)}</span>}
+    {kb && <span class:list={['pcard-kb', { no: kb !== 'Compatible badge' }]}>{kb === 'Compatible badge' ? '✓ Compatible badge' : 'Code uniquement (sans badge)'}</span>}
     {g.title !== g.name ? <p>{g.name}</p> : p.short && p.short !== p.name && <p>{p.short}</p>}
     <div class="pcard-foot">
       <span class="price">{from && <small>dès </small>}{fmtPrice(g.minPrice)}{off > 0 && <s>{fmtPrice(p.oldPrice!)}</s>}<span class="ht">{fmtHT(g.minPrice)} HT</span></span>

@@ -224,3 +224,6 @@ a:hover { color: var(--blue-hover); }
 .pcard-opts { font-size: 13px; font-weight: 500; color: var(--blue-text); }
 .price small { font-size: 13px; font-weight: 500; color: var(--text-2-light); }
 .price .ht { display: block; font-size: 12px; font-weight: 400; color: var(--text-2-light); letter-spacing: 0; }
+
+.pcard-kb { font-size: 13px; font-weight: 600; color: #1d7a3a; }
+.pcard-kb.no { color: var(--text-2-light); font-weight: 500; }

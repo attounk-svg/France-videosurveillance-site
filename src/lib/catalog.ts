@@ -129,18 +129,18 @@ export const toItem = (g: Group) => {
     short: p.short && p.short !== p.name ? p.short.slice(0, 110) : undefined,
     image: p.image ?? g.variants.find((x) => x.image)?.image, url: groupUrl(g), stock: p.stock ?? null,
     ...(multi && { from: g.variants.some((x) => x.price !== g.minPrice), opts: optionSummary(g), models: g.variants.map((x) => x.model).join(' ') }),
-    designation: g.name,
+    designation: g.name, kb: keypadBadge(g),
   };
 };
 
 // --- Caractéristiques déduites du texte (filtres de catégorie) ---------------------------
 const n = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-export interface Facets { res?: number; forme?: string; techno?: string; type?: string; kit?: string }
+export interface Facets { res?: number; forme?: string; techno?: string; type?: string; kit?: string; badge?: string }
 /** Type de produit par catégorie (choix rapide en tête de liste) : on lit le nom d'abord, puis la description. */
 const TYPES: Record<string, [RegExp, string][]> = {
   alarmes: [
     [/^(?:[a-z0-9 ]{0,12})?(bracket|support|batterie|battery|back-?up|psu|alimentation|antenne|antenna|ext antenna|plaque|boitier|case|cadre|smartbracket|casing)\b|^(?:ajax )?(12-24v|12v|6v|220v)\b/, 'Accessoires d’alarme'],
-    [/^(?:ajax )?(carte|cartes|badge|badges|pass|tag|batch of|cles? de mifare|lot de \d+ (badges|cartes))\b|^(?:dahua )?(ic-sm|mw-desfire)|^ds-k7m/, 'Claviers et badges'], [/\bkit\b/, 'Kits alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b/, 'Centrales'],
+    [/^(?:ajax |airshield )?(carte|cartes|badge|badges|pass|tag|batch of|cles? de mifare|mifare card|desfire card|lot de \d+ (badges|cartes))\b|^(?:dahua )?(ic-sm|mw-desfire)|^ds-k7m/, 'Claviers et badges'], [/\bkit\b/, 'Kits alarme'], [/\b(hub|centrale|control panel|panneau de controle)\b/, 'Centrales'],
     [/motioncam|camera irp|pir-?cam/, 'Détecteurs avec photo'], [/mouvement|motion|\bpir\b|\birp\b|infrarouge passif|double technologie|rideau|curtain|barriere/, 'Détecteurs de mouvement'],
     [/contact|ouverture|doorprotect|magnetique|magnet\b/, 'Détecteurs d’ouverture'],
     [/fumee|smoke|fireprotect|chaleur|incendie|\bco\b|monoxyde|fuite|leak|inondation|bris de (vitre|glace)|glassprotect|choc|vibration|shock|temperature/, 'Capteurs (fumée, eau, chocs…)'],
@@ -183,6 +183,19 @@ const TYPES: Record<string, [RegExp, string][]> = {
   ],
 };
 const memo = new Map<string, Facets>();
+// Claviers : compatibles badge si la description le dit, ou si un badge du catalogue cite la référence du clavier
+const BADGE_TEXT = () => (BADGE_TEXT_CACHE ??= PRODUCTS.filter((p) => /^(carte|cartes|badge|badges|tag|pass|cles? de mifare)|\b(card|carte de proximite)\b/.test(n(`${p.name} ${p.model ?? ''}`).slice(0, 60))).map((p) => n(`${p.name} ${p.description ?? ''} ${p.model ?? ''}`)).join(' | '));
+let BADGE_TEXT_CACHE: string | undefined;
+export function keypadBadge(g: Group): 'Compatible badge' | 'Code uniquement' | undefined {
+  if (!['alarmes', 'controle-acces'].includes(g.category)) return undefined;
+  const nm = n(`${g.name} ${g.main.model ?? ''}`);
+  if (!/clavier|keypad|riscontrol/.test(nm) || /^(carte|cartes|badges?|tag|pass|ajax batch|batch of)/.test(n(g.name)) || /^(?:[a-z0-9 ]{0,12})?(spare battery|batterie|battery case|support|bracket|boitier de piles)/.test(n(g.name)) || /battery case|kit cr123/.test(n(g.main.model ?? ''))) return undefined;
+  const t = n(`${g.name} ${g.main.description ?? ''} ${g.main.model ?? ''}`);
+  if (/badge|rfid|\bpass\b|\btag\b|lecteur|proximit|mifare|\bcartes?\b|\bcard\b|keypad (plus|touch|outdoor)|nfc/.test(t)) return 'Compatible badge';
+  const ref = n(g.main.model ?? '').replace(/^dhi?-/, '').match(/^[a-z]{2,4}\d{2,4}[a-z]?/)?.[0];
+  if (ref && ref.length >= 5 && BADGE_TEXT().includes(ref)) return 'Compatible badge';
+  return 'Code uniquement';
+}
 export function facetsOf(g: Group): Facets {
   const hit = memo.get(g.key); if (hit) return hit;
   const t = n(`${g.name} ${g.main.description ?? ''} ${g.main.model ?? ''}`);
@@ -191,6 +204,8 @@ export function facetsOf(g: Group): Facets {
   memo.set(g.key, out);
   const rules = TYPES[g.category];
   if (rules) out.type = (rules.find(([re]) => re.test(nm)) ?? rules.find(([re]) => re.test(t)))?.[1] ?? 'Autres';
+  const kb = keypadBadge(g);
+  if (kb) out.badge = kb;
   if (g.category === 'interphones') {
     out.techno = /\b(2 ?fils|2-?wire|deux fils|analogique|4 ?fils)\b/.test(t) ? 'Analogique (2 fils)' : /\b(ip|poe|sip|reseau|wi-?fi|rj45)\b/.test(t) ? 'IP' : undefined;
     out.kit = /\bkit\b/.test(nm) || /\bkit\b/.test(t.slice(0, 80)) ? 'Kit complet' : 'À l’unité';
@@ -259,14 +274,15 @@ export function titleOf(g: Group): string | undefined {
     // Le nom du produit d'abord (plus fiable), la description ensuite
     const nm = tn(`${g.name} ${p.model ?? ''}`);
     const first = /^(back-?up )?(batterie|battery)|batterie de secours|internal battery/.test(nm) ? 'Batterie de secours'
-      : /^(?:ajax )?(carte|cartes|badges?|pass|tag|batch of)\b|carte d.acces/.test(nm) ? 'Badge d’accès' : undefined;
+      : /^(?:ajax |airshield )?(carte|cartes|badges?|pass|tag|batch of|mifare card|desfire card)\b|carte d.acces|carte de proximite|\b(mifare|desfire) card\b/.test(nm) ? 'Badge d’accès' : undefined;
     const type = first ?? ALARM_TYPES.find(([re]) => re.test(nm))?.[1] ?? ALARM_TYPES.find(([re]) => re.test(t))?.[1];
     if (!type) return undefined;
     // Nom commercial du modèle (Ajax : MotionProtect Plus, Hub 2…) quand il est lisible
     const line = g.brand === 'Ajax' ? (p.model ?? '').replace(/\(.*?\)|\b(black|white|noir|blanc)\b|-[bw]\b|^ajax\s+|\bbatch of\b/gi, '').replace(/[\s-]+$/, '').replace(/\s+/g, ' ').trim() : '';
     const radio = /batterie|badge/i.test(type) ? '' : /sans fil/.test(tn(s.radio ?? '')) ? ' sans fil' : /filaire/.test(tn(s.radio ?? '')) ? ' filaire' : '';
     const where = /exterieur|outdoor|externe/.test(t) && /sirene|detecteur|mouvement|motion/.test(tn(type)) ? ' extérieur' : '';
-    return cap(`${type}${radio}${where} ${g.brand}${line && line.length < 40 ? ` ${line}` : ''}`);
+    const kbT = type === 'Clavier d’alarme' && keypadBadge(g) === 'Compatible badge' ? ' avec lecteur de badge' : '';
+    return cap(`${type}${radio}${kbT}${where} ${g.brand}${line && line.length < 40 ? ` ${line}` : ''}`);
   }
   if (g.category === 'incendie') {
     const ty = facetsOf(g).type;
@@ -408,7 +424,7 @@ export function projectData() {
   const byType = (cat: string, type: string, extra?: (g: Group) => boolean) => GROUPS.filter((g) => g.category === cat && facetsOf(g).type === type && (!extra || extra(g)))
     .map((g) => { const d = n(`${g.name} ${g.main.description ?? ''} ${g.main.model ?? ''}`); return { ...it(g), b: g.brand,
       ext: /exterieur|outdoor|externe|street/.test(d) ? 1 : 0, wl: g.brand === 'Ajax' || /sans fil|wireless|jeweller|868|airshield/.test(d) ? 1 : 0,
-      g4: /\b(4g|lte)\b/.test(d) ? 1 : 0, rfid: /badge|rfid|\bpass\b|\btag\b|lecteur|proximit|keypad plus/.test(d) ? 1 : 0,
+      g4: /\b(4g|lte)\b/.test(d) ? 1 : 0, rfid: keypadBadge(g) === 'Compatible badge' ? 1 : 0,
       badge: /^(?:ajax )?(carte|cartes|badges?|pass|tag|batch of)\b|^badge/.test(n(g.title)) || /^(carte|badge|pass|tag|batch)/.test(n(g.main.model ?? '')) ? 1 : 0,
       pro: /type4|superior|fire hub|incendie|hybrid/.test(d) ? 1 : 0, pack: +(d.match(/\((\d+) ?(?:pcs|pieces)\)|lot de (\d+)/)?.slice(1).find(Boolean) ?? 1) }; })
     .sort((a, b) => a.p - b.p);

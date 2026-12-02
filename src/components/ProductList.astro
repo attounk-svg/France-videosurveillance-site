@@ -23,7 +23,7 @@ const cat = groups[0]?.category;
 const side = [
   { k: 'type', label: 'Type' }, { k: 'forme', label: cat === 'enregistreurs' ? 'Type' : 'Forme' },
   { k: 'res', label: cat === 'enregistreurs' ? 'Nombre de caméras' : 'Résolution', unit: cat === 'enregistreurs' ? ' caméras' : ' MP' },
-  { k: 'techno', label: 'Technologie' }, { k: 'kit', label: 'Kit' },
+  { k: 'techno', label: 'Technologie' }, { k: 'kit', label: 'Kit' }, { k: 'badge', label: 'Badge' },
 ].filter((x) => x.k !== quickCfg?.key && uniq(x.k).size > 1);
 const maxPrice = Math.ceil(Math.max(...groups.map((g) => g.minPrice), 10) / 10) * 10;
 ---

@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import ProductMedia from '../../components/ProductMedia.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import InstallBanner from '../../components/InstallBanner.astro';
-import { GROUPS, type Group, type Product, type OptionKey, OPTION_LABELS, groupUrl, groupsByCategory, fmtPrice, fmtHT, discount, IS_DEMO, compatibleAccessories, installComplements } from '../../lib/catalog';
+import { facetsOf, GROUPS, type Group, type Product, type OptionKey, OPTION_LABELS, groupUrl, groupsByCategory, fmtPrice, fmtHT, discount, IS_DEMO, compatibleAccessories, installComplements } from '../../lib/catalog';
 import { categoryName, SHIPPING, SITE_URL, SITE_NAME } from '../../data/site';
 import { specsOf, glossaryOf, compareVersions } from '../../lib/specs';
 
@@ -29,7 +29,10 @@ const values = (k: OptionKey) => [...new Set(g.variants.map((x) => x.variant?.[k
 const cmp = g.options.includes('version') ? compareVersions(g.variants) : null;
 // Libellé en clair de chaque version : ce qu'elle apporte de plus (sinon l'indice tiré du nom)
 const hints = new Map(g.variants.filter((x) => x.variant?.version).map((x) => [x.variant!.version, cmp?.summary[x.variant!.version!] ?? x.variant!.hint]));
-const specs = specsOf(p);
+const kbFacet = facetsOf(g).badge;
+const kbSpec = kbFacet ? [{ key: 'badge', label: 'Lecteur de badge', value: kbFacet === 'Compatible badge' ? 'Oui, compatible badges' : 'Non, code uniquement',
+  plain: kbFacet === 'Compatible badge' ? 'On peut armer / ouvrir avec un badge en plus du code. Pensez à commander les badges de la même marque.' : 'Ce clavier ne lit pas les badges : armement par code, application ou télécommande.' }] : [];
+const specs = [...kbSpec, ...specsOf(p)];
 const glossary = glossaryOf(p);
 const SWATCH: Record<string, string> = { Blanc: '#ffffff', Noir: '#1d1d1f', Gris: '#8e8e93', Graphite: '#3a3a3c', 'Huître': '#e8e2d6', Ivoire: '#f6f1e1', Brouillard: '#d7dadd', Olive: '#7a7d52', Sable: '#d9c7a7' };
 
@@ -37,7 +40,7 @@ const variantsData = g.variants.map((x) => ({
   ref: x.ref, model: x.model, price: x.price, oldPrice: x.oldPrice, stock: x.stock ?? null, image: x.image,
   description: x.description, couleur: x.variant?.couleur, objectif: x.variant?.objectif, version: x.variant?.version,
   label: [x.variant?.couleur, x.variant?.objectif, x.variant?.version].filter(Boolean).join(', '),
-  specs: specsOf(x),
+  specs: [...kbSpec, ...specsOf(x)],
 }));
 const addData = (x: Product) => JSON.stringify({ ref: x.ref, name: multi ? `${g.title} — ${variantsData.find((v) => v.ref === x.ref)!.label}` : g.title, price: x.price, url: multi ? `${url}?v=${x.ref}` : url, image: x.image ?? image, max: x.stock ?? null });
 

@@ -40,6 +40,8 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   tête de liste défini par catégorie dans `QUICK` (caméras : IP / analogique / Wi-Fi ; enregistreurs : NVR / DVR / disque ;
   alarmes, contrôle d'accès, câblage… : par type). Composant `ProductList.astro`, partagé par catégories et pages marques.
 - Catégorie Caméras réservée à Ajax / Dahua / Hikvision (`camerasMarques`) ; catégorie Câblage (câbles, connecteurs, cordons).
+- Claviers : `keypadBadge()` (catalog.ts) indique « Compatible badge » / « Code uniquement » (texte de la description, ou badge du
+  catalogue qui cite la référence du clavier) → titre, carte produit, ligne de la fiche, filtre « Badge », projet sur mesure.
 - Pages marques : `/marques`, `/marque/<slug>`. Catégorie Incendie à part (détecteurs de fumée, Type4 Fire, EN 54…).
   Ajax = alarme, incendie et vidéo uniquement, jamais en contrôle d'accès (`categoriesParMarque`).
 - Projet sur mesure (consignes de Kellian) : intérieur = dôme (option dôme anti-vandale) ; extérieur = dôme anti-vandale ou bullet ;

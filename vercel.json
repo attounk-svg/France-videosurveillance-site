@@ -1,6 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/boutique", "destination": "/recherche", "permanent": false }
+    {
+      "source": "/boutique",
+      "destination": "/recherche",
+      "permanent": false
+    }
+  ],
+  "regions": [
+    "cdg1"
   ]
 }

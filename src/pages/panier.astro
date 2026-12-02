@@ -6,6 +6,7 @@ const fmtE = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
 <Base title="Mon panier | France Vidéosurveillance" description="Votre panier." noindex>
   <div class="bg-light">
     <div class="container-wide page-head"><h1>Mon panier.</h1></div>
+    <div class="container-wide"><p class="notice" data-notice role="status" hidden></p></div>
     <div class="container-wide cart-wrap" data-cart data-free={SHIPPING.freeFrom} data-methods={JSON.stringify(SHIPPING.methods)} data-brand={SHIPPING.mondialRelayBrand}>
       <div class="empty" data-empty hidden>
         <p>Votre panier est vide.</p>
@@ -63,11 +64,11 @@ const fmtE = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
 </Base>
 
 <script>
-  import { lines, setQty, onChange, fmt } from '../lib/cart';
+  import { lines, setQty, onChange, fmt, sync } from '../lib/cart';
   type Method = { id: string; label: string; short: string; price: number };
   type Relay = { id: string; nom: string; adresse: string; cp: string; ville: string };
   const root = document.querySelector<HTMLElement>('[data-cart]')!;
-  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const $ = <T extends HTMLElement>(s: string) => (root.querySelector<T>(s) ?? document.querySelector<T>(s))!;
   const free = +root.dataset.free!;
   const methods = JSON.parse(root.dataset.methods!) as Method[];
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -179,10 +180,17 @@ const fmtE = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
     }
   });
   onChange(draw); draw();
+  // Panier mis à jour depuis le catalogue (prix, liens) ; articles plus vendus retirés
+  sync().then((removed) => {
+    if (!removed.length) return;
+    const n = $('[data-notice]'); n.hidden = false;
+    n.textContent = `${removed.length > 1 ? 'Ces articles ne sont plus disponibles et ont été retirés' : 'Cet article n’est plus disponible et a été retiré'} de votre panier : ${removed.join(', ')}.`;
+  });
 </script>
 
 <style>
   .cart-wrap { padding-bottom: 100px; color: var(--ink); }
+  .notice { background: #fff4d6; color: #5c4300; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px; }
   .layout { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
   .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .lines { list-style: none; margin: 0; padding: 0; background: var(--white); border-radius: var(--r-card); }

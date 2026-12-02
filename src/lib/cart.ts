@@ -25,6 +25,21 @@ export function setQty(ref: string, qty: number) {
   save(lines().map((x) => (x.ref === ref ? { ...x, qty: cap(qty, x.max) } : x)).filter((x) => x.qty > 0));
 }
 export const clear = () => save([]);
+
+/** Remet le panier en phase avec le catalogue en ligne. Renvoie les noms des articles retirés. */
+export async function sync(): Promise<string[]> {
+  const l = lines(); if (!l.length) return [];
+  let index: Record<string, [number, string, string, number | null]>;
+  try { index = await (await fetch('/refs.json', { cache: 'no-store' })).json(); } catch { return []; }
+  const removed: string[] = [];
+  const next = l.flatMap((x) => {
+    const r = index[x.ref];
+    if (!r || r[3] === 0) { removed.push(x.name); return []; }
+    return [{ ...x, price: r[0], url: r[1], name: r[2], max: r[3], qty: Math.min(x.qty, r[3] ?? 99) }];
+  });
+  if (JSON.stringify(next) !== JSON.stringify(l)) save(next);
+  return removed;
+}
 export const count = () => lines().reduce((s, x) => s + x.qty, 0);
 export const subtotal = () => lines().reduce((s, x) => s + x.qty * x.price, 0);
 

@@ -42,10 +42,12 @@ const menu = CATEGORIES.filter((c) => ['cameras', 'enregistreurs', 'alarmes', 'c
 </header>
 
 <script>
-  import { count, onChange } from '../lib/cart';
+  import { count, onChange, sync } from '../lib/cart';
   const badge = document.querySelector<HTMLElement>('[data-cart-count]');
   const paint = () => { if (badge) { const n = count(); badge.textContent = String(n); badge.hidden = n === 0; } };
   paint(); onChange(paint);
+  // Retire du compteur les articles qui ne sont plus vendus (hors page panier, qui le fait elle-même)
+  if (count() > 0 && location.pathname !== '/panier') sync();
 
   const btn = document.querySelector<HTMLButtonElement>('.burger');
   const menu = document.getElementById('menu-mobile');

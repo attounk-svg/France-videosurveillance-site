@@ -475,6 +475,14 @@
     {
       "ref": "20503092",
       "pourquoi": "Hikvision DS-7604NXI-K1(E) : doublon du DS-7604NXI-K1(D), même prix"
+    },
+    {
+      "ref": "20321844",
+      "pourquoi": "Dahua PFM920I-5EU-C-white : retiré à la demande de Kellian"
+    },
+    {
+      "ref": "20321853",
+      "pourquoi": "Dahua PFM923I-6UN-C-white : retiré à la demande de Kellian"
     }
   ]
 }

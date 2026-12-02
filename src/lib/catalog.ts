@@ -328,6 +328,14 @@ export function titleOf(g: Group): string | undefined {
     const b0 = base[ty ?? ''];
     if (b0) return `${b0}${/sans fil|wireless|jeweller/.test(t) ? ' sans fil' : ''} ${g.brand}${line && line.length < 40 ? ` ${line}` : ''}${ty === 'Alimentations EN 54' && s.tension ? ` ${s.tension}` : ''}`;
   }
+  if (g.category === 'cablage' && f.type === 'Câble réseau (RJ45)' && !/\b[12] paires?\b|osdp/.test(t)) {
+    // « Câble réseau RJ45 » en tête pour que tout le monde comprenne, puis catégorie, blindage, usage, couleur, longueur
+    const cat = t.match(/\bcat ?(5e|6a|6|7)\b/)?.[1]?.toUpperCase().replace('E', 'e');
+    const blind = t.match(/\b(s\/ftp|u\/ftp|f\/utp|u\/utp|sftp|ftp|utp)\b/)?.[1]?.toUpperCase();
+    const ext = /outdoor|exterieur|\bpe\b/.test(t) ? 'extérieur' : /interieur|interne|indoor|lszh/.test(t) ? 'intérieur' : '';
+    const len = `${p.model ?? ''} ${t}`.match(/\b(100|200|250|300|305|500)\s?m(?:etres?)?\b/i)?.[1] ?? (/\b305\b/.test(t) ? '305' : undefined);
+    return `Câble réseau RJ45${cat ? ` Cat${cat}` : ''}${blind ? ` ${blind}` : ''}${ext ? ` ${ext}` : ''} ${g.brand}${len ? ` – ${len} m` : ''}`;
+  }
   if (g.category === 'reseau' && /switch|commutateur/.test(t)) {
     const ports = s.ports?.match(/\d+/)?.[0];
     const poe = s.budget || (/poe/.test(t) && !/sans (ports? )?poe|non[- ]poe/.test(t));
@@ -457,7 +465,7 @@ export function installComplements(g: Group): { label: string; groups: Group[] }
     if (sw.length) out.push({ label: 'Switch PoE (si l’enregistreur n’a pas assez de prises)', groups: sw });
   }
   const cable = uniqByTitle(byPrice(GROUPS.filter((x) => x.category === 'cablage' && facetsOf(x).type === (analog ? 'Câble coaxial et BNC' : 'Câble réseau (RJ45)')))).slice(0, 2);
-  if (cable.length) out.push({ label: analog ? 'Câble coaxial et connecteurs BNC' : 'Câble réseau', groups: cable });
+  if (cable.length) out.push({ label: analog ? 'Câble coaxial et connecteurs BNC' : 'Câble réseau RJ45', groups: cable });
   if (hdd.length) out.push({ label: 'Disque dur pour l’enregistreur', groups: hdd });
   return out.filter((x) => x.groups.length);
 }

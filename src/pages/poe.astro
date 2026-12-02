@@ -1,42 +1,150 @@
 ---
 import Legal from '../layouts/Legal.astro';
+import { GROUPS, facetsOf, groupUrl, fmtPrice, type Group } from '../lib/catalog';
+
+// Exemples réels du catalogue (le moins cher de chaque sorte, avec photo)
+const cheapest = (l: Group[]) => [...l].filter((g) => g.main.image || g.variants.some((v) => v.image)).sort((a, b) => a.minPrice - b.minPrice)[0];
+const img = (g?: Group) => g && (g.main.image ?? g.variants.find((v) => v.image)?.image);
+const examples = [
+  { title: 'Enregistreur avec PoE intégré', text: 'Les caméras se branchent directement derrière l’enregistreur. La solution la plus simple pour une maison ou un commerce : vérifiez qu’il a autant de prises PoE que de caméras.',
+    g: cheapest(GROUPS.filter((g) => g.category === 'enregistreurs' && facetsOf(g).poe === 'PoE' && ['Dahua', 'Hikvision'].includes(g.brand))) },
+  { title: 'Switch PoE', text: 'Un boîtier qui ajoute des prises PoE. Utile si l’enregistreur est « non PoE », s’il n’a pas assez de prises, ou pour regrouper des caméras éloignées.',
+    g: cheapest(GROUPS.filter((g) => g.category === 'reseau' && facetsOf(g).poe === 'PoE' && ['Dahua', 'Hikvision'].includes(g.brand))) },
+  { title: 'Injecteur PoE', text: 'Pour alimenter une seule caméra, quand on n’a ni enregistreur ni switch PoE : il se place entre la prise électrique et le câble réseau.',
+    g: cheapest(GROUPS.filter((g) => g.category === 'reseau' && facetsOf(g).type === 'Injecteurs PoE')) },
+];
+const cam = cheapest(GROUPS.filter((g) => g.category === 'cameras' && facetsOf(g).poe === 'PoE' && g.brand === 'Dahua' && facetsOf(g).forme === 'Tourelle' && /^Caméra/.test(g.title)));
 ---
-<Legal title="Le PoE expliqué simplement" description="PoE (Power over Ethernet) : un seul câble réseau pour alimenter une caméra IP et transmettre l'image. Enregistreur PoE, switch PoE, injecteur : comment choisir.">
-  <p><strong>PoE</strong> veut dire <em>Power over Ethernet</em>, « le courant par le câble réseau ». Avec le PoE, <strong>un seul câble réseau (RJ45)</strong> apporte à la fois l’électricité et l’image : pas besoin de prise électrique à côté de chaque caméra.</p>
+<Legal title="Le PoE expliqué simplement" description="PoE (Power over Ethernet) : un seul câble réseau RJ45 pour alimenter une caméra IP et transmettre l'image. Enregistreur PoE, switch PoE, injecteur : comment choisir.">
+  <p class="intro"><strong>PoE</strong> veut dire <em>Power over Ethernet</em>, « le courant par le câble réseau ». Avec le PoE, <strong>un seul câble réseau RJ45</strong> apporte à la fois l’électricité et l’image : pas besoin de prise électrique à côté de chaque caméra.</p>
+
+  <figure class="fig">
+    <div class="compare">
+      <div class="panel ok">
+        <p class="tag">Avec PoE</p>
+        <svg viewBox="0 0 320 170" role="img" aria-label="Avec PoE : un seul câble réseau entre la caméra et l’enregistreur">
+          <rect x="12" y="52" width="70" height="44" rx="12" class="dev" /><circle cx="36" cy="74" r="11" class="lens" /><text x="47" y="120" class="lbl" text-anchor="middle">Caméra</text>
+          <path d="M82 74 H230" class="cable" /><text x="156" y="62" class="cap" text-anchor="middle">1 câble RJ45</text>
+          <text x="156" y="96" class="cap2" text-anchor="middle">⚡ courant + 🎥 image</text>
+          <rect x="230" y="50" width="80" height="48" rx="10" class="dev" /><text x="270" y="79" class="in" text-anchor="middle">PoE</text><text x="270" y="120" class="lbl" text-anchor="middle">Enregistreur</text>
+        </svg>
+      </div>
+      <div class="panel ko">
+        <p class="tag">Sans PoE</p>
+        <svg viewBox="0 0 320 170" role="img" aria-label="Sans PoE : un câble réseau et une alimentation électrique séparée pour chaque caméra">
+          <rect x="12" y="52" width="70" height="44" rx="12" class="dev" /><circle cx="36" cy="74" r="11" class="lens" /><text x="47" y="120" class="lbl" text-anchor="middle">Caméra</text>
+          <path d="M82 74 H230" class="cable" /><text x="156" y="62" class="cap" text-anchor="middle">câble RJ45 : image</text>
+          <path d="M16 96 V142 H110" class="power" /><rect x="110" y="128" width="34" height="28" rx="6" class="plug" /><text x="160" y="147" class="cap2">+ prise électrique</text>
+          <rect x="230" y="50" width="80" height="48" rx="10" class="dev" /><text x="270" y="79" class="in" text-anchor="middle">non PoE</text><text x="270" y="120" class="lbl" text-anchor="middle">Enregistreur</text>
+        </svg>
+      </div>
+    </div>
+    <figcaption>Avec le PoE, un seul câble par caméra. Sans PoE, il faut en plus une alimentation électrique à côté de chaque caméra.</figcaption>
+  </figure>
 
   <h2>Pourquoi c’est pratique</h2>
-  <ul>
+  <ul class="checks">
     <li><strong>Un seul câble par caméra</strong> : moins de travaux, une installation plus propre.</li>
     <li><strong>Pas de prise près de la caméra</strong> : idéal en façade, sous un toit ou au plafond.</li>
     <li><strong>Tout est alimenté depuis un seul endroit</strong> (l’enregistreur ou le switch) : plus simple à protéger, par exemple avec un onduleur.</li>
   </ul>
 
   <h2>Trois façons d’avoir du PoE</h2>
-  <ul>
-    <li><strong>Enregistreur avec PoE intégré</strong> : les caméras se branchent directement derrière l’enregistreur. C’est la solution la plus simple pour une maison ou un commerce. Vérifiez qu’il a autant de prises PoE que de caméras.</li>
-    <li><strong>Switch PoE</strong> : un boîtier qui ajoute des prises PoE. Utile si l’enregistreur n’a pas de PoE (indiqué « non PoE » sur le site) ou pas assez de prises.</li>
-    <li><strong>Injecteur PoE</strong> : pour alimenter une seule caméra, quand on n’a ni enregistreur ni switch PoE.</li>
-  </ul>
+  <div class="ways">
+    {examples.map((x) => (
+      <article class="way">
+        {x.g && <a href={groupUrl(x.g)} class="wimg"><img src={img(x.g)} alt={x.g.title} loading="lazy" /></a>}
+        <h3>{x.title}</h3>
+        <p>{x.text}</p>
+        {x.g && <a class="wlink" href={groupUrl(x.g)}>Exemple : {x.g.title} — dès {fmtPrice(x.g.minPrice)} →</a>}
+      </article>
+    ))}
+  </div>
+
+  <figure class="fig">
+    <svg class="wide" viewBox="0 0 640 230" role="img" aria-label="Installation type : quatre caméras reliées chacune par un câble RJ45 à un enregistreur PoE, lui-même relié à la box internet">
+      {[0, 1, 2, 3].map((i) => (
+        <g>
+          <rect x="18" y={14 + i * 52} width="64" height="36" rx="10" class="dev" /><circle cx={38} cy={32 + i * 52} r="9" class="lens" />
+          <path d={`M82 ${32 + i * 52} C 200 ${32 + i * 52}, 220 115, 300 115`} class="cable" />
+        </g>
+      ))}
+      <text x="50" y="226" class="lbl" text-anchor="middle">Caméras IP</text>
+      <text x="190" y="20" class="cap" text-anchor="middle">1 câble RJ45 par caméra</text>
+      <rect x="300" y="88" width="120" height="54" rx="12" class="dev" /><text x="360" y="112" class="in" text-anchor="middle">Enregistreur</text><text x="360" y="130" class="in2" text-anchor="middle">PoE + disque dur</text>
+      <path d="M420 115 H520" class="cable thin" /><text x="470" y="104" class="cap" text-anchor="middle">câble RJ45</text>
+      <rect x="520" y="92" width="100" height="46" rx="12" class="box" /><text x="570" y="120" class="in3" text-anchor="middle">Box internet</text>
+      <text x="560" y="166" class="cap2" text-anchor="middle">📱 vidéos sur</text><text x="560" y="182" class="cap2" text-anchor="middle">le téléphone</text>
+      <path d="M360 142 V190" class="power" /><rect x="343" y="190" width="34" height="26" rx="6" class="plug" /><text x="388" y="208" class="cap2">une seule prise électrique</text>
+    </svg>
+    <figcaption>Installation type : chaque caméra est reliée à l’enregistreur PoE par un seul câble. Seul l’enregistreur est branché sur une prise.</figcaption>
+  </figure>
 
   <h2>« Non PoE », ça veut dire quoi ?</h2>
-  <p>Un enregistreur ou un switch <strong>non PoE</strong> transmet l’image mais n’alimente pas les caméras. Il faut alors ajouter un switch PoE, ou une alimentation séparée pour chaque caméra.</p>
+  <p>Un enregistreur ou un switch <strong>non PoE</strong> transmet l’image mais n’alimente pas les caméras. Il faut alors ajouter un switch PoE, ou une alimentation séparée pour chaque caméra. Sur le site, ces produits sont marqués <strong>(non PoE)</strong> et le filtre « PoE » permet de les trier.</p>
 
   <h2>Ce qu’il faut vérifier</h2>
-  <ul>
+  <ul class="checks">
     <li><strong>Le nombre de prises PoE</strong> : au moins une par caméra.</li>
     <li><strong>La puissance PoE totale</strong> (en watts, indiquée sur la fiche quand le fabricant la donne) : elle est partagée entre les caméras. Les caméras avec projecteur ou vision de nuit couleur consomment un peu plus.</li>
     <li><strong>La longueur du câble</strong> : la norme réseau Ethernet prévoit jusqu’à 100 mètres par câble entre la caméra et l’enregistreur ou le switch.</li>
-    <li><strong>Le câble</strong> : un câble réseau Cat5e ou Cat6 en cuivre.</li>
+    <li><strong>Le câble</strong> : un <a href="/categorie/cablage">câble réseau RJ45</a> Cat5e ou Cat6 en cuivre, « extérieur » s’il passe dehors.</li>
   </ul>
 
   <h2>Et les autres caméras ?</h2>
   <p>Les caméras <strong>analogiques HD</strong> utilisent un câble coaxial et une alimentation à part. Les caméras <strong>Wi-Fi</strong> et <strong>4G</strong> n’ont pas de câble réseau : elles se branchent sur une prise électrique (ou fonctionnent sur batterie).</p>
 
-  <h2>Pour aller plus loin</h2>
-  <ul>
-    <li><a href="/categorie/enregistreurs">Enregistreurs</a> (avec ou sans PoE intégré)</li>
-    <li><a href="/categorie/reseau">Switchs PoE et réseau</a></li>
-    <li><a href="/categorie/cablage">Câbles réseau</a></li>
-    <li><a href="/projet">Projet sur mesure</a> : répondez à quelques questions, nous composons la liste du matériel, PoE compris.</li>
-  </ul>
+  <div class="cta">
+    {cam && <img src={img(cam)} alt="" loading="lazy" />}
+    <div>
+      <h2>Prêt à vous équiper ?</h2>
+      <p>Répondez à quelques questions : le <strong>projet sur mesure</strong> compose la liste complète (caméras, enregistreur PoE, câble, disque dur).</p>
+      <p class="links"><a class="btn btn-dark" href="/projet">Faire mon projet sur mesure</a> <a href="/categorie/cameras">Voir les caméras</a> · <a href="/categorie/enregistreurs">Enregistreurs</a> · <a href="/categorie/reseau">Switchs</a></p>
+    </div>
+  </div>
 </Legal>
+
+<style>
+  .intro { font-size: 18px !important; }
+  .fig { margin: 28px 0 8px; }
+  .fig figcaption { font-size: 14px; color: var(--text-2-light); margin-top: 10px; text-align: center; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { background: #f5f5f7; border-radius: 22px; padding: 14px 14px 4px; }
+  .panel.ok { box-shadow: inset 0 0 0 2px #40b0ff; }
+  .tag { margin: 0 0 4px !important; font-weight: 600; font-size: 14px !important; }
+  .ok .tag { color: var(--blue-text) !important; }
+  svg { width: 100%; height: auto; display: block; }
+  svg.wide { background: #f5f5f7; border-radius: 22px; padding: 10px; box-sizing: border-box; }
+  .dev { fill: #1d1d1f; }
+  .box { fill: #ffffff; stroke: #c9cdd2; stroke-width: 2; }
+  .lens { fill: #40b0ff; }
+  .cable { fill: none; stroke: #40b0ff; stroke-width: 4; stroke-linecap: round; }
+  .cable.thin { stroke: #6e6e73; stroke-width: 3; }
+  .power { fill: none; stroke: #e0a100; stroke-width: 3; stroke-dasharray: 6 5; }
+  .plug { fill: #e0a100; }
+  .lbl { font: 600 13px Inter, system-ui, sans-serif; fill: #1d1d1f; }
+  .cap { font: 600 12px Inter, system-ui, sans-serif; fill: #1572b0; }
+  .cap2 { font: 500 12px Inter, system-ui, sans-serif; fill: #6e6e73; }
+  .in { font: 600 13px Inter, system-ui, sans-serif; fill: #ffffff; }
+  .in2 { font: 500 11px Inter, system-ui, sans-serif; fill: #a1a1a6; }
+  .in3 { font: 600 13px Inter, system-ui, sans-serif; fill: #1d1d1f; }
+  .checks { list-style: none; padding: 0; }
+  .checks li { position: relative; padding-left: 28px; margin: 8px 0; }
+  .checks li::before { content: '✓'; position: absolute; left: 4px; color: var(--blue-text); font-weight: 700; }
+  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  .way { background: #f5f5f7; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; }
+  .wimg { display: block; background: #fff; border-radius: 16px; aspect-ratio: 4 / 3; overflow: hidden; margin-bottom: 12px; }
+  .wimg img { width: 100%; height: 100%; object-fit: contain; padding: 10%; box-sizing: border-box; }
+  .way h3 { font-size: 17px; margin: 0 0 6px; }
+  .way p { font-size: 14px !important; margin: 0 0 10px; flex: 1; }
+  .wlink { font-size: 13px; font-weight: 500; }
+  .cta { display: flex; gap: 20px; align-items: center; background: #f5f5f7; border-radius: 24px; padding: 20px; margin-top: 40px; }
+  .cta img { width: 140px; height: 140px; object-fit: contain; background: #fff; border-radius: 18px; padding: 10px; flex: none; }
+  .cta h2 { margin-top: 0 !important; }
+  .cta .links { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .cta .btn { color: #fff !important; text-decoration: none; }
+  @media (max-width: 700px) {
+    .compare, .ways { grid-template-columns: 1fr; }
+    .cta { flex-direction: column; align-items: flex-start; }
+  }
+</style>

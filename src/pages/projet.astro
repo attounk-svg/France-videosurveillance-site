@@ -185,7 +185,7 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
     if (!l.length) l = D.cams.filter((c: I) => c.b === brand && c.techno === techno && (!ext || c.ext));
     const tiers: Record<string, (c: I) => boolean> = {
       essentiel: (c) => (c.res as number) >= 2 && (c.res as number) <= 4,
-      confort: (c) => (c.res as number) >= 4 && (c.res as number) <= 6 && !!c.color,
+      confort: (c) => (c.res as number) >= 4 && (c.res as number) <= 6,
       premium: (c) => (c.res as number) >= 6 && !!c.ia,
     };
     // Ajax : jamais la gamme Superior ni les zooms motorisés ; la moins chère en 4-5 MP (Essentiel / Confort) ou en 8 MP (Premium)
@@ -195,7 +195,8 @@ const alarmBrands = [...new Set(Object.values(data.alarm).flat().map((x) => x.b)
       return pick ?? cheapest(base) ?? cheapest(l.filter((c: I) => !c.pro)) ?? cheapest(l);
     }
     // Confort (choix par défaut) : caméras « 2 series » en priorité (Dahua WizSense 2 series, Hikvision DS-2CD2)
-    if (gamme === 'confort') { const l2 = l.filter((c: I) => c.s2); const p2 = cheapest(l2.filter((c: I) => (c.res as number) >= 4 && (c.res as number) <= 6 && !!c.color)) ?? cheapest(l2.filter((c: I) => (c.res as number) >= 4)) ?? cheapest(l2); if (p2) return p2; }
+    // (consigne de Kellian : toujours la moins chère, ex. tourelle Dahua HDW2441TP-S 4 MP)
+    if (gamme === 'confort') { const l2 = l.filter((c: I) => c.s2); const p2 = cheapest(l2.filter((c: I) => (c.res as number) >= 4 && (c.res as number) <= 6)) ?? cheapest(l2.filter((c: I) => (c.res as number) >= 4)) ?? cheapest(l2); if (p2) return p2; }
     return cheapest(l.filter(tiers[gamme])) ?? cheapest(l.filter((c: I) => gamme === 'premium' ? (c.res as number) >= 5 : (c.res as number) >= 4)) ?? cheapest(l);
   }
 

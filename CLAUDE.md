@@ -45,6 +45,11 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
 - `SHOP_OPEN` dans `src/data/site.ts` : false = bandeau « en préparation » + noindex (+ `public/robots.txt` en Disallow).
   Ne passer à true qu'avec l'accord de Kellian (prix validés, mentions légales et CGV remplies, Stripe en mode réel).
 - Chaque push déploie automatiquement sur Vercel (projet `france-videosurveillance-site`, équipe camepro).
+- Livraison : deux modes (`SHIPPING.methods` dans `src/data/site.ts`) — point relais Mondial Relay (module officiel de choix
+  du point dans le panier, `mondialRelayBrand` = code enseigne, « BDTEST » = test) et domicile Colissimo. Prix recalculés par
+  `/api/checkout` ; le point relais part dans les métadonnées Stripe (`relais_id`, `relais`). Étiquettes éditées à la main sur Boxtal.
+  Smart SD livre Camepro en 1 jour ouvré puis Camepro réexpédie : « Expédié sous 2 jours ouvrés ».
+- Informations juridiques de Camepro : `src/data/legal.ts` (mentions légales, CGV).
 - Réglages boutique (livraison, coordonnées, catégories) : `src/data/site.ts`.
 
 ## Commandes

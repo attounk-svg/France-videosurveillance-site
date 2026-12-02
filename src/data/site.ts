@@ -21,12 +21,24 @@ export function waLink(message: string = WA_DEFAULT): string {
 
 /** Livraison (TTC, en euros). [À CONFIRMER : tarifs et seuil] */
 export const SHIPPING = {
-  cost: 9.9,
+  /** Livraison offerte (tous modes) à partir de ce montant TTC. */
   freeFrom: 150,
   countries: ['FR'] as string[],
-  /** Délai affiché sur les fiches produit. */
   // Le fournisseur livre Camepro en 1 jour ouvré, puis Camepro réexpédie au client.
   delay: 'Expédié sous 2 jours ouvrés',
+  /** Modes proposés au client. Prix TTC facturés au client [À CONFIRMER par Kellian]. Étiquettes éditées sur Boxtal. */
+  methods: [
+    { id: 'relais', label: 'Point relais Mondial Relay', short: 'Point relais', price: 5.9, info: 'Retrait dans un commerce ou une consigne près de chez vous, sur présentation d’une pièce d’identité.' },
+    { id: 'domicile', label: 'À domicile avec Colissimo', short: 'À domicile', price: 9.9, info: 'Livré à votre adresse par La Poste, avec suivi du colis.' },
+  ],
+  /** Code enseigne Mondial Relay pour le choix du point relais.
+   *  « BDTEST  » = code de test public ; à remplacer par le code de Camepro (compte Mondial Relay / Boxtal) avant l'ouverture. */
+  mondialRelayBrand: 'BDTEST  ',
+} as const;
+export type ShippingId = (typeof SHIPPING.methods)[number]['id'];
+export const shippingPrice = (id: string, subtotal: number) => {
+  const m = SHIPPING.methods.find((x) => x.id === id);
+  return !m ? null : subtotal >= SHIPPING.freeFrom ? 0 : m.price;
 };
 
 /** Catégories de la boutique : l'ordre ici est celui du menu. `image` : visuel de la tuile d'accueil. */

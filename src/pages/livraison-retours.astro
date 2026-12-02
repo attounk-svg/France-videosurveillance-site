@@ -4,7 +4,8 @@ import { EMAIL, SHIPPING } from '../data/site';
 ---
 <Legal title="Livraison et retours" description="Frais et délais de livraison, retours et remboursements.">
   <h2>Livraison</h2>
-  <p>Livraison en France métropolitaine : {SHIPPING.cost.toFixed(2).replace('.', ',')} € TTC, offerte dès {SHIPPING.freeFrom} € d'achat. {SHIPPING.delay}. Transporteur : <span class="todo">[À COMPLÉTER]</span>.</p>
+  <p>Livraison en France métropolitaine. {SHIPPING.delay}, puis remise au transporteur. Livraison offerte dès {SHIPPING.freeFrom} € d'achat.</p>
+  <ul>{SHIPPING.methods.map((m) => <li><strong>{m.label}</strong> : {m.price.toFixed(2).replace('.', ',')} € TTC. {m.info}</li>)}</ul>
   <h2>Retours</h2>
   <p>Vous avez 14 jours après réception pour changer d'avis. Écrivez-nous à {EMAIL} avec votre numéro de commande, nous vous indiquons l'adresse de retour.</p>
   <h2>Produit défectueux</h2>

@@ -1,27 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SHIPPING } from '../data/site';
+const fmtE = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
 ---
 <Base title="Mon panier | France Vidéosurveillance" description="Votre panier." noindex>
   <div class="bg-light">
     <div class="container-wide page-head"><h1>Mon panier.</h1></div>
-    <div class="container-wide cart-wrap" data-cart data-free={SHIPPING.freeFrom} data-ship={SHIPPING.cost}>
+    <div class="container-wide cart-wrap" data-cart data-free={SHIPPING.freeFrom} data-methods={JSON.stringify(SHIPPING.methods)} data-brand={SHIPPING.mondialRelayBrand}>
       <div class="empty" data-empty hidden>
         <p>Votre panier est vide.</p>
         <a class="btn btn-dark" href="/recherche">Découvrir le catalogue</a>
       </div>
       <div class="layout" data-full hidden>
-        <ul class="lines" data-lines></ul>
+        <div class="col">
+          <ul class="lines" data-lines></ul>
+
+          <section class="delivery" aria-labelledby="liv-title">
+            <h2 id="liv-title">Livraison</h2>
+            <p class="sub-note">{SHIPPING.delay}, puis remise au transporteur. Livraison offerte dès {SHIPPING.freeFrom} €.</p>
+            <div class="modes" role="radiogroup" aria-label="Mode de livraison">
+              {SHIPPING.methods.map((m, i) => (
+                <label class="mode">
+                  <input type="radio" name="mode" value={m.id} checked={i === 0} />
+                  <span class="mode-body">
+                    <span class="mode-top"><strong>{m.label}</strong><span class="mode-price" data-mode-price={m.id}>{fmtE(m.price)}</span></span>
+                    <span class="mode-info">{m.info}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            <div class="relay" data-relay>
+              <div class="relay-chosen" data-relay-chosen hidden></div>
+              <div class="relay-search">
+                <label for="cp">Votre code postal</label>
+                <div class="relay-row">
+                  <input class="input" id="cp" inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="75001" autocomplete="postal-code" />
+                  <button type="button" class="btn btn-dark btn-sm" data-relay-search>Voir les points relais</button>
+                </div>
+              </div>
+              <div id="mr-widget" class="mr-widget" data-widget hidden></div>
+              <input type="hidden" id="mr-target" />
+              <p class="error" data-relay-error role="alert" hidden></p>
+            </div>
+          </section>
+        </div>
+
         <aside class="summary">
           <h2>Récapitulatif</h2>
           <div class="row"><span>Sous-total</span><span data-sub></span></div>
-          <div class="row"><span>Livraison</span><span data-shipping></span></div>
+          <div class="row"><span data-ship-label>Livraison</span><span data-shipping></span></div>
           <p class="hint" data-hint hidden></p>
           <div class="row total"><span>Total TTC</span><span data-total></span></div>
           <div class="row small"><span>dont TVA 20 %</span><span data-vat></span></div>
           <button type="button" class="btn btn-primary btn-block" data-pay>Payer en toute sécurité</button>
           <p class="error" data-error role="alert" hidden></p>
-          <p class="secure">Paiement par carte via Stripe. Adresse de livraison demandée à l'étape suivante.</p>
+          <p class="secure">Paiement par carte via Stripe.<span data-pay-note> Vos coordonnées sont demandées à l'étape suivante.</span></p>
         </aside>
       </div>
     </div>
@@ -30,10 +64,29 @@ import { SHIPPING } from '../data/site';
 
 <script>
   import { lines, setQty, onChange, fmt } from '../lib/cart';
+  type Method = { id: string; label: string; short: string; price: number };
+  type Relay = { id: string; nom: string; adresse: string; cp: string; ville: string };
   const root = document.querySelector<HTMLElement>('[data-cart]')!;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const free = +root.dataset.free!, shipCost = +root.dataset.ship!;
+  const free = +root.dataset.free!;
+  const methods = JSON.parse(root.dataset.methods!) as Method[];
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const RELAY_KEY = 'fvs-relay-v1';
+  let relay: Relay | null = null;
+  try { relay = JSON.parse(localStorage.getItem(RELAY_KEY) ?? 'null'); } catch { relay = null; }
+
+  const mode = () => (root.querySelector<HTMLInputElement>('[name=mode]:checked')?.value ?? methods[0].id);
+  const subtotal = () => lines().reduce((s, x) => s + x.price * x.qty, 0);
+
+  function drawRelay() {
+    const isRelay = mode() === 'relais';
+    $('[data-relay]').hidden = !isRelay;
+    const chosen = $('[data-relay-chosen]');
+    chosen.hidden = !relay;
+    if (relay) chosen.innerHTML = `<span class="lbl">Point relais choisi</span><strong>${esc(relay.nom)}</strong><span>${esc(relay.adresse)}, ${esc(relay.cp)} ${esc(relay.ville)}</span><button type="button" class="link" data-relay-change>Changer</button>`;
+    root.querySelector('.relay-search')!.toggleAttribute('hidden', !!relay);
+    $('[data-pay-note]').textContent = isRelay ? ' Vos coordonnées de facturation sont demandées à l’étape suivante.' : ' Votre adresse de livraison est demandée à l’étape suivante.';
+  }
 
   function draw() {
     const l = lines();
@@ -48,32 +101,73 @@ import { SHIPPING } from '../data/site';
         <strong>${fmt(x.price * x.qty)}</strong>
         <button type="button" class="remove" data-remove="${esc(x.ref)}" aria-label="Retirer ${esc(x.name)}">✕</button>
       </li>`).join('');
-    const sub = l.reduce((s, x) => s + x.price * x.qty, 0);
-    const ship = sub >= free ? 0 : shipCost;
+    const sub = subtotal();
+    const m = methods.find((x) => x.id === mode())!;
+    const ship = sub >= free ? 0 : m.price;
+    for (const x of methods) root.querySelector(`[data-mode-price=${x.id}]`)!.textContent = sub >= free ? 'Offerte' : fmt(x.price);
     const total = sub + ship;
     $('[data-sub]').textContent = fmt(sub);
+    $('[data-ship-label]').textContent = `Livraison (${m.short.toLowerCase()})`;
     $('[data-shipping]').textContent = ship ? fmt(ship) : 'Offerte';
     $('[data-total]').textContent = fmt(total);
     $('[data-vat]').textContent = fmt(total - total / 1.2);
     const hint = $('[data-hint]');
     hint.hidden = sub >= free;
     hint.textContent = `Plus que ${fmt(free - sub)} pour la livraison offerte.`;
+    drawRelay();
   }
+
+  // --- Choix du point relais : module officiel Mondial Relay (chargé seulement si besoin) ---
+  const loadScript = (src: string) => new Promise<void>((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok(); s.onerror = () => ko(new Error(src)); document.head.append(s); });
+  let widgetReady: Promise<void> | null = null;
+  function loadWidget() {
+    return (widgetReady ??= (async () => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.append(css);
+      await loadScript('https://code.jquery.com/jquery-3.7.1.min.js');
+      await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
+      await loadScript('https://widget.mondialrelay.com/parcelshop-picker/jquery.plugin.mondialrelay.parcelshoppicker.min.js');
+    })());
+  }
+  async function openWidget() {
+    const cp = $<HTMLInputElement>('#cp').value.trim();
+    const err = $('[data-relay-error]'); err.hidden = true;
+    if (!/^\d{5}$/.test(cp)) { err.textContent = 'Indiquez un code postal à 5 chiffres.'; err.hidden = false; return; }
+    try { await loadWidget(); } catch { err.textContent = 'La carte des points relais ne se charge pas. Réessayez, ou choisissez la livraison à domicile.'; err.hidden = false; return; }
+    const w = $('[data-widget]'); w.hidden = false; w.innerHTML = '';
+    // @ts-expect-error jQuery chargé dynamiquement
+    window.jQuery('#mr-widget').MR_ParcelShopPicker({
+      Target: '#mr-target', Brand: root.dataset.brand, Country: 'FR', PostCode: cp, ColLivMod: '24R', NbResults: '7',
+      Responsive: true, ShowResultsOnMap: true,
+      OnParcelShopSelected: (d: Record<string, string>) => {
+        relay = { id: `${d.Pays}-${d.ID}`, nom: d.Nom, adresse: [d.Adresse1, d.Adresse2].filter(Boolean).join(' '), cp: d.CP, ville: d.Ville };
+        try { localStorage.setItem(RELAY_KEY, JSON.stringify(relay)); } catch { /* navigation privée */ }
+        w.hidden = true; drawRelay();
+      },
+    });
+  }
+
   root.addEventListener('change', (e) => {
-    const i = (e.target as HTMLElement).closest<HTMLInputElement>('[data-ref]');
+    const t = e.target as HTMLElement;
+    const i = t.closest<HTMLInputElement>('[data-ref]');
     if (i) setQty(i.dataset.ref!, parseInt(i.value, 10) || 0);
+    if (t.matches('[name=mode]')) draw();
   });
+  root.addEventListener('keydown', (e) => { if ((e.target as HTMLElement).id === 'cp' && e.key === 'Enter') { e.preventDefault(); openWidget(); } });
   root.addEventListener('click', async (e) => {
     const t = e.target as HTMLElement;
     const rm = t.closest<HTMLElement>('[data-remove]');
     if (rm) setQty(rm.dataset.remove!, 0);
+    if (t.closest('[data-relay-search]')) openWidget();
+    if (t.closest('[data-relay-change]')) { relay = null; try { localStorage.removeItem(RELAY_KEY); } catch {} drawRelay(); $<HTMLInputElement>('#cp').focus(); }
     if (t.closest('[data-pay]')) {
       const btn = $<HTMLButtonElement>('[data-pay]'), err = $('[data-error]');
-      btn.disabled = true; btn.textContent = 'Redirection vers le paiement…'; err.hidden = true;
+      err.hidden = true;
+      if (mode() === 'relais' && !relay) { err.textContent = 'Choisissez d’abord votre point relais (ou la livraison à domicile).'; err.hidden = false; $<HTMLInputElement>('#cp').focus(); return; }
+      btn.disabled = true; btn.textContent = 'Redirection vers le paiement…';
       try {
         const res = await fetch('/api/checkout', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items: lines().map((x) => ({ ref: x.ref, qty: x.qty })) }),
+          body: JSON.stringify({ items: lines().map((x) => ({ ref: x.ref, qty: x.qty })), livraison: { mode: mode(), relais: mode() === 'relais' ? relay : undefined } }),
         });
         const data = await res.json().catch(() => ({}));
         if (data.url) { location.href = data.url; return; }
@@ -90,7 +184,7 @@ import { SHIPPING } from '../data/site';
 <style>
   .cart-wrap { padding-bottom: 100px; color: var(--ink); }
   .layout { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
-  .layout[hidden] { display: none; }
+  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .lines { list-style: none; margin: 0; padding: 0; background: var(--white); border-radius: var(--r-card); }
   .lines :global(.line) { display: grid; grid-template-columns: 76px 1fr 76px 110px 36px; gap: 16px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--gray-light-2); }
   .lines :global(.line:last-child) { border-bottom: 0; }
@@ -102,9 +196,30 @@ import { SHIPPING } from '../data/site';
   .lines :global(strong) { text-align: right; }
   .lines :global(.remove) { background: none; border: 0; color: var(--text-2-light); cursor: pointer; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; }
   .lines :global(.remove:hover) { background: var(--gray-light); color: var(--ink); }
+
+  .delivery { background: var(--white); border-radius: var(--r-card); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .delivery h2 { font-size: 21px; }
+  .sub-note { font-size: 14px; color: var(--text-2-light); margin-top: -6px; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mode { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid #d2d2d7; border-radius: 16px; padding: 14px 16px; cursor: pointer; }
+  .mode:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .mode input { accent-color: var(--ink); margin-top: 3px; }
+  .mode-body { display: flex; flex-direction: column; gap: 4px; }
+  .mode-top { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+  .mode-price { font-weight: 600; white-space: nowrap; }
+  .mode-info { font-size: 13px; color: var(--text-2-light); }
+  .relay { display: flex; flex-direction: column; gap: 12px; }
+  .relay-search label { font-size: 14px; font-weight: 500; display: block; margin-bottom: 6px; }
+  .relay-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .relay-row .input { width: 120px; }
+  .relay :global(.relay-chosen) { background: #eaf5ff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .relay :global(.relay-chosen .lbl) { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-text); font-weight: 600; }
+  .relay :global(.link) { align-self: flex-start; background: none; border: 0; padding: 0; margin-top: 6px; color: var(--blue-text); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; }
+  .mr-widget { width: 100%; min-height: 200px; }
+
   .summary { background: var(--white); border-radius: var(--r-card); padding: 26px; position: sticky; top: 80px; display: flex; flex-direction: column; gap: 8px; }
   .summary h2 { font-size: 21px; margin-bottom: 6px; }
-  .row { display: flex; justify-content: space-between; font-size: 15px; }
+  .row { display: flex; justify-content: space-between; font-size: 15px; gap: 10px; }
   .row.total { font-size: 19px; font-weight: 700; border-top: 1px solid var(--gray-light-2); padding-top: 12px; margin-top: 4px; }
   .row.small { font-size: 13px; color: var(--text-2-light); }
   .hint { font-size: 13px; color: var(--blue-text); background: #eaf5ff; padding: 8px 12px; border-radius: 10px; }
@@ -116,6 +231,7 @@ import { SHIPPING } from '../data/site';
     .summary { position: static; }
   }
   @media (max-width: 600px) {
+    .modes { grid-template-columns: 1fr; }
     .lines :global(.line) { grid-template-columns: 64px 1fr 64px; padding: 16px; gap: 10px 12px; }
     .lines :global(.thumb) { width: 64px; height: 64px; grid-row: span 2; }
     .lines :global(strong) { grid-column: 2; text-align: left; }

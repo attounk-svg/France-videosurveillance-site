@@ -8,7 +8,7 @@
 // de l'adresse de livraison, de l'e-mail de reçu et de la facture.
 import type { APIRoute } from 'astro';
 import { findByRef, fullName } from '../../lib/catalog';
-import { SHIPPING, SITE_NAME } from '../../data/site';
+import { SHIPPING, SITE_NAME, shippingPrice } from '../../data/site';
 
 export const prerender = false;
 
@@ -20,7 +20,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   const key = env('STRIPE_SECRET_KEY');
   if (!key) return Response.json({ error: "Le paiement en ligne n'est pas encore activé. Contactez-nous pour commander." }, { status: 503 });
 
-  let body: { items?: { ref?: unknown; qty?: unknown }[] };
+  let body: { items?: { ref?: unknown; qty?: unknown }[]; livraison?: { mode?: unknown; relais?: Record<string, unknown> } };
   try { body = await request.json(); } catch { return Response.json({ error: 'Requête invalide.' }, { status: 400 }); }
   const items = Array.isArray(body.items) ? body.items.slice(0, 100) : [];
 
@@ -36,7 +36,16 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (!lines.length) return Response.json({ error: 'Votre panier est vide.' }, { status: 400 });
 
   const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
-  const shipping = subtotal >= SHIPPING.freeFrom ? 0 : SHIPPING.cost;
+  // Livraison : mode choisi dans le panier (prix recalculé ici) ; point relais obligatoire en mode relais
+  const mode = typeof body.livraison?.mode === 'string' ? body.livraison.mode : 'domicile';
+  const method = SHIPPING.methods.find((m) => m.id === mode);
+  const shipping = shippingPrice(mode, subtotal);
+  if (!method || shipping === null) return Response.json({ error: 'Mode de livraison inconnu.' }, { status: 400 });
+  const str = (v: unknown, max = 80) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
+  const r = body.livraison?.relais ?? {};
+  const relais = mode === 'relais' ? { id: str(r.id, 20), nom: str(r.nom, 60), adresse: str(r.adresse, 100), cp: str(r.cp, 5), ville: str(r.ville, 50) } : null;
+  if (relais && (!/^[A-Z]{2}-\d{4,8}$/.test(relais.id) || !relais.nom || !/^\d{5}$/.test(relais.cp)))
+    return Response.json({ error: 'Choisissez votre point relais avant de payer.' }, { status: 400 });
 
   const f = new URLSearchParams();
   f.set('mode', 'payment');
@@ -48,9 +57,15 @@ export const POST: APIRoute = async ({ request, url }) => {
   f.set('invoice_creation[enabled]', 'true');
   f.set('consent_collection[terms_of_service]', 'required');
   f.set('custom_text[terms_of_service_acceptance][message]', `J'accepte les [conditions générales de vente](${url.origin}/cgv) de ${SITE_NAME}.`);
-  SHIPPING.countries.forEach((c, i) => f.set(`shipping_address_collection[allowed_countries][${i}]`, c));
+  if (!relais) SHIPPING.countries.forEach((c, i) => f.set(`shipping_address_collection[allowed_countries][${i}]`, c));
+  else {
+    f.set('custom_text[submit][message]', `Livraison au point relais Mondial Relay : ${relais.nom}, ${relais.adresse}, ${relais.cp} ${relais.ville}.`.slice(0, 1200));
+    f.set('metadata[relais_id]', relais.id);
+    f.set('metadata[relais]', `${relais.nom} — ${relais.adresse}, ${relais.cp} ${relais.ville}`.slice(0, 500));
+  }
+  f.set('metadata[livraison]', method.label);
   f.set('shipping_options[0][shipping_rate_data][type]', 'fixed_amount');
-  f.set('shipping_options[0][shipping_rate_data][display_name]', shipping ? 'Livraison' : 'Livraison offerte');
+  f.set('shipping_options[0][shipping_rate_data][display_name]', `${method.label}${relais ? ` — ${relais.nom}, ${relais.cp} ${relais.ville}` : ''}${shipping ? '' : ' (offerte)'}`.slice(0, 100));
   f.set('shipping_options[0][shipping_rate_data][fixed_amount][amount]', String(cents(shipping)));
   f.set('shipping_options[0][shipping_rate_data][fixed_amount][currency]', 'eur');
   lines.forEach(({ p, qty }, i) => {

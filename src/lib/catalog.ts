@@ -425,7 +425,7 @@ export function projectData() {
   // Toujours la déclinaison blanche (le noir se vend peu) ; une fiche uniquement noire est écartée
   const isBlack = (v: Product) => v.variant?.couleur === 'Noir' || /\b(black|noir|noire|blk)\b|[-/(]b\)?$|-b-|\/bl\b/i.test(`${v.model ?? ''}`) || /\b(noir|noire|black)\b/i.test(v.name);
   const white = (g: Group) => g.variants.filter((v) => !isBlack(v)).sort((a, b) => a.price - b.price)[0];
-  const itW = (g: Group) => { const v = white(g); return v ? { ref: v.ref, t: g.title, p: v.price, u: productUrl(v), i: v.image ?? g.main.image } : null; };
+  const itW = (g: Group) => { const v = white(g); return v ? { ref: v.ref, t: g.title, p: v.price, u: productUrl(v), i: v.image ?? g.main.image ?? g.variants.find((x) => x.image)?.image } : null; };
   const cams = GROUPS.filter((g) => g.category === 'cameras' && white(g)).map((g) => {
     const f = facetsOf(g), s = sp(g);
     const boxG = compatibleAccessories(g, 10).find((a) => facetsOf(a).type === 'Boîtiers de dérivation' && white(a));

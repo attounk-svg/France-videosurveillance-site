@@ -413,8 +413,11 @@ export function projectData() {
     const f = facetsOf(g), s = sp(g);
     const boxG = compatibleAccessories(g, 10).find((a) => facetsOf(a).type === 'Boîtiers de dérivation' && white(a));
     const box = boxG ? itW(boxG) : null;
-    const outdoor = s.ip || (g.brand === 'Ajax' && !/indoor|interieur/.test(n(`${g.name} ${g.main.model ?? ''}`)));
-    return { ...itW(g)!, b: g.brand, forme: f.forme ?? '', techno: f.techno ?? '', res: f.res ?? 0,
+    const outdoor = s.ip || f.forme === 'Bullet' || (g.brand === 'Ajax' && !/indoor|interieur/.test(n(`${g.name} ${g.main.model ?? ''}`)));
+    // « 2 series » : gamme conseillée par Camepro pour les kits (Dahua WizSense 2 series, Hikvision DS-2CD2…)
+    const tx = n(`${g.name} ${g.main.description ?? ''} ${g.variants.map((v) => v.model).join(' ')}`);
+    const s2 = g.brand === 'Dahua' ? /\bipc-h[a-z]*w2\d{3}/.test(tx) && !/lite series|\blite\b/.test(tx) : g.brand === 'Hikvision' ? /\bds-2cd2/.test(tx) : false;
+    return { ...itW(g)!, b: g.brand, s2: s2 ? 1 : 0, forme: f.forme ?? '', techno: f.techno ?? '', res: f.res ?? 0,
       color: /couleur|lumiere blanche|hybride/.test(n(`${s.nuit ?? ''} ${g.main.description ?? ''}`)) ? 1 : 0, ext: outdoor ? 1 : 0, ia: s.ia || /\bia\b|intelligence artificielle|alimentee par ia/.test(n(g.main.description ?? '')) ? 1 : 0, ik: s.ik ? 1 : 0, box };
   }).filter((c) => c.forme && c.forme !== 'PTZ' && c.forme !== 'Fisheye');
   const recs = GROUPS.filter((g) => g.category === 'enregistreurs' && ['NVR (IP)', 'XVR / DVR (analogique)'].includes(facetsOf(g).forme ?? '')).map((g) => {

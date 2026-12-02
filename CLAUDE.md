@@ -44,7 +44,8 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   catalogue qui cite la référence du clavier) → titre, carte produit, ligne de la fiche, filtre « Badge », projet sur mesure.
 - Pages marques : `/marques`, `/marque/<slug>`. Catégorie Incendie à part (détecteurs de fumée, Type4 Fire, EN 54…).
   Ajax = alarme, incendie et vidéo uniquement, jamais en contrôle d'accès (`categoriesParMarque`).
-- Projet sur mesure (consignes de Kellian) : toujours en blanc ; intérieur = dôme sans bulle, c.-à-d. tourelle (option dôme
+- Projet sur mesure (consignes de Kellian) : gamme « Confort » par défaut = caméras 2 series (Dahua IPC-H…W2xxx hors Lite,
+  Hikvision DS-2CD2) ; « Essentiel » = entrée de gamme (Value / série 1) ; toujours en blanc ; intérieur = dôme sans bulle, c.-à-d. tourelle (option dôme
   anti-vandale à bulle vitrée) ; extérieur = dôme anti-vandale ou bullet ; switch PoE de la marque des caméras, sinon Dahua / Hikvision ;
   boîtiers de dérivation au choix ; enregistreur avec PoE intégré en priorité, switch PoE en option (obligatoire seulement si
   l'enregistreur n'a pas assez de prises PoE) ; touret de câble de la même marque que les caméras ; alarme : centrale 4G par

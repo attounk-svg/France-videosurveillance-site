@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { articles, fmtDate, readingTime } from '../../lib/conseils';
+const list = await articles();
+const images = import.meta.glob<{ default: ImageMetadata }>('../../assets/categories/*.jpg', { eager: true });
+const img = (k: string) => (images[`../../assets/categories/${k}.jpg`] ?? images['../../assets/categories/cameras.jpg']).default;
+---
+<Base title="Conseils vidéosurveillance, alarme et sécurité | France Vidéosurveillance" description="Guides simples pour bien choisir et installer caméras, enregistreurs, alarmes, contrôle d'accès et interphones, écrits par un installateur.">
+  <div class="bg-light">
+    <div class="container-wide page-head">
+      <h1>Conseils.</h1>
+      <p class="sub">Des guides simples pour choisir et installer son matériel, écrits par un installateur.</p>
+    </div>
+    <div class="container-wide list">
+      {list.map((a) => (
+        <a class="card" href={`/conseils/${a.id}`}>
+          <div class="ph"><Image src={img(a.data.visuel)} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" /></div>
+          <div class="body">
+            <p class="rub">{a.data.rubrique}</p>
+            <h2>{a.data.title}</h2>
+            <p class="chapo">{a.data.chapo}</p>
+            <p class="meta">{fmtDate(a.data.date)} · {readingTime(a.body)} min de lecture</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 20px; padding-bottom: 100px; }
+  .card { background: var(--white); border-radius: var(--r-card); overflow: hidden; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; transition: transform .2s ease; }
+  .card:hover { transform: translateY(-3px); color: var(--ink); }
+  .ph :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 8px; }
+  .rub { color: var(--blue-text); font-size: 13px; font-weight: 600; margin: 0; }
+  h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.015em; margin: 0; }
+  .chapo { font-size: 15px; color: var(--text-2-light); margin: 0; line-height: 1.5; }
+  .meta { font-size: 13px; color: var(--text-2-light); margin: 4px 0 0; }
+</style>

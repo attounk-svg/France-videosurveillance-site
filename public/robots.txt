@@ -1,3 +1,7 @@
 User-agent: *
-Disallow: /
-# Boutique en préparation : remplacer par « Allow: / » + Sitemap à l’ouverture.
+Allow: /
+Disallow: /panier
+Disallow: /commande-confirmee
+Disallow: /api/
+
+Sitemap: https://www.francevideosurveillance.fr/sitemap-index.xml

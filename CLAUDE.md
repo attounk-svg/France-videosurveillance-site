@@ -15,6 +15,10 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
 - Astro (pages statiques, une page par produit) + Vercel. Seule `/api/checkout` tourne côté serveur.
 - Paiement : **Stripe Checkout** (`STRIPE_SECRET_KEY` dans les variables Vercel, jamais dans le code).
   Le serveur recalcule les prix depuis le catalogue ; le navigateur n'envoie que références + quantités.
+- E-mails de commande : `/api/stripe-webhook` (événement Stripe `checkout.session.completed`, signature vérifiée avec
+  `STRIPE_WEBHOOK_SECRET`) envoie via Brevo (`BREVO_API_KEY`, expéditeur contact@camepro.fr) la confirmation au client
+  (récapitulatif, livraison, étapes suivantes) et une copie « Nouvelle commande » à contact@camepro.fr (adresse pour Boxtal).
+  Reçu et facture : envoyés par Stripe (réglage « E-mails clients » du tableau de bord Stripe).
 - Panier : localStorage (`src/lib/cart.ts`).
 - Catalogue : `src/data/catalog.json`, généré par `npm run import-csv` à partir du tarif **Smart SD**
   (`data/fournisseur/catalogue.csv`, export « Prijslijst SmartSD Security », non versionné : contient les prix d'achat).

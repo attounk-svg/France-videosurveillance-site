@@ -337,8 +337,9 @@ export function titleOf(g: Group): string | undefined {
     return `Câble réseau RJ45${cat ? ` Cat${cat}` : ''}${blind ? ` ${blind}` : ''}${ext ? ` ${ext}` : ''} ${g.brand}${len ? ` – ${len} m` : ''}`;
   }
   if (g.category === 'reseau' && /switch|commutateur/.test(t)) {
-    const ports = s.ports?.match(/\d+/)?.[0];
     const poe = s.budget || (/poe/.test(t) && !/sans (ports? )?poe|non[- ]poe/.test(t));
+    // Switch PoE : nombre de prises PoE (celles où se branchent les caméras), pas le total avec les ports réseau
+    const ports = (poe && s.poeports?.match(/\d+/)?.[0]) || s.ports?.match(/\d+/)?.[0];
     return ports ? `Switch ${poe ? 'PoE ' : ''}${ports} ports ${g.brand}${/gigabit|1000/.test(t) ? ' Gigabit' : ''}${poe ? '' : ' (non PoE)'}` : undefined;
   }
   if (g.category === 'controle-acces') {
@@ -501,7 +502,7 @@ export function projectData() {
   }).filter((r) => r.ch > 0);
   const hdds = GROUPS.filter((g) => facetsOf(g).forme === 'Disque dur').map((g) => ({ ...it(g), to: num(sp(g).capacite) })).filter((h) => h.to > 0);
   const switches = GROUPS.filter((g) => g.category === 'reseau' && facetsOf(g).type === 'Switchs' && /poe/.test(n(`${g.name} ${g.main.description ?? ''}`)) && !/sans (ports? )?poe/.test(n(`${g.name} ${g.main.description ?? ''}`)))
-    .map((g) => ({ ...it(g), b: g.brand, ports: num(sp(g).ports) || num(sp(g).poeports) })).filter((x) => x.ports > 0);
+    .map((g) => ({ ...it(g), b: g.brand, ports: num(sp(g).poeports) ? num(sp(g).poeports) + 1 : num(sp(g).ports) }))  // prises PoE + 1 port vers l'enregistreur.filter((x) => x.ports > 0);
   const cab = (type: string, re?: RegExp) => GROUPS.filter((g) => g.category === 'cablage' && facetsOf(g).type === type && (!re || re.test(n(`${g.name} ${g.main.description ?? ''}`))))
     .map((g) => { const d = n(`${g.name} ${g.main.description ?? ''}`); const m = d.match(/(?:bobine|rouleau|touret|carton|box|longueur)[^.]{0,40}?(\d{2,4})\s?(?:m|metres?|meters?)\b/) ?? d.match(/\b(100|200|250|300|305|500)\s?(?:m|metres?|meters?)\b/); return { ...it(g), b: g.brand, len: m ? +m[1] : 0, pro: /cat ?6a|cat ?7|650 ?mhz/.test(d) ? 1 : 0 }; })
     .sort((a, b) => a.p - b.p);

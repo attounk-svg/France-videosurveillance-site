@@ -30,7 +30,7 @@ d'installation restent sur camepro.fr (dépôt `attounk-svg/camepro-site`). Ici 
   `data/fournisseur/selection-proposee.xlsx` (colonne « Vendre » oui/non pré-remplie). Kellian corrige et renvoie le fichier →
   `python3 scripts/proposer-selection.py --lire <fichier.xlsx>` écrit `data/selection.csv`, puis `npm run import-csv`.
 - Photos : autorisation de Smart SD pour reprendre leurs photos. `npm run images` (dans le cloud : `NODE_USE_ENV_PROXY=1`) lit la fiche
-  smartsd.com/fr/produit/<ref>/… de chaque produit et garde l'URL `cdn.smartsd.com/...` dans `data/images-smartsd.json` ;
+  smartsd.com/fr/produit/<ref>/… de chaque produit (`-- --refs a,b` pour des refs ajoutées à selection.csv mais retirées faute de photo) et garde l'URL `cdn.smartsd.com/...` dans `data/images-smartsd.json` ;
   l'import les reprend. Sans photo chez Smart SD : photo du site du fabricant (autorisé par Kellian), réduite et hébergée dans
   `public/produits/`, liste `data/images-fabricants.json` (ref → chemin). Ajax : API publique `ajax.systems/api/products/get-products`
   (photos 251 px, souvent en noir seulement). **Aucun produit sans photo** (règle de Kellian) : l'import retire toute fiche dont

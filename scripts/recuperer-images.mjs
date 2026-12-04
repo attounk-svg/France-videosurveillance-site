@@ -2,7 +2,7 @@
 // Récupère l'adresse de la photo de chaque produit du catalogue sur smartsd.com
 // (autorisation donnée par Smart SD à Camepro). Résultat : data/images-smartsd.json  { ref: url | null }.
 // Seuls les produits absents du fichier sont interrogés ; `--tout` pour tout revérifier.
-//   npm run images
+//   npm run images            (ou : npm run images -- --refs 20321824,20321851)
 // Puis relancer `npm run import-csv` pour que les photos apparaissent sur le site.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
@@ -13,7 +13,11 @@ const CONCURRENCY = 2, PAUSE_MS = 400;
 
 const catalog = JSON.parse(readFileSync(new URL('src/data/catalog.json', root), 'utf8')).products;
 const known = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
-const todo = catalog.map((p) => p.ref).filter((r) => process.argv.includes('--tout') || !(r in known));
+// `--refs 123,456` : vérifie ces références même si elles ne sont pas (encore) au catalogue
+// (un produit sans photo est retiré du catalogue à l'import : utile pour un produit ajouté à data/selection.csv)
+const refsArg = process.argv.indexOf('--refs');
+const todo = refsArg > 0 ? process.argv[refsArg + 1].split(',').map((r) => r.trim()).filter(Boolean)
+  : catalog.map((p) => p.ref).filter((r) => process.argv.includes('--tout') || !(r in known));
 console.log(`${catalog.length} produits au catalogue, ${todo.length} à vérifier sur smartsd.com`);
 if (!todo.length) process.exit(0);
 

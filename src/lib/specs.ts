@@ -97,7 +97,7 @@ export function specsOf(p: Product): Spec[] {
   // Enregistreurs, disques, réseau, accès, alimentations
   const ch = t.match(/\b(\d{1,2})\s?(?:canaux|ch\b|voies|channels?)/);
   if (p.category === 'enregistreurs' && ch) push('voies', 'Nombre de caméras', `Jusqu’à ${ch[1]} caméras`);
-  const poePorts = t.match(/(\d{1,2})\s?(?:x\s?)?(?:ports? )?poe/);
+  const poePorts = t.match(/(\d{1,2}) ports? rj-?45 (?:10\/100\/1000 mbps )?(?:gigabit )?\(?e?poe/) ?? t.match(/(\d{1,2})\s?(?:x\s?)?(?:ports? )?e?poe/) ?? t.match(/\be?poe (?:a |sur )?(\d{1,2}) ports/);
   if ((p.category === 'enregistreurs' || p.category === 'reseau') && poePorts && +poePorts[1] > 1) push('poeports', 'Ports PoE', `${poePorts[1]} ports`, 'Les caméras se branchent directement dessus, sans switch ni alimentation en plus.');
   // Nombre de disques : lu dans la description, sinon dans la référence (Dahua NVR4104 → 1, NVR4204 → 2 ; Hikvision -K1, -I2, -M4…)
   const mdl = p.model ?? '';
